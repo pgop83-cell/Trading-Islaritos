@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hourly-pwa-v1.5.2';
+const CACHE_NAME = 'islaritos-finantials-v1.5.4';
 const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
 
 self.addEventListener('install', (event) => {

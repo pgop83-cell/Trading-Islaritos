@@ -1,6 +1,7 @@
-# IslaritosFinantials v1.5.3 — Listo para Sesión EE.UU. (US_NYSE) y Alpaca Paper Trading
+# IslaritosFinantials v1.5.4 — Interfaz Adaptada a Móvil (Responsive)
 
-Cambios incluidos:
-1. **Mercado configurado por defecto en EE.UU. (`US_NYSE`):** lista de 12 grandes valores (`AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA, JPM, V, XOM, SPY, QQQ`) con horario de sesión 09:30–16:00 ET (**15:30–22:00 hora española**).
-2. **Protección de horario y tope real de cartera:** solo abre posiciones durante sesión abierta de EE.UU., cierra antes del fin de sesión (`INTRADAY_CLOSE` si no tocó TP/SL antes) y nunca supera tu saldo disponible (`equity`).
-3. **Conector opcional con Alpaca Paper Trading:** si añades `ALPACA_API_KEY` y `ALPACA_API_SECRET` en GitHub Secrets, envía automáticamente cada orden Bracket (entrada + Stop Loss + Take Profit) a `https://paper-api.alpaca.markets`.
+Mejoras de interfaz aplicadas en `index.html`, `manifest.json` y `sw.js`:
+1. **Cero desbordamiento horizontal en móvil:** protección `overflow-x: hidden` y `min-width: 0` en contenedores y tarjetas para que nada se salga de la pantalla.
+2. **Cabecera y pestañas táctiles adaptadas:** badges compactos en móvil y barra de pestañas (`Panel y Cotización` / `Ajustes y Control`) distribuida al 50% en pantallas estrechas.
+3. **Panel de cotización y tarjetas KPI adaptativas:** controles de selección en rejilla táctil, cajas Máximo/Mínimo/Señal apiladas en vertical en móvil, KPIs en 2 columnas (o 1 columna en pantallas < 390 px) y tablas con scroll horizontal contenido dentro de cada tarjeta.
+4. **Inputs sin auto-zoom en móvil:** tamaño de fuente de `16px` en campos de formulario para evitar que el navegador del teléfono haga zoom forzado al escribir.

@@ -2,7 +2,6 @@ name: Hourly Trading Worker
 
 on:
   schedule:
-    # Ejecuta cada hora en punto (ajustado ligeramente) de lunes a viernes
     - cron: '2 8-17 * * 1-5'
   workflow_dispatch: {}
 

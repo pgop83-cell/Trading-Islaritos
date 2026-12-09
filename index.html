@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b12" />
-  <title>HourlyPWA v1.5.2 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.5.3 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -142,7 +142,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.5.2)</h2>
+      <h2>Acceso a Cartera y Worker (v1.5.3)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -163,7 +163,7 @@
 
   <header>
     <div class="brand">
-      <span>HourlyPWA v1.5.2 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.5.3 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -718,7 +718,7 @@
     }
 
     function getEvaluatedBoardItems(state) {
-      const mkt = state?.market || 'ES_BME';
+      const mkt = state?.market || 'US_NYSE';
       const wl = Array.isArray(state?.watchlist) && state.watchlist.length
         ? state.watchlist
         : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.ES_BME);
@@ -765,7 +765,7 @@
       }
 
       const activeItem = items.find(i => i.symbol === selectedBoardSymbol) || items[0];
-      const mktNow = state?.market || 'ES_BME';
+      const mktNow = state?.market || 'US_NYSE';
       const tfNow = state?.timeframe || '1h';
 
       // Cinta ticker estilo Bolsa de Madrid
@@ -1037,12 +1037,12 @@
         document.getElementById('cfgProfile').value = state.strategyProfile || 'conservative';
         document.getElementById('cfgRisk').value = state.riskMode || 'prudent';
         document.getElementById('cfgActionMode').value = state.actionMode || 'autopilot';
-        document.getElementById('cfgMarket').value = state.market || 'ES_BME';
-        document.getElementById('cfgSymbol').value = state.symbol || 'SAN';
+        document.getElementById('cfgMarket').value = state.market || 'US_NYSE';
+        document.getElementById('cfgSymbol').value = state.symbol || 'NVDA';
         document.getElementById('cfgTimeframe').value = state.timeframe || '1h';
         document.getElementById('cfgMaxConcurrent').value = state.maxConcurrentPositions || 1;
         document.getElementById('cfgMaxBarsHold').value = state.maxBarsHold || 4;
-        const defaultList = DEFAULT_WATCHLISTS[state.market || 'ES_BME'] || DEFAULT_WATCHLISTS.ES_BME;
+        const defaultList = DEFAULT_WATCHLISTS[state.market || 'US_NYSE'] || DEFAULT_WATCHLISTS.US_NYSE;
         const wList = Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : defaultList;
         document.getElementById('cfgWatchlist').value = wList.join(', ');
         formInitialized = true;
@@ -1086,7 +1086,7 @@
       perspDet.textContent = state.lastSignal?.reason || 'Esperando señal en cierre de vela';
 
       const symNow = state.lastSignal?.symbol || state.symbol || 'SAN';
-      const mktNow = state.market || 'ES_BME';
+      const mktNow = state.market || 'US_NYSE';
       const tfNow = state.timeframe || '1h';
       renderBmeBoard(state, false);
 

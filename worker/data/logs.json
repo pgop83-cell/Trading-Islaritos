@@ -113,5 +113,53 @@
         "REP:BUY(2.284)"
       ]
     }
+  },
+  {
+    "ts": "2026-12-09T15:07:18.434Z",
+    "source": "GH_WORKER",
+    "category": "CYCLE",
+    "message": "Escáner multi-empresa activo (12 valores) en GitHub Actions",
+    "meta": {
+      "market": "ES_BME",
+      "watchlist": [
+        "SAN",
+        "BBVA",
+        "IBE",
+        "ITX",
+        "REP",
+        "TEF",
+        "CABK",
+        "BKT",
+        "FER",
+        "ACS",
+        "AMS",
+        "ELE"
+      ],
+      "clock": "16:07 ES",
+      "marketOpen": true
+    }
+  },
+  {
+    "ts": "2026-12-09T15:07:18.593Z",
+    "source": "GH_WORKER",
+    "category": "MARKET_DATA",
+    "message": "Velas cargadas gratis desde Yahoo Finance (SAN.MC) (1h)",
+    "meta": {
+      "lastClose": 10.79
+    }
+  },
+  {
+    "ts": "2026-12-09T15:07:19.799Z",
+    "source": "GH_WORKER",
+    "category": "SCAN_SUMMARY",
+    "message": "Mejor oportunidad: IBE (BUY · score 2.58)",
+    "meta": {
+      "evaluatedCount": 12,
+      "top3": [
+        "IBE:BUY(2.58)",
+        "FER:SELL(2.32)",
+        "REP:BUY(2.316)"
+      ]
+    }
   }
 ]

@@ -197,7 +197,18 @@ async function run() {
   }
 
   const clock = getMarketClockInfo(state.market || 'ES_BME');
-  appendLog(logs, 'CYCLE', 'Ejecución programada en GitHub Actions', {
+
+  if (state.enabled === false) {
+    appendLog(logs, 'WORKER_PAUSED', 'Worker detenido desde la PWA (enabled = false); no se abren ni cierran operaciones', {
+      market: state.market, symbol: state.symbol, clock: clock.label
+    });
+    state.lastRun = new Date().toISOString();
+    writeJson(STATE_PATH, state);
+    writeJson(LOGS_PATH, logs);
+    return;
+  }
+
+  appendLog(logs, 'CYCLE', 'Ejecución activa en GitHub Actions', {
     market: state.market, symbol: state.symbol, clock: clock.label, marketOpen: clock.isOpen
   });
 
@@ -237,7 +248,7 @@ async function run() {
       state.trades.push(closed);
       state.openPosition = null;
       state.daily.pnl = Number((state.daily.pnl + netPnl).toFixed(2));
-      appendLog(logs, 'TRADE_CLOSE', `Cierre (${exitReason}) en ${closed.symbol}`, closed);
+      appendLog(logs, 'TRADE_CLOSE', `Venta/Cierre (${exitReason}) en ${closed.symbol}`, closed);
       await sendTelegram(`*Cierre (${exitReason})* — ${closed.symbol} PnL Neto: *${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €*`);
     }
   }
@@ -278,7 +289,7 @@ async function run() {
             stopLoss: Number(stopLoss.toFixed(2)), takeProfit: Number(takeProfit.toFixed(2)), barsHeld: 0
           };
           state.daily.tradesCount += 1;
-          appendLog(logs, 'TRADE_OPEN', `Orden abierta (${sig.signal})`, state.openPosition);
+          appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${sig.signal})`, state.openPosition);
           await sendTelegram(`*Orden ${sig.signal}* — ${qty} ${state.symbol} @ ${fillPrice.toFixed(2)} € (SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
         } else {
           appendLog(logs, 'COST_SKIP', 'Operación descartada por ratio coste/beneficio o nocional mínimo', {

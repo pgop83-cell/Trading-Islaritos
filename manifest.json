@@ -1,13 +1,12 @@
 {
-  "name": "Intraday Hourly PWA — España & EE. UU.",
+  "name": "HourlyPWA Control & Cartera",
   "short_name": "HourlyPWA",
-  "description": "PWA privada de trading intradía por horas (1h/2h) enfocada en Bolsa Española (BME) y Mercado EE. UU., con Paper Trading, gestión de riesgo y almacenamiento local por usuario.",
+  "description": "PWA conectada al worker en GitHub para controlar arranque/parada y consultar compras, ventas y estado de cartera.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0f17",
   "theme_color": "#0b0f17",
-  "orientation": "any",
   "icons": [
     {
       "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23111827'/%3E%3Cpath d='M36 128 L76 84 L112 108 L156 56' stroke='%2322c55e' stroke-width='12' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='156' cy='56' r='10' fill='%2338bdf8'/%3E%3C/svg%3E",

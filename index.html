@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b12" />
-  <title>HourlyPWA v1.4.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>HourlyPWA v1.5.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -77,7 +77,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.4.0)</h2>
+      <h2>Acceso a Cartera y Worker (v1.5.0)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -98,7 +98,7 @@
 
   <header>
     <div class="brand">
-      <span>HourlyPWA v1.4 · Cartera &amp; Worker</span>
+      <span>HourlyPWA v1.5.0 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -287,6 +287,19 @@
             <label for="cfgMaxBarsHold">Velas máx. antes de cierre</label>
             <input id="cfgMaxBarsHold" type="number" min="1" max="24" value="4" />
           </div>
+
+          <div>
+            <label for="cfgWatchlist">Empresas a Escanear (10 a 15 separadas por coma)</label>
+            <input id="cfgWatchlist" type="text" placeholder="SAN, BBVA, IBE, ITX, REP, TEF, CABK, BKT, FER, ACS, AMS, ELE" />
+          </div>
+          <div>
+            <label for="cfgWatchlistPreset">Cargar Lista Rápida (12 Empresas)</label>
+            <select id="cfgWatchlistPreset">
+              <option value="">-- Elegir preset de 12 valores --</option>
+              <option value="ES_BME">12 Valores Bolsa Española (IBEX)</option>
+              <option value="US_NYSE">12 Valores Bolsa EE.UU. (Top US)</option>
+            </select>
+          </div>
         </div>
         <button id="saveConfigBtn" class="primary">Guardar Configuración en el Servidor (GitHub)</button>
       </div>
@@ -313,6 +326,33 @@
             <button id="clearGhTokenBtn">Borrar Token</button>
           </div>
         </div>
+      </div>
+    </div>
+
+
+    <!-- Tabla de Evaluación Multi-Empresa (10 a 15 Valores) -->
+    <div class="card">
+      <h2>
+        <span>Evaluación Multi-Empresa (Ranking de Oportunidades del Último Ciclo)</span>
+        <span class="small" id="watchlistCountBadge">0 empresas configuradas</span>
+      </h2>
+      <div id="watchlistSummaryBox" class="box-status small">
+        El worker analiza cada empresa de la lista y prioriza la de mayor puntuación (`score`) para comprar/vender.
+      </div>
+      <div style="max-height:280px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ranking</th>
+              <th>Empresa</th>
+              <th>Precio Vela</th>
+              <th>Señal</th>
+              <th>Puntuación</th>
+              <th>Motivo / Lectura Técnica</th>
+            </tr>
+          </thead>
+          <tbody id="evalsTbody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -349,6 +389,11 @@
   </div>
 
   <script>
+    const DEFAULT_WATCHLISTS = {
+      ES_BME: ['SAN', 'BBVA', 'IBE', 'ITX', 'REP', 'TEF', 'CABK', 'BKT', 'FER', 'ACS', 'AMS', 'ELE'],
+      US_NYSE: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'V', 'XOM', 'SPY', 'QQQ']
+    };
+
     const PASSWORDS = { 'Giggo': '050283', 'Fertxu': '123456', 'Socio 3': '789012' };
     const REPO_OWNER = 'pgop83-cell';
     const REPO_NAME = 'Trading-Islaritos';
@@ -615,6 +660,9 @@
         document.getElementById('cfgTimeframe').value = state.timeframe || '1h';
         document.getElementById('cfgMaxConcurrent').value = state.maxConcurrentPositions || 1;
         document.getElementById('cfgMaxBarsHold').value = state.maxBarsHold || 4;
+        const defaultList = DEFAULT_WATCHLISTS[state.market || 'ES_BME'] || DEFAULT_WATCHLISTS.ES_BME;
+        const wList = Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : defaultList;
+        document.getElementById('cfgWatchlist').value = wList.join(', ');
         formInitialized = true;
       }
 
@@ -728,7 +776,10 @@
       const stepHours = tfNow === '2h' ? 2 : 1;
       openTbody.innerHTML = openList.length > 0
         ? openList.map(p => {
-            const refPrice = p.symbol === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice);
+            const symCandles = state.candlesBySymbol?.[p.symbol];
+            const candlePrice = Array.isArray(symCandles) && symCandles.length ? Number(symCandles.at(-1).close) : null;
+            const evalMatch = Array.isArray(state.lastEvaluations) ? state.lastEvaluations.find(e => e.symbol === p.symbol) : null;
+            const refPrice = candlePrice ?? (evalMatch ? Number(evalMatch.price) : (p.symbol === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice)));
             const latentPnl = p.side === 'BUY'
               ? (refPrice - Number(p.entryPrice)) * Number(p.qty)
               : (Number(p.entryPrice) - refPrice) * Number(p.qty);
@@ -753,6 +804,33 @@
             `;
           }).join('')
         : '<tr><td colspan="9" class="small">No hay posiciones abiertas en este momento.</td></tr>';
+
+      // Render tabla de evaluación multi-empresa
+      const wl = Array.isArray(state.watchlist) && state.watchlist.length
+        ? state.watchlist
+        : (DEFAULT_WATCHLISTS[mktNow] || DEFAULT_WATCHLISTS.ES_BME);
+      document.getElementById('watchlistCountBadge').textContent = `${wl.length} empresas en lista (${wl.join(', ')})`;
+      const evals = Array.isArray(state.lastEvaluations) ? state.lastEvaluations : [];
+      document.getElementById('watchlistSummaryBox').innerHTML = evals.length
+        ? `<strong>Último escaneo:</strong> <strong>${evals.length}</strong> empresas evaluadas. Mejor señal detectada: <strong>${state.lastSignal?.symbol || (evals[0]?.symbol || symNow)}</strong> (${sig}).`
+        : `<strong>Lista activa (${wl.length} empresas):</strong> <code>${wl.join(', ')}</code>. Ejecuta el worker para ver el ranking de puntuación de cada empresa.`;
+
+      const evalsTbody = document.getElementById('evalsTbody');
+      evalsTbody.innerHTML = evals.length
+        ? evals.map((ev, idx) => {
+            const sigClass = ev.signal === 'BUY' ? 'pos' : (ev.signal === 'SELL' ? 'neg' : 'warn');
+            return `
+              <tr>
+                <td><strong>#${idx + 1}</strong></td>
+                <td><strong>${ev.symbol}</strong></td>
+                <td>${Number(ev.price || 0).toFixed(2)} €</td>
+                <td class="${sigClass}"><strong>${ev.signal}</strong></td>
+                <td><strong>${Number(ev.score || 0).toFixed(2)}</strong></td>
+                <td class="small">${ev.reason || '--'}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="6" class="small">Aún no hay resultados de escaneo multi-empresa guardados en el servidor.</td></tr>';
 
       // Render tabla de cerradas
       document.getElementById('portfolioActionSummary').innerHTML =
@@ -828,6 +906,14 @@
       alert('Token borrado de este navegador.');
     });
 
+
+    document.getElementById('cfgWatchlistPreset').addEventListener('change', (e) => {
+      const m = e.target.value;
+      if (DEFAULT_WATCHLISTS[m]) {
+        document.getElementById('cfgWatchlist').value = DEFAULT_WATCHLISTS[m].join(', ');
+      }
+    });
+
     document.getElementById('saveConfigBtn').addEventListener('click', async () => {
       try {
         const strategyProfile = document.getElementById('cfgProfile').value;
@@ -838,6 +924,10 @@
         const timeframe = document.getElementById('cfgTimeframe').value;
         const maxConcurrentPositions = Math.max(1, Math.min(15, Number(document.getElementById('cfgMaxConcurrent').value || 1)));
         const maxBarsHold = Math.max(1, Math.min(24, Number(document.getElementById('cfgMaxBarsHold').value || 4)));
+        const rawWatch = document.getElementById('cfgWatchlist').value || '';
+        const parsedWatch = [...new Set(rawWatch.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))].slice(0, 15);
+        const watchlist = parsedWatch.length > 0 ? parsedWatch : [symbol];
+
 
         const ok = await updateStateInRepo(s => ({
           ...s,
@@ -848,7 +938,8 @@
           symbol,
           timeframe,
           maxConcurrentPositions,
-          maxBarsHold
+          maxBarsHold,
+          watchlist
         }), `chore(pwa): update config (${strategyProfile}/${riskMode}/${symbol})`);
 
         if (ok) {

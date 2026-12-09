@@ -1,6 +1,7 @@
-# HourlyPWA v1.4.0 — Control de Perfil/Riesgo, Tabla de Posiciones en Juego (1 a 15+) y Barra Verde de Vela
+# HourlyPWA v1.5.0 — Escáner Multi-Empresa (10 a 15 Valores) y Selección de la Mejor Oportunidad
 
-Novedades de esta versión:
-1. **Panel de Configuración Operativa editable desde la PWA:** permite cambiar Perfil de Estrategia (`conservative`, `balanced`, `dynamic`), Modo de Riesgo (`prudent`, `standard`, `small_capital`), Modo de Acción (`autopilot`, `observer`), Mercado, Símbolo y Vela (`1h` / `2h`) y guardar directamente en `worker/data/state.json` en GitHub.
-2. **Tabla "Posiciones Abiertas Actualmente (En Juego — 1 a 15+)":** con la misma estructura visual que el historial de compras/ventas cerradas, mostrando cada posición activa (sea 1 o hasta 15+), fecha y hora exacta de compra, cantidad, precio de entrada, precio actual y PnL latente, Stop Loss, Take Profit, previsión de venta/cierre y cuenta atrás en vivo hasta fin de vela.
-3. **Barra verde de progreso de vela debajo de la línea de cotización:** muestra visualmente el porcentaje transcurrido y el tiempo restante de la vela en curso.
+Novedades de v1.5.0:
+1. **Escáner multi-empresa (10 a 15 símbolos):** en cada ciclo, el worker descarga las velas de todas las empresas configuradas en `watchlist` (por defecto 12 valores de `ES_BME` y 12 de `US_NYSE`, ajustables de 1 a 15 desde la PWA o por preset).
+2. **Evaluación y ranking de la mejor empresa:** cada candidato recibe una puntuación (`score`) según la estrategia activa (`conservative`, `balanced`, `dynamic`), fuerza de tendencia/ruptura/extensión y relación beneficio/riesgo tras costes. El worker elige la mejor empresa para abrir operación y vigila cada posición abierta con las velas reales de su propio símbolo.
+3. **Tabla de evaluación multi-empresa en la PWA:** muestra el ranking de las empresas analizadas en el último ciclo (precio, señal, puntuación, motivo y estado).
+4. **Actualización sin perder datos:** sobrescribe `index.html`, `manifest.json`, `sw.js` y `worker/run.js`, manteniendo intactos tus archivos actuales `worker/data/state.json` y `worker/data/logs.json`.

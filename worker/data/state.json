@@ -3,9 +3,9 @@
   "initialCapital": 1000,
   "commissionPerSide": 1,
   "spreadPct": 0.05,
-  "strategyProfile": "conservative",
+  "strategyProfile": "dynamic",
   "actionMode": "autopilot",
-  "riskMode": "prudent",
+  "riskMode": "small_capital",
   "market": "ES_BME",
   "symbol": "SAN",
   "timeframe": "1h",
@@ -354,5 +354,7 @@
       "low": 4.85,
       "close": 4.87
     }
-  ]
+  ],
+  "maxConcurrentPositions": 5,
+  "maxBarsHold": 8
 }

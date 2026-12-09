@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor PWA — Worker en GitHub Actions</title>
+  <style>
+    :root {
+      --bg: #0b0f17; --panel: #111827; --panel-2: #162033; --border: #24324a;
+      --text: #e5edf8; --muted: #8fa2bf; --accent: #38bdf8; --green: #22c55e; --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 18px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .grid-4 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .pos { color: var(--green); } .neg { color: var(--red); } .small { font-size: 0.8rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); }
+    pre { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 280px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; }
+    button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <h1 style="margin:0; font-size:1.25rem;">Visor Remoto — Motor en GitHub Actions</h1>
+        <div id="lastSyncLabel" class="small">Leyendo estado desde el repositorio...</div>
+      </div>
+      <button id="refreshBtn">Refrescar ahora</button>
+    </div>
+
+    <div class="grid-4">
+      <div class="card"><div class="kpi-label">Capital Actual</div><div id="kpiEq" class="kpi-value">-- €</div><div id="kpiBase" class="small">--</div></div>
+      <div class="card"><div class="kpi-label">PnL Neto</div><div id="kpiPnl" class="kpi-value">-- €</div><div id="kpiRet" class="small">--</div></div>
+      <div class="card"><div class="kpi-label">Última Señal</div><div id="kpiSig" class="kpi-value">--</div><div id="kpiReason" class="small">--</div></div>
+      <div class="card"><div class="kpi-label">Kill Switch Hoy</div><div id="kpiKs" class="kpi-value">--</div><div id="kpiTrades" class="small">--</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px 0; font-size:1rem; color:var(--accent);">Posición Abierta</h2>
+      <div id="posBox" class="small">Sin posición abierta.</div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px 0; font-size:1rem; color:var(--accent);">Journal de Operaciones</h2>
+      <table>
+        <thead>
+          <tr><th>Hora Cierre</th><th>Activo</th><th>Lado</th><th>Cant.</th><th>Entrada</th><th>Salida</th><th>Motivo</th><th>Costes</th><th>PnL Neto</th></tr>
+        </thead>
+        <tbody id="tradesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 10px 0; font-size:1rem; color:var(--accent);">Logs del Worker</h2>
+      <pre id="logsBox"></pre>
+    </div>
+  </div>
+
+  <script>
+    const STATE_URL = '../worker/data/state.json';
+    const LOGS_URL = '../worker/data/logs.json';
+
+    async function loadRemoteData() {
+      try {
+        const ts = Date.now();
+        const [sRes, lRes] = await Promise.all([
+          fetch(`${STATE_URL}?t=${ts}`, { cache: 'no-store' }),
+          fetch(`${LOGS_URL}?t=${ts}`, { cache: 'no-store' })
+        ]);
+        const state = await sRes.json();
+        const logs = await lRes.json();
+
+        const base = Number(state.initialCapital || 1000);
+        const trades = Array.isArray(state.trades) ? state.trades : [];
+        const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
+        const eq = base + netPnl;
+        const ret = base > 0 ? (netPnl / base) * 100 : 0;
+
+        document.getElementById('lastSyncLabel').textContent =
+          `Última ejecución del worker: ${state.lastRun ? state.lastRun.replace('T', ' ').slice(0, 19) + ' UTC' : 'pendiente'} · Activo: ${state.symbol || 'SAN'} (${state.market || 'ES_BME'})`;
+        document.getElementById('kpiEq').textContent = `${eq.toFixed(2)} €`;
+        document.getElementById('kpiBase').textContent = `Base inicial: ${base.toFixed(2)} €`;
+
+        const pnlEl = document.getElementById('kpiPnl');
+        pnlEl.textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
+        pnlEl.className = `kpi-value ${netPnl >= 0 ? 'pos' : 'neg'}`;
+        document.getElementById('kpiRet').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${ret.toFixed(2)} %`;
+
+        document.getElementById('kpiSig').textContent = state.lastSignal?.signal || 'HOLD';
+        document.getElementById('kpiReason').textContent = state.lastSignal?.reason || '--';
+
+        const tripped = Boolean(state.daily?.killTripped);
+        document.getElementById('kpiKs').textContent = tripped ? 'BLOQUEADO' : 'LISTO';
+        document.getElementById('kpiTrades').textContent = `Ops hoy: ${state.daily?.tradesCount || 0} · PnL día: ${Number(state.daily?.pnl || 0).toFixed(2)} €`;
+
+        const pos = state.openPosition;
+        document.getElementById('posBox').innerHTML = pos
+          ? `<strong>${pos.side} ${pos.qty} ${pos.symbol}</strong> @ ${Number(pos.entryPrice).toFixed(2)} € · SL: ${Number(pos.stopLoss).toFixed(2)} € · TP: ${Number(pos.takeProfit).toFixed(2)} €`
+          : 'Sin posición abierta en este momento.';
+
+        const tbody = document.getElementById('tradesBody');
+        tbody.innerHTML = trades.length
+          ? trades.slice().reverse().map(t => `
+              <tr>
+                <td>${(t.closedAt || '').replace('T', ' ').slice(0, 16)}</td>
+                <td>${t.symbol}</td>
+                <td>${t.side}</td>
+                <td>${t.qty}</td>
+                <td>${Number(t.entryPrice).toFixed(2)} €</td>
+                <td>${Number(t.exitPrice).toFixed(2)} €</td>
+                <td>${t.reason}</td>
+                <td>${Number(t.cost || 0).toFixed(2)} €</td>
+                <td class="${t.netPnl >= 0 ? 'pos' : 'neg'}"><strong>${t.netPnl >= 0 ? '+' : ''}${Number(t.netPnl).toFixed(2)} €</strong></td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="9" class="small">Sin operaciones cerradas aún.</td></tr>';
+
+        document.getElementById('logsBox').textContent = (Array.isArray(logs) ? logs : [])
+          .slice().reverse()
+          .map(e => `[${e.ts}] [${e.category}] ${e.message}${e.meta ? ' | ' + JSON.stringify(e.meta) : ''}`)
+          .join('\n');
+      } catch (err) {
+        document.getElementById('lastSyncLabel').textContent = `Error leyendo estado remoto: ${err.message}`;
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadRemoteData);
+    loadRemoteData();
+    setInterval(loadRemoteData, 15000);
+  </script>
+</body>
+</html>

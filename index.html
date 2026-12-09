@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.5.4 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.5.5 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -137,7 +137,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.5.4) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.5.5) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -215,13 +215,27 @@
       .nav-tab-btn { font-size: 0.77rem; padding: 8px 6px; }
       .kpi-value { font-size: 1.05rem; }
     }
+
+    .version-check-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: #09101d; font-size: 0.8rem;
+    }
+    .version-check-box.mismatch {
+      border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08);
+    }
+    .version-check-box.ok {
+      border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
+    }
+    .version-actions-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+    }
   </style>
 </head>
 <body>
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.5.4)</h2>
+      <h2>Acceso a Cartera y Worker (v1.5.5)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -237,12 +251,19 @@
       </div>
       <button id="loginBtn" class="primary">Entrar y sincronizar con GitHub</button>
       <p id="loginError" class="neg small" style="margin-top:8px;"></p>
+      <div id="loginVersionBanner" class="version-check-box" aria-live="polite">
+        <div id="loginVersionStatus" class="small">Comprobando versión en el servidor de GitHub...</div>
+        <div id="loginVersionActions" class="version-actions-row hidden">
+          <button id="loginUpdateBtn" type="button" class="primary">Actualizar</button>
+          <button id="loginClearCacheBtn" type="button" class="danger">Limpiar caché</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.5.4 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.5.5 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -1534,8 +1555,97 @@
     document.getElementById('triggerGhBtn').addEventListener('click', triggerWorkflowDispatch);
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
+    const LOCAL_APP_VERSION = 'v1.5.5';
+    let hasCheckedLoginVersion = false;
+
+    function extractVersionFromHtml(htmlText) {
+      const m = (htmlText || '').match(/v\d+\.\d+\.\d+(?:-[A-Za-z0-9._-]+)?/);
+      return m ? m[0] : null;
+    }
+
+    async function checkServerVersionOnceOnLogin() {
+      if (hasCheckedLoginVersion) return;
+      hasCheckedLoginVersion = true;
+
+      const box = document.getElementById('loginVersionBanner');
+      const statusEl = document.getElementById('loginVersionStatus');
+      const actionsEl = document.getElementById('loginVersionActions');
+      if (!box || !statusEl || !actionsEl) return;
+
+      try {
+        const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/index.html?t=${Date.now()}`;
+        const res = await fetch(rawUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remoteHtml = await res.text();
+        const serverVer = extractVersionFromHtml(remoteHtml);
+
+        if (!serverVer) {
+          box.className = 'version-check-box';
+          statusEl.innerHTML = `Versión local: <strong>${LOCAL_APP_VERSION}</strong> · Servidor sin etiqueta de versión detectada.`;
+          actionsEl.classList.add('hidden');
+          return;
+        }
+
+        if (serverVer !== LOCAL_APP_VERSION) {
+          box.className = 'version-check-box mismatch';
+          statusEl.innerHTML = `<span class="warn"><strong>Versión distinta detectada:</strong></span> estás en <strong>${LOCAL_APP_VERSION}</strong> y en GitHub hay <strong>${serverVer}</strong>.`;
+          actionsEl.classList.remove('hidden');
+        } else {
+          box.className = 'version-check-box ok';
+          statusEl.innerHTML = `<span class="pos"><strong>Versión al día (${LOCAL_APP_VERSION})</strong></span> coincidente con el servidor de GitHub.`;
+          actionsEl.classList.add('hidden');
+        }
+      } catch (err) {
+        box.className = 'version-check-box';
+        statusEl.innerHTML = `Versión local: <strong>${LOCAL_APP_VERSION}</strong> · No se pudo verificar GitHub (${err.message}).`;
+        actionsEl.classList.add('hidden');
+      }
+    }
+
+    async function clearAppCachesAndReload(forceCacheBust = false) {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {
+        console.warn('Error limpiando caché:', e);
+      }
+      const url = new URL(window.location.href);
+      if (forceCacheBust) {
+        url.searchParams.set('v', String(Date.now()));
+      } else {
+        url.searchParams.delete('v');
+      }
+      window.location.replace(url.toString());
+    }
+
+    document.getElementById('loginUpdateBtn')?.addEventListener('click', () => {
+      clearAppCachesAndReload(true);
+    });
+
+    document.getElementById('loginClearCacheBtn')?.addEventListener('click', () => {
+      clearAppCachesAndReload(false);
+    });
+
+    // Reset single check flag when returning to login screen
+    const origLogoutHandler = document.getElementById('logoutBtn')?.onclick;
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+      hasCheckedLoginVersion = false;
+      checkServerVersionOnceOnLogin();
+    });
+
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        checkServerVersionOnceOnLogin();
+      });
+    } else {
+      window.addEventListener('load', checkServerVersionOnceOnLogin);
     }
   </script>
 </body>

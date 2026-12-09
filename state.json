@@ -1,13 +1,13 @@
 {
   "enabled": true,
   "initialCapital": 1000,
-  "commissionPerSide": 1.0,
-  "spreadPct": 0.05,
-  "strategyProfile": "conservative",
+  "commissionPerSide": 0.05,
+  "spreadPct": 0.03,
+  "strategyProfile": "balanced",
   "actionMode": "autopilot",
   "riskMode": "prudent",
-  "market": "ES_BME",
-  "symbol": "SAN",
+  "market": "US_NYSE",
+  "symbol": "NVDA",
   "timeframe": "1h",
   "openPosition": null,
   "trades": [],
@@ -20,11 +20,29 @@
   "lastRun": null,
   "lastSignal": {
     "signal": "HOLD",
-    "reason": "Esperando ejecuci\u00f3n del worker en GitHub",
-    "price": 4.85
+    "symbol": "NVDA",
+    "score": 0,
+    "reason": "Configurado para Bolsa EE.UU. (US_NYSE \u00b7 15:30-22:00 ES)",
+    "price": 142.0
   },
   "lastCandles": [],
   "maxTotalExposurePct": 1.0,
   "maxPerPositionPct": 1.0,
-  "maxConcurrentPositions": 1
+  "maxConcurrentPositions": 1,
+  "watchlist": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "TSLA",
+    "JPM",
+    "V",
+    "XOM",
+    "SPY",
+    "QQQ"
+  ],
+  "maxBarsHold": 4,
+  "openPositions": []
 }

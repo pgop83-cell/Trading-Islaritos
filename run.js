@@ -6,6 +6,9 @@ const STATE_PATH = path.join(DATA_DIR, 'state.json');
 const LOGS_PATH = path.join(DATA_DIR, 'logs.json');
 
 const TWELVE_DATA_KEY = process.env.TWELVE_DATA_KEY || '';
+const ALPACA_KEY = process.env.ALPACA_API_KEY || '';
+const ALPACA_SECRET = process.env.ALPACA_API_SECRET || '';
+const ALPACA_BASE_URL = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
 const TG_TOKEN = process.env.TG_BOT_TOKEN || '';
 const TG_CHAT = process.env.TG_CHAT_ID || '';
 
@@ -42,6 +45,38 @@ function appendLog(logs, category, message, meta = null) {
     meta
   });
   if (logs.length > 450) logs.splice(0, logs.length - 450);
+}
+
+async function submitAlpacaBracketOrder(pos) {
+  if (!ALPACA_KEY || !ALPACA_SECRET) return null;
+  try {
+    const body = {
+      symbol: pos.symbol,
+      qty: String(pos.qty),
+      side: pos.side.toLowerCase(),
+      type: 'market',
+      time_in_force: 'day',
+      order_class: 'bracket',
+      take_profit: { limit_price: Number(pos.takeProfit).toFixed(2) },
+      stop_loss: { stop_price: Number(pos.stopLoss).toFixed(2) }
+    };
+    const res = await fetch(`${ALPACA_BASE_URL}/v2/orders`, {
+      method: 'POST',
+      headers: {
+        'APCA-API-KEY-ID': ALPACA_KEY,
+        'APCA-API-SECRET-KEY': ALPACA_SECRET,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return { ok: false, error: data?.message || `HTTP ${res.status}` };
+    }
+    return { ok: true, id: data.id, status: data.status };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 }
 
 async function sendTelegram(text) {
@@ -452,7 +487,11 @@ async function run() {
     .filter(e => (e.signal === 'BUY' || e.signal === 'SELL') && !alreadyOpenSymbols.has(e.symbol))
     .sort((a, b) => b.score - a.score);
 
-  if (openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
+  if (!clock.isOpen && openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
+    appendLog(logs, 'MARKET_CLOSED', `Mercado ${market} cerrado (${clock.label}); no se abren nuevas posiciones hasta la apertura`, { market, clock: clock.label });
+  }
+
+  if (clock.isOpen && openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
     const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
     const equity = getEquity(state);
     const maxLossDay = equity * preset.maxDailyLossPct;
@@ -519,6 +558,14 @@ async function run() {
             barsHeld: 0,
             maxBarsHold
           };
+          const alpacaRes = await submitAlpacaBracketOrder(newPos);
+          if (alpacaRes) {
+            newPos.brokerOrder = alpacaRes;
+            appendLog(logs, alpacaRes.ok ? 'ALPACA_ORDER' : 'ALPACA_WARN',
+              alpacaRes.ok ? `Orden Bracket enviada a Alpaca (${alpacaRes.id})` : `Aviso Alpaca: ${alpacaRes.error}`,
+              alpacaRes
+            );
+          }
           openPositions.push(newPos);
           state.daily.tradesCount += 1;
           appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${pick.signal}) en mejor empresa ${pick.symbol}`, newPos);

@@ -1,1 +1,63 @@
-[]
+[
+  {
+    "ts": "2026-12-09T15:29:05.319Z",
+    "source": "GH_WORKER",
+    "category": "CYCLE",
+    "message": "Escáner multi-empresa activo (12 valores) en GitHub Actions",
+    "meta": {
+      "market": "US_NYSE",
+      "watchlist": [
+        "AAPL",
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "TSLA",
+        "JPM",
+        "V",
+        "XOM",
+        "SPY",
+        "QQQ"
+      ],
+      "clock": "10:29 ET",
+      "marketOpen": true
+    }
+  },
+  {
+    "ts": "2026-12-09T15:29:05.769Z",
+    "source": "GH_WORKER",
+    "category": "MARKET_DATA",
+    "message": "Velas cargadas desde Twelve Data (NVDA) (1h)",
+    "meta": {
+      "lastClose": 131.88
+    }
+  },
+  {
+    "ts": "2026-12-09T15:29:06.894Z",
+    "source": "GH_WORKER",
+    "category": "SCAN_SUMMARY",
+    "message": "Mejor oportunidad: MSFT (SELL · score 76.35)",
+    "meta": {
+      "evaluatedCount": 12,
+      "top3": [
+        "MSFT:SELL(76.35)",
+        "META:SELL(14.211)",
+        "NVDA:BUY(5.679)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-09T15:29:06.894Z",
+    "source": "GH_WORKER",
+    "category": "CAPITAL_SKIP",
+    "message": "Precio/importe supera el saldo disponible de la cartera (1000.00 € libres de 1000.00 €)",
+    "meta": {
+      "symbol": "MSFT",
+      "price": 461.58,
+      "equity": 1000,
+      "currentCommitted": 0,
+      "allowedNotional": 1000
+    }
+  }
+]

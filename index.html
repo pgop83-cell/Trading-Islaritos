@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b12" />
-  <title>HourlyPWA v1.2.0 — Cotización en Movimiento, Estado del Worker y Cartera</title>
+  <title>HourlyPWA v1.3.0 — Cotización en Movimiento, Estado del Worker y Cartera</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -72,7 +72,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.2.0)</h2>
+      <h2>Acceso a Cartera y Worker (v1.3.0)</h2>
       <p class="small">Selecciona tu usuario para consultar el estado de la cartera, ver cotizaciones en movimiento y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -93,7 +93,7 @@
 
   <header>
     <div class="brand">
-      <span>HourlyPWA v1.2 · Cartera &amp; Worker</span>
+      <span>HourlyPWA v1.3 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">ACCIONES EN CARTERA: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -126,6 +126,7 @@
           <div class="kpi-label">3. Perspectiva (Comprar / Vender / Esperar)</div>
           <div id="answerPerspective" class="kpi-value" style="font-size:1.15rem;">--</div>
           <div id="answerPerspectiveDetail" class="small">--</div>
+          <div id="answerDecisionTimes" class="small" style="margin-top:6px; color:var(--text);">Decisión tomada: -- · Reevaluación: --</div>
         </div>
         <div class="status-pill">
           <div class="kpi-label">4. ¿Qué Está Haciendo el Worker?</div>
@@ -145,11 +146,14 @@
         <div class="chart-box">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px;">
             <div>
-              <strong id="liveSymbolLabel">SAN · Bolsa Española (ES_BME)</strong>
+              <strong id="liveSymbolLabel">SAN (Banco Santander · Valor individual en Bolsa Española / IBEX 35)</strong>
               <span id="livePriceText" class="kpi-value" style="margin-left:8px; font-size:1.3rem;">4.85 €</span>
               <span id="liveDirectionText" style="margin-left:6px; font-weight:700;">--</span>
             </div>
             <span class="small">Esperando cierre de vela horaria para evaluar señal</span>
+          </div>
+          <div id="assetContextBanner" class="small" style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:#0d1626; border:1px solid var(--border); color:var(--text);">
+            Activo objetivo actual: <strong>SAN</strong> (valor individual, no el índice IBEX 35 completo) · Mercado: <strong>ES_BME</strong> · Temporalidad: <strong>1h</strong>.
           </div>
           <svg id="liveChartSvg" viewBox="0 0 600 175" width="100%" height="175">
             <line x1="0" y1="88" x2="600" y2="88" stroke="#1e2d46" stroke-dasharray="4 4" />
@@ -465,6 +469,34 @@
       }
       perspDet.textContent = state.lastSignal?.reason || 'Esperando señal en cierre de vela';
 
+      const symNow = state.symbol || 'SAN';
+      const mktNow = state.market || 'ES_BME';
+      const tfNow = state.timeframe || '1h';
+      const assetNames = {
+        SAN: 'Banco Santander', BBVA: 'BBVA', IBE: 'Iberdrola', ITX: 'Inditex',
+        REP: 'Repsol', TEF: 'Telefónica', SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF'
+      };
+      const friendlyName = assetNames[symNow.toUpperCase()] || symNow;
+      const liveSymEl = document.getElementById('liveSymbolLabel');
+      if (liveSymEl) liveSymEl.textContent = `${symNow} (${friendlyName} · ${mktNow})`;
+      const ctxBanner = document.getElementById('assetContextBanner');
+      if (ctxBanner) {
+        ctxBanner.innerHTML = `Activo objetivo actual: <strong>${symNow}</strong> (${friendlyName} — valor individual, no el índice IBEX 35) · Mercado: <strong>${mktNow}</strong> · Vela: <strong>${tfNow}</strong> · Perfil: <strong>${state.strategyProfile || 'conservative'}</strong>.`;
+      }
+
+      const lastRunDate = state.lastRun ? new Date(state.lastRun) : null;
+      const decisionTimeStr = lastRunDate && !isNaN(lastRunDate.getTime())
+        ? lastRunDate.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES'
+        : 'Pendiente de 1ª ejecución';
+      const nowRef = new Date();
+      const nextReeval = new Date(nowRef);
+      nextReeval.setMinutes(60, 5, 0);
+      const nextReevalStr = nextReeval.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES';
+      const decTimesEl = document.getElementById('answerDecisionTimes');
+      if (decTimesEl) {
+        decTimesEl.innerHTML = `<strong>Decisión tomada:</strong> ${decisionTimeStr} · <strong>Reevaluación:</strong> ${nextReevalStr}`;
+      }
+
       const doingEl = document.getElementById('answerWorkerDoing');
       const doingDet = document.getElementById('answerWorkerDoingDetail');
       const actSum = document.getElementById('workerActivitySummary');
@@ -479,7 +511,7 @@
         doingEl.textContent = 'Esperando 1ª ejecución en GitHub';
         doingEl.className = 'kpi-value warn';
         doingDet.textContent = 'Lanza "Run workflow" en Actions o espera el próximo ciclo horario.';
-        actSum.textContent = 'Aún sin ciclo completado en v1.2.0. Listo para correr en GitHub Actions.';
+        actSum.textContent = 'Aún sin ciclo completado en v1.3.0. Listo para correr en GitHub Actions.';
       } else {
         doingEl.textContent = openPos ? `Vigilando SL/TP en ${openPos.symbol}` : `Buscando señal (${sig}) en ${state.symbol || 'SAN'}`;
         doingEl.className = 'kpi-value pos';

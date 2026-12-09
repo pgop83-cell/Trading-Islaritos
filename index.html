@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0f17" />
-  <title>Intraday Hourly PWA v1.0.0 — Mercado EE. UU.</title>
+  <title>Intraday Hourly PWA v1.0.1 — Mercado EE. UU.</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -79,6 +79,10 @@
       color: var(--text);
       font-size: 0.9rem;
     }
+    option {
+      background: var(--panel-2);
+      color: var(--text);
+    }
     button {
       cursor: pointer;
       font-weight: 600;
@@ -129,7 +133,7 @@
   <!-- BLOQUE 6: ACCESO PRIVADO LOCAL (100% EN DISPOSITIVO) -->
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso Privado — Mercado EE. UU. (v1.0.0)</h2>
+      <h2>Acceso Privado — Mercado EE. UU. (v1.0.1)</h2>
       <p class="small">Almacenamiento 100 % local en este dispositivo. Cada usuario administra su propio capital (€1.000 iniciales en simulación).</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -469,7 +473,7 @@
       };
     }
 
-    function generateSyntheticUSC candles(symbol, timeframe, count = 32) {
+    function generateSyntheticUSCandles(symbol, timeframe, count = 32) {
       const seedBase = { SPY: 595, QQQ: 510, AAPL: 245, MSFT: 440, NVDA: 142 }[symbol.toUpperCase()] || 250;
       let price = seedBase;
       const candles = [];
@@ -582,7 +586,6 @@
     function evaluateStrategy(candles, profile) {
       const closes = candles.map(c => c.close);
       const last = candles.at(-1);
-      const prev = candles.at(-2);
       const atr = calcATR(candles, 14);
       const emaFast = calcEMA(closes.slice(-12), 9);
       const emaSlow = calcEMA(closes.slice(-24), 21);
@@ -693,7 +696,6 @@
       const candles = await fetchCandles(state.symbol, state.timeframe, state.provider, state.fallback);
       const lastCandle = candles.at(-1);
 
-      // Si hay posición abierta, simular evolución con la vela actual
       if (state.openPosition) {
         const pos = state.openPosition;
         const isBuy = pos.side === 'BUY';
@@ -708,7 +710,6 @@
           else if (lastCandle.low <= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
         }
 
-        // Simular cierre intradía si queda poco tiempo o tras 3 velas de prueba
         pos.barsHeld = (pos.barsHeld || 0) + 1;
         if (!exitPrice && (pos.barsHeld >= 3 || clock.minsToClose <= 20)) {
           exitPrice = lastCandle.close;
@@ -740,7 +741,6 @@
         }
       }
 
-      // Evaluar nueva señal si no hay posición abierta
       if (!state.openPosition) {
         const evalRes = evaluateStrategy(candles, state.strategyProfile);
         appendLog('STRATEGY', `Señal: ${evalRes.signal}`, { profile: state.strategyProfile, reason: evalRes.reason, price: evalRes.entryPrice });
@@ -904,9 +904,6 @@
       renderLogs();
     }
 
-    // =========================================================================
-    // EVENTOS DE INTERFAZ Y SESIÓN
-    // =========================================================================
     function populateLoginUsers() {
       const sel = document.getElementById('loginUserSelect');
       sel.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');

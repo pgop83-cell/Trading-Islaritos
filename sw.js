@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hourly-pwa-v1.0.0';
+const CACHE_NAME = 'hourly-pwa-v1.0.1';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // No cachear llamadas a APIs externas de mercado o Telegram
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(

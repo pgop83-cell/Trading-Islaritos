@@ -1,4 +1,4 @@
-const CACHE_NAME = 'islaritos-finantials-v1.5.5';
+const CACHE_NAME = 'islaritos-finantials-v1.6.0';
 const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
 
 self.addEventListener('install', (event) => {

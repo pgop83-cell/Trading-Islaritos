@@ -1,5 +1,13 @@
-# IslaritosFinantials v1.5.5 — Comprobación de Versión en Pantalla de Acceso
+# IslaritosFinantials v1.6.0 — Pestaña de Histórico por Empresa, Márgenes y Vista Móvil Orgánica
 
-Novedades en `index.html`, `manifest.json` y `sw.js`:
-1. **Revisión única al mostrar la pantalla de usuario y contraseña:** consulta una sola vez el `index.html` de la rama `main` en GitHub (`raw.githubusercontent.com`) para comparar la versión que va a arrancar (`v1.5.5`) con la publicada en el servidor.
-2. **Botones `Actualizar` y `Limpiar caché`:** si la versión del servidor es distinta, aparecen ambos botones justo en la ventana de acceso para limpiar cachés/Service Worker y recargar limpiamente antes de iniciar sesión.
+Novedades incluidas en esta versión:
+1. **Nueva pestaña `📈 Histórico por Empresa`:**
+   - Selector táctil horizontal con todas las empresas en seguimiento y su resultado acumulado.
+   - Gráfico SVG interactivo por empresa con curva de precios, media móvil (EMA), marcadores de **Compra (`▲ C`)**, **Venta (`▼ V`)** con **margen %**, y líneas de unión verde/roja entre entrada y salida.
+   - Tarjetas resumen por valor: operaciones realizadas, margen neto acumulado, margen medio por cierre, rango histórico y ajuste dinámico aplicado al `score`.
+   - Tabla detallada con cada compra, venta y margen en euros y porcentaje.
+2. **Motor dinámico con memoria por empresa (`worker/run.js`):**
+   - Guarda en `state.json` (`historyBySymbol`) hasta 160 puntos históricos por empresa, los eventos de compra/venta con su margen porcentual y recalibra ligeramente el `score` según el historial reciente de acierto de cada valor.
+3. **Visión orgánica en móvil (`index.html`):**
+   - En pantallas de teléfono (`<= 768 px`), las tablas de operaciones, ranking y detalle histórico se transforman automáticamente en **tarjetas individuales limpias** con etiquetas a la izquierda y valores alineados a la derecha, eliminando el scroll horizontal incómodo en tablas.
+   - Barra de pestañas táctil deslizable en una sola línea.

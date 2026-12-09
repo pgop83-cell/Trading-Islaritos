@@ -180,7 +180,7 @@ async function fetchYahooCandles(symbol, timeframe, market) {
 
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; HourlyPWA-Worker/1.5.0)',
+      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.6.0)',
       'Accept': 'application/json'
     }
   });
@@ -357,6 +357,73 @@ function normalizeWatchlist(state) {
   return unique.slice(0, 15);
 }
 
+
+function ensureSymbolHistory(state, sym) {
+  if (!state.historyBySymbol || typeof state.historyBySymbol !== 'object') {
+    state.historyBySymbol = {};
+  }
+  if (!state.historyBySymbol[sym] || typeof state.historyBySymbol[sym] !== 'object') {
+    state.historyBySymbol[sym] = {
+      points: [],
+      events: [],
+      stats: { wins: 0, losses: 0, totalNetPnl: 0, avgMarginPct: 0, dynamicScoreBoost: 0 }
+    };
+  }
+  const h = state.historyBySymbol[sym];
+  if (!Array.isArray(h.points)) h.points = [];
+  if (!Array.isArray(h.events)) h.events = [];
+  if (!h.stats || typeof h.stats !== 'object') {
+    h.stats = { wins: 0, losses: 0, totalNetPnl: 0, avgMarginPct: 0, dynamicScoreBoost: 0 };
+  }
+  return h;
+}
+
+function recordSymbolCandlePoint(state, sym, candle, evalObj) {
+  if (!candle) return;
+  const h = ensureSymbolHistory(state, sym);
+  const ts = candle.timestamp || new Date().toISOString();
+  const entry = {
+    ts,
+    open: Number(candle.open),
+    high: Number(candle.high),
+    low: Number(candle.low),
+    close: Number(candle.close),
+    signal: evalObj?.signal || 'HOLD',
+    score: Number(evalObj?.score || 0)
+  };
+  const last = h.points.at(-1);
+  if (last && last.ts === ts) {
+    h.points[h.points.length - 1] = entry;
+  } else {
+    h.points.push(entry);
+  }
+  if (h.points.length > 160) {
+    h.points.splice(0, h.points.length - 160);
+  }
+}
+
+function recordSymbolTradeEvent(state, sym, eventObj) {
+  const h = ensureSymbolHistory(state, sym);
+  h.events.push(eventObj);
+  if (h.events.length > 120) {
+    h.events.splice(0, h.events.length - 120);
+  }
+  const sellEvents = h.events.filter(e => e.type === 'SELL_CLOSE');
+  const wins = sellEvents.filter(e => Number(e.netPnl || 0) > 0).length;
+  const losses = sellEvents.filter(e => Number(e.netPnl || 0) <= 0).length;
+  const totalNetPnl = Number(sellEvents.reduce((acc, e) => acc + Number(e.netPnl || 0), 0).toFixed(2));
+  const avgMarginPct = sellEvents.length
+    ? Number((sellEvents.reduce((acc, e) => acc + Number(e.marginPct || 0), 0) / sellEvents.length).toFixed(2))
+    : 0;
+  // Dynamic calibration boost: rewards consistent positive margins on this symbol, penalizes repeated losses
+  let boost = 0;
+  if (sellEvents.length >= 1) {
+    const winRate = wins / sellEvents.length;
+    boost = Number((((winRate - 0.5) * 0.6) + Math.max(-0.3, Math.min(0.3, avgMarginPct / 10))).toFixed(3));
+  }
+  h.stats = { wins, losses, totalNetPnl, avgMarginPct, dynamicScoreBoost: boost };
+}
+
 async function run() {
   const state = readJson(STATE_PATH, {});
   const logs = readJson(LOGS_PATH, []);
@@ -439,8 +506,24 @@ async function run() {
         qty: pos.qty, entryPrice: pos.entryPrice, exitPrice: Number(exitPrice.toFixed(2)),
         reason: exitReason, cost: totalCost, netPnl
       };
+      const investedBase = Math.max(0.01, Number(pos.entryPrice) * Number(pos.qty));
+      const marginPct = Number(((netPnl / investedBase) * 100).toFixed(2));
+      closed.marginPct = marginPct;
       state.trades.push(closed);
       state.daily.pnl = Number((state.daily.pnl + netPnl).toFixed(2));
+      recordSymbolTradeEvent(state, sym, {
+        type: 'SELL_CLOSE',
+        ts: closed.closedAt,
+        side: pos.side,
+        qty: pos.qty,
+        entryPrice: pos.entryPrice,
+        exitPrice: closed.exitPrice,
+        netPnl: closed.netPnl,
+        marginPct,
+        reason: exitReason,
+        stopLoss: pos.stopLoss,
+        takeProfit: pos.takeProfit
+      });
       appendLog(logs, 'TRADE_CLOSE', `Venta/Cierre (${exitReason}) en ${closed.symbol}`, closed);
       await sendTelegram(`*Cierre (${exitReason})* — ${closed.symbol} PnL Neto: *${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €*`);
     } else {
@@ -452,14 +535,25 @@ async function run() {
   const evaluations = watchlist.map(sym => {
     const cList = candlesBySymbol[sym] || [];
     const ev = evaluateStrategy(cList, state.strategyProfile || 'conservative');
-    return {
+    const symHist = ensureSymbolHistory(state, sym);
+    const boost = Number(symHist.stats?.dynamicScoreBoost || 0);
+    const calibratedScore = ev.signal !== 'HOLD'
+      ? Number(Math.max(0, (ev.score || 0) + boost).toFixed(3))
+      : 0;
+    const out = {
       symbol: sym,
       price: ev.price,
       signal: ev.signal,
-      score: ev.score || 0,
+      score: calibratedScore,
+      baseScore: ev.score || 0,
+      dynamicBoost: boost,
       atr: ev.atr,
-      reason: ev.reason
+      reason: boost !== 0 && ev.signal !== 'HOLD'
+        ? `${ev.reason} [Ajuste hist. ${boost >= 0 ? '+' : ''}${boost.toFixed(2)}]`
+        : ev.reason
     };
+    recordSymbolCandlePoint(state, sym, cList.at(-1), out);
+    return out;
   }).sort((a, b) => b.score - a.score);
 
   state.lastEvaluations = evaluations;
@@ -568,6 +662,18 @@ async function run() {
           }
           openPositions.push(newPos);
           state.daily.tradesCount += 1;
+          const expectedMarginPct = Number((((Math.abs(takeProfit - fillPrice)) / Math.max(0.01, fillPrice)) * 100).toFixed(2));
+          recordSymbolTradeEvent(state, pick.symbol, {
+            type: 'BUY_OPEN',
+            ts: newPos.openedAt,
+            side: newPos.side,
+            qty: newPos.qty,
+            price: newPos.entryPrice,
+            stopLoss: newPos.stopLoss,
+            takeProfit: newPos.takeProfit,
+            targetMarginPct: expectedMarginPct,
+            score: pick.score
+          });
           appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${pick.signal}) en mejor empresa ${pick.symbol}`, newPos);
           await sendTelegram(`*Orden ${pick.signal}* — ${qty} ${pick.symbol} @ ${fillPrice.toFixed(2)} € (Score ${pick.score}, SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
         } else {

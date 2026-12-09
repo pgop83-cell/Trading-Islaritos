@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.5.5 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.6.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -137,7 +137,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.5.5) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.6.0) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -226,6 +226,93 @@
     .version-check-box.ok {
       border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
     }
+    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.6.0) === */
+    .nav-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .hist-company-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 10px 2px; margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    }
+    .hist-pill {
+      flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer; min-width: 118px;
+      transition: all 0.15s ease; text-align: left;
+    }
+    .hist-pill:hover { border-color: var(--accent); }
+    .hist-pill.active {
+      background: linear-gradient(180deg, #0c3570 0%, #092552 100%);
+      border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+    .hist-pill-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.85rem; }
+    .hist-pill-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; }
+
+    .hist-chart-wrap {
+      background: linear-gradient(180deg, #07152b 0%, #050d1c 100%);
+      border: 1px solid #1e3a8a; border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    .hist-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 0.76rem; color: #cbd5e1;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    .hist-kpis {
+      display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); margin-bottom: 14px;
+    }
+    .hist-kpi-box {
+      background: #080f1d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .margin-badge-pos {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;
+      background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .margin-badge-neg {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;
+      background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .margin-badge-open {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;
+      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    /* Vista móvil orgánica: tablas convertidas en tarjetas táctiles legibles sin scroll horizontal forzado */
+    @media (max-width: 768px) {
+      .nav-tabs {
+        display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 8px;
+      }
+      .nav-tab-btn {
+        flex: 0 0 auto; width: auto; min-width: max-content; padding: 9px 13px; font-size: 0.82rem;
+      }
+      .mobile-cards-table thead { display: none; }
+      .mobile-cards-table, .mobile-cards-table tbody, .mobile-cards-table tr, .mobile-cards-table td {
+        display: block; width: 100%;
+      }
+      .mobile-cards-table tr {
+        background: #091120; border: 1px solid var(--border); border-radius: 10px;
+        padding: 10px 12px; margin-bottom: 9px;
+      }
+      .mobile-cards-table td {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        padding: 5px 0; border-bottom: 1px solid rgba(35, 50, 77, 0.45); text-align: right; font-size: 0.82rem;
+      }
+      .mobile-cards-table td:last-child { border-bottom: none; padding-bottom: 0; }
+      .mobile-cards-table td::before {
+        content: attr(data-label);
+        font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase;
+        text-align: left; flex: 0 0 auto;
+      }
+      .mobile-cards-table td[colspan] {
+        display: block; text-align: left; padding: 6px 0;
+      }
+      .mobile-cards-table td[colspan]::before { content: none; }
+      .table-scroll-wrap { max-height: none; overflow: visible; }
+      .hist-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #historyChartSvg { height: 205px; }
+    }
+
     .version-actions-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
     }
@@ -235,7 +322,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.5.5)</h2>
+      <h2>Acceso a Cartera y Worker (v1.6.0)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -263,7 +350,7 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.5.5 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.6.0 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -278,10 +365,13 @@
     <!-- Navegación por pestañas independientes -->
     <nav class="nav-tabs" role="tablist">
       <button id="tabBtnDashboard" type="button" class="nav-tab-btn active" role="tab" aria-selected="true">
-        📊 Panel y Cotización en Vivo
+        📊 Panel en Vivo
+      </button>
+      <button id="tabBtnHistory" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
+        📈 Histórico por Empresa
       </button>
       <button id="tabBtnSettings" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
-        ⚙️ Ajustes y Control del Worker
+        ⚙️ Ajustes Worker
       </button>
     </nav>
 
@@ -423,7 +513,7 @@
         Comprobando posiciones activas en cartera...
       </div>
       <div class="table-scroll-wrap">
-        <table>
+        <table class="mobile-cards-table">
           <thead>
             <tr>
               <th>Fecha/Hora Compra</th>
@@ -452,7 +542,7 @@
         El worker analiza cada empresa de la lista y prioriza la de mayor puntuación (`score`) para comprar/vender.
       </div>
       <div class="table-scroll-wrap">
-        <table>
+        <table class="mobile-cards-table">
           <thead>
             <tr>
               <th>Ranking</th>
@@ -475,7 +565,7 @@
         Cargando historial de operaciones cerradas...
       </div>
       <div class="table-scroll-wrap">
-        <table>
+        <table class="mobile-cards-table">
           <thead>
             <tr>
               <th>Fecha/Hora Cierre</th>
@@ -499,6 +589,96 @@
       <pre id="logsPre"></pre>
     </div>
     </div><!-- /#tabDashboard -->
+
+        <div id="tabHistory" class="hidden">
+      <div class="card">
+        <h2>
+          <span>Histórico por Empresa: Evolución, Compras, Ventas y Márgenes</span>
+          <span class="small" id="histSymbolBadge">Selecciona una empresa</span>
+        </h2>
+        <p class="small" style="margin-top:0;">
+          Pulsa sobre cualquier empresa en seguimiento para ver su trayectoria de precios, los puntos exactos donde el motor <strong>compró (▲)</strong> o <strong>vendió (▼)</strong> y el margen neto obtenido en cada operación.
+        </p>
+
+        <!-- Selector táctil horizontal de empresas -->
+        <div id="histCompanyPills" class="hist-company-pills"></div>
+
+        <!-- KPIs específicos de la empresa seleccionada -->
+        <div class="hist-kpis">
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Operaciones Empresa</div>
+            <div id="histKpiOps" class="kpi-value" style="font-size:1.15rem;">0 comp. / 0 vent.</div>
+            <div id="histKpiOpenState" class="small">Sin posición abierta</div>
+          </div>
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Margen Neto Acumulado</div>
+            <div id="histKpiNetPnl" class="kpi-value" style="font-size:1.15rem;">+0.00 €</div>
+            <div id="histKpiAvgMargin" class="small">Margen medio: 0.00%</div>
+          </div>
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Rango Histórico Registrado</div>
+            <div id="histKpiRange" class="kpi-value" style="font-size:1.15rem;">-- / -- €</div>
+            <div id="histKpiPointsCount" class="small">0 velas guardadas</div>
+          </div>
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Calibración Dinámica Motor</div>
+            <div id="histKpiBoost" class="kpi-value" style="font-size:1.15rem;">+0.00</div>
+            <div id="histKpiWinRate" class="small">Acierto: --%</div>
+          </div>
+        </div>
+
+        <!-- Gráfico histórico con marcadores de compra, venta y márgenes -->
+        <div class="hist-chart-wrap">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong id="histChartTitle" style="color:#e0f2fe; font-size:0.98rem;">--</strong>
+            <span id="histLastMoveInfo" class="small" style="color:#93c5fd;">--</span>
+          </div>
+
+          <svg id="historyChartSvg" viewBox="0 0 640 230" width="100%" height="230" style="display:block; max-width:100%;">
+            <defs>
+              <linearGradient id="histAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <g id="histGridLayer"></g>
+            <polygon id="histAreaPoly" fill="url(#histAreaGrad)" points="" />
+            <polyline id="histEmaLine" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" points="" />
+            <polyline id="histPriceLine" fill="none" stroke="#38bdf8" stroke-width="2.5" points="" />
+            <g id="histTradeSegmentsLayer"></g>
+            <g id="histMarkersLayer"></g>
+          </svg>
+
+          <div class="hist-legend">
+            <span><i class="legend-dot" style="background:#38bdf8;"></i>Precio cierre</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>Media móvil (EMA)</span>
+            <span><i class="legend-dot" style="background:#22c55e;"></i>▲ Compra / Entrada</span>
+            <span><i class="legend-dot" style="background:#ef4444;"></i>▼ Venta / Cierre (con margen %)</span>
+          </div>
+        </div>
+
+        <!-- Desglose orgánico de compras, ventas y márgenes de la empresa -->
+        <h3 style="font-size:0.92rem; color:var(--accent); margin:12px 0 8px 0;">
+          Detalle de Compras, Ventas y Márgenes de <span id="histTableCompanyLabel">--</span>
+        </h3>
+        <div class="table-scroll-wrap">
+          <table class="mobile-cards-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Evento</th>
+                <th>Cant.</th>
+                <th>Precio Entrada</th>
+                <th>Precio Salida / Actual</th>
+                <th>Margen (€ y %)</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="histEventsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /#tabHistory -->
 
     <div id="tabSettings" class="hidden">
     <!-- Configuración Operativa Editable + Control de Arranque/Parada -->
@@ -749,17 +929,341 @@
         : `<span class="warn"><strong>Perfil ${activeUser || '--'} sin token cifrado:</strong></span> pega tu Token de GitHub en el panel de la derecha y pulsa <em>Cifrar y Guardar en mi Perfil</em>.`;
     }
 
+    let selectedHistorySymbol = null;
+
     function switchMainTab(tabName) {
-      const isSettings = tabName === 'settings';
-      document.getElementById('tabDashboard').classList.toggle('hidden', isSettings);
-      document.getElementById('tabSettings').classList.toggle('hidden', !isSettings);
+      const isDash = tabName === 'dashboard';
+      const isHist = tabName === 'history';
+      const isSet = tabName === 'settings';
+
+      document.getElementById('tabDashboard').classList.toggle('hidden', !isDash);
+      document.getElementById('tabHistory').classList.toggle('hidden', !isHist);
+      document.getElementById('tabSettings').classList.toggle('hidden', !isSet);
 
       const btnDash = document.getElementById('tabBtnDashboard');
+      const btnHist = document.getElementById('tabBtnHistory');
       const btnSet = document.getElementById('tabBtnSettings');
-      btnDash.classList.toggle('active', !isSettings);
-      btnDash.setAttribute('aria-selected', String(!isSettings));
-      btnSet.classList.toggle('active', isSettings);
-      btnSet.setAttribute('aria-selected', String(isSettings));
+
+      btnDash.classList.toggle('active', isDash);
+      btnDash.setAttribute('aria-selected', String(isDash));
+      btnHist.classList.toggle('active', isHist);
+      btnHist.setAttribute('aria-selected', String(isHist));
+      btnSet.classList.toggle('active', isSet);
+      btnSet.setAttribute('aria-selected', String(isSet));
+
+      if (isHist && currentState) {
+        renderCompanyHistoryTab(currentState);
+      }
+    }
+
+    function getCompanyHistoryBundle(state, sym) {
+      const histEntry = state?.historyBySymbol?.[sym] || {};
+      const candles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
+      const points = Array.isArray(histEntry.points) && histEntry.points.length
+        ? histEntry.points
+        : candles.map(c => ({
+            ts: c.timestamp,
+            open: Number(c.open),
+            high: Number(c.high),
+            low: Number(c.low),
+            close: Number(c.close),
+            signal: 'HOLD',
+            score: 0
+          }));
+
+      // Reconstruct buy/sell events from both historyBySymbol.events and state.trades / state.openPositions
+      const closedTrades = (Array.isArray(state?.trades) ? state.trades : []).filter(t => String(t.symbol).toUpperCase() === sym);
+      const openPosList = getOpenPositionsList(state).filter(p => String(p.symbol).toUpperCase() === sym);
+
+      const opsRows = [];
+      for (const t of closedTrades) {
+        const entry = Number(t.entryPrice || 0);
+        const exit = Number(t.exitPrice || 0);
+        const qty = Number(t.qty || 0);
+        const net = Number(t.netPnl || 0);
+        const base = Math.max(0.01, entry * qty);
+        const marginPct = t.marginPct != null ? Number(t.marginPct) : Number(((net / base) * 100).toFixed(2));
+        opsRows.push({
+          status: 'CLOSED',
+          openedAt: t.openedAt || t.closedAt,
+          closedAt: t.closedAt,
+          side: t.side || 'BUY',
+          qty,
+          entryPrice: entry,
+          exitPrice: exit,
+          netPnl: net,
+          marginPct,
+          reason: t.reason || 'CIERRE'
+        });
+      }
+      for (const p of openPosList) {
+        const entry = Number(p.entryPrice || 0);
+        const qty = Number(p.qty || 0);
+        const lastPrice = points.length ? Number(points.at(-1).close) : entry;
+        const latent = (p.side === 'SELL' ? (entry - lastPrice) : (lastPrice - entry)) * qty;
+        const base = Math.max(0.01, entry * qty);
+        const marginPct = Number(((latent / base) * 100).toFixed(2));
+        opsRows.push({
+          status: 'OPEN',
+          openedAt: p.openedAt,
+          closedAt: null,
+          side: p.side || 'BUY',
+          qty,
+          entryPrice: entry,
+          exitPrice: lastPrice,
+          netPnl: Number(latent.toFixed(2)),
+          marginPct,
+          reason: `En juego (TP ${Number(p.takeProfit || 0).toFixed(2)} € / SL ${Number(p.stopLoss || 0).toFixed(2)} €)`
+        });
+      }
+
+      const closedOnly = opsRows.filter(o => o.status === 'CLOSED');
+      const totalNet = closedOnly.reduce((a, o) => a + o.netPnl, 0);
+      const avgMargin = closedOnly.length
+        ? closedOnly.reduce((a, o) => a + o.marginPct, 0) / closedOnly.length
+        : 0;
+      const wins = closedOnly.filter(o => o.netPnl > 0).length;
+      const winRate = closedOnly.length ? (wins / closedOnly.length) * 100 : null;
+      const boost = Number(histEntry.stats?.dynamicScoreBoost || 0);
+
+      return { sym, points, opsRows, closedOnly, openPosList, totalNet, avgMargin, winRate, boost };
+    }
+
+    function renderCompanyHistoryTab(state) {
+      if (!state) return;
+      const mkt = state.market || 'US_NYSE';
+      const wl = Array.isArray(state.watchlist) && state.watchlist.length
+        ? state.watchlist
+        : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.ES_BME);
+      const allSyms = [...new Set([...wl, ...Object.keys(state.historyBySymbol || {})])];
+      if (!allSyms.length) return;
+
+      if (!selectedHistorySymbol || !allSyms.includes(selectedHistorySymbol)) {
+        selectedHistorySymbol = selectedBoardSymbol && allSyms.includes(selectedBoardSymbol)
+          ? selectedBoardSymbol
+          : allSyms[0];
+      }
+
+      // Render company pills
+      const pillsEl = document.getElementById('histCompanyPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = allSyms.map(sym => {
+          const b = getCompanyHistoryBundle(state, sym);
+          const lastP = b.points.length ? Number(b.points.at(-1).close) : 0;
+          const activeCls = sym === selectedHistorySymbol ? 'active' : '';
+          const pnlTag = b.totalNet !== 0
+            ? `<span class="${b.totalNet >= 0 ? 'pos' : 'neg'}">${b.totalNet >= 0 ? '+' : ''}${b.totalNet.toFixed(2)}€</span>`
+            : `<span>${b.opsRows.length} op.</span>`;
+          return `
+            <button type="button" class="hist-pill ${activeCls}" data-hsym="${sym}">
+              <div class="hist-pill-top">
+                <span>${sym}</span>
+                <span>${lastP > 0 ? lastP.toFixed(2) + '€' : '--'}</span>
+              </div>
+              <div class="hist-pill-sub">
+                <span>${(ASSET_NAMES[sym] || sym).slice(0, 10)}</span>
+                ${pnlTag}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        pillsEl.querySelectorAll('.hist-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedHistorySymbol = btn.getAttribute('data-hsym');
+            renderCompanyHistoryTab(currentState);
+          });
+        });
+      }
+
+      const bundle = getCompanyHistoryBundle(state, selectedHistorySymbol);
+      const name = ASSET_NAMES[bundle.sym] || bundle.sym;
+
+      document.getElementById('histSymbolBadge').textContent = `${bundle.sym} · ${name}`;
+      document.getElementById('histChartTitle').textContent = `${bundle.sym} (${name}) — Histórico de Precios y Operaciones`;
+      document.getElementById('histTableCompanyLabel').textContent = `${bundle.sym} (${name})`;
+
+      const buysCount = bundle.opsRows.length;
+      const sellsCount = bundle.closedOnly.length;
+      document.getElementById('histKpiOps').textContent = `${buysCount} comp. / ${sellsCount} vent.`;
+      document.getElementById('histKpiOpenState').textContent = bundle.openPosList.length
+        ? `${bundle.openPosList.length} posición(es) abierta(s) ahora`
+        : 'Sin posición abierta ahora';
+
+      const netEl = document.getElementById('histKpiNetPnl');
+      netEl.textContent = `${bundle.totalNet >= 0 ? '+' : ''}${bundle.totalNet.toFixed(2)} €`;
+      netEl.className = `kpi-value ${bundle.totalNet >= 0 ? 'pos' : 'neg'}`;
+      document.getElementById('histKpiAvgMargin').textContent = `Margen medio cierre: ${bundle.avgMargin >= 0 ? '+' : ''}${bundle.avgMargin.toFixed(2)}%`;
+
+      const closes = bundle.points.map(p => Number(p.close)).filter(v => v > 0);
+      const minP = closes.length ? Math.min(...closes) : 0;
+      const maxP = closes.length ? Math.max(...closes) : 0;
+      document.getElementById('histKpiRange').textContent = closes.length ? `${minP.toFixed(2)} / ${maxP.toFixed(2)} €` : '-- / -- €';
+      document.getElementById('histKpiPointsCount').textContent = `${bundle.points.length} velas registradas`;
+
+      const boostEl = document.getElementById('histKpiBoost');
+      boostEl.textContent = `${bundle.boost >= 0 ? '+' : ''}${bundle.boost.toFixed(2)} pts`;
+      boostEl.className = `kpi-value ${bundle.boost >= 0 ? 'pos' : 'neg'}`;
+      document.getElementById('histKpiWinRate').textContent = bundle.winRate !== null
+        ? `Acierto histórico: ${bundle.winRate.toFixed(0)}%`
+        : 'Sin cierres aún para calibrar';
+
+      // Render SVG chart
+      const gridLayer = document.getElementById('histGridLayer');
+      const areaPoly = document.getElementById('histAreaPoly');
+      const priceLine = document.getElementById('histPriceLine');
+      const emaLine = document.getElementById('histEmaLine');
+      const segLayer = document.getElementById('histTradeSegmentsLayer');
+      const markersLayer = document.getElementById('histMarkersLayer');
+
+      gridLayer.innerHTML = '';
+      segLayer.innerHTML = '';
+      markersLayer.innerHTML = '';
+
+      if (bundle.points.length < 2) {
+        areaPoly.setAttribute('points', '');
+        priceLine.setAttribute('points', '');
+        emaLine.setAttribute('points', '');
+        document.getElementById('histLastMoveInfo').textContent = 'Aún sin suficientes velas históricas; ejecuta el worker.';
+      } else {
+        const pts = bundle.points;
+        const allPrices = pts.flatMap(p => [Number(p.high || p.close), Number(p.low || p.close), Number(p.close)]);
+        for (const op of bundle.opsRows) {
+          if (op.entryPrice > 0) allPrices.push(op.entryPrice);
+          if (op.exitPrice > 0) allPrices.push(op.exitPrice);
+        }
+        const rawMin = Math.min(...allPrices);
+        const rawMax = Math.max(...allPrices);
+        const pad = Math.max(0.02, (rawMax - rawMin) * 0.12);
+        const vMin = rawMin - pad;
+        const vMax = rawMax + pad;
+        const span = Math.max(0.01, vMax - vMin);
+
+        const W = 640, H = 230, padL = 46, padR = 16, padT = 18, padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const toX = (idx) => padL + (idx / Math.max(1, pts.length - 1)) * plotW;
+        const toY = (val) => padT + plotH - ((val - vMin) / span) * plotH;
+
+        // Horizontal grid & price labels
+        const steps = 4;
+        let gridHtml = '';
+        for (let s = 0; s <= steps; s++) {
+          const val = vMin + (span * s) / steps;
+          const y = toY(val).toFixed(1);
+          gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#152b4d" stroke-dasharray="3 3" />`;
+          gridHtml += `<text x="${padL - 6}" y="${Number(y) + 3}" fill="#7dd3fc" font-size="10" text-anchor="end">${val.toFixed(2)}</text>`;
+        }
+        // Start & end date labels
+        const firstDate = (pts[0].ts || '').slice(5, 16).replace('T', ' ');
+        const lastDate = (pts.at(-1).ts || '').slice(5, 16).replace('T', ' ');
+        gridHtml += `<text x="${padL}" y="${H - 6}" fill="#93c5fd" font-size="10" text-anchor="start">${firstDate}</text>`;
+        gridHtml += `<text x="${W - padR}" y="${H - 6}" fill="#93c5fd" font-size="10" text-anchor="end">${lastDate}</text>`;
+        gridLayer.innerHTML = gridHtml;
+
+        // Price polyline & area
+        const lineCoords = pts.map((p, i) => `${toX(i).toFixed(1)},${toY(Number(p.close)).toFixed(1)}`);
+        priceLine.setAttribute('points', lineCoords.join(' '));
+        areaPoly.setAttribute('points', `${padL},${padT + plotH} ${lineCoords.join(' ')} ${W - padR},${padT + plotH}`);
+
+        // Simple EMA-9 overlay
+        const k = 2 / (9 + 1);
+        let ema = Number(pts[0].close);
+        const emaCoords = pts.map((p, i) => {
+          ema = Number(p.close) * k + ema * (1 - k);
+          return `${toX(i).toFixed(1)},${toY(ema).toFixed(1)}`;
+        });
+        emaLine.setAttribute('points', emaCoords.join(' '));
+
+        const firstClose = Number(pts[0].close);
+        const lastClose = Number(pts.at(-1).close);
+        const varPct = firstClose > 0 ? ((lastClose - firstClose) / firstClose) * 100 : 0;
+        document.getElementById('histLastMoveInfo').innerHTML =
+          `Último: <strong>${lastClose.toFixed(2)} €</strong> (${varPct >= 0 ? '+' : ''}${varPct.toFixed(2)}% en ventana)`;
+
+        // Helper to find closest X index for an ISO timestamp
+        const findClosestIdx = (isoStr) => {
+          if (!isoStr) return pts.length - 1;
+          const target = Date.parse(isoStr);
+          if (Number.isNaN(target)) return pts.length - 1;
+          let bestIdx = 0;
+          let bestDiff = Infinity;
+          pts.forEach((p, idx) => {
+            const t = Date.parse(p.ts);
+            if (!Number.isNaN(t)) {
+              const d = Math.abs(t - target);
+              if (d < bestDiff) { bestDiff = d; bestIdx = idx; }
+            }
+          });
+          return bestIdx;
+        };
+
+        // Draw buy/sell markers and margin connectors
+        let segHtml = '';
+        let markHtml = '';
+        bundle.opsRows.forEach(op => {
+          const idxIn = findClosestIdx(op.openedAt);
+          const xIn = toX(idxIn);
+          const yIn = toY(op.entryPrice);
+
+          // Buy marker (green triangle up)
+          markHtml += `
+            <g>
+              <polygon points="${xIn.toFixed(1)},${(yIn - 7).toFixed(1)} ${(xIn - 6).toFixed(1)},${(yIn + 5).toFixed(1)} ${(xIn + 6).toFixed(1)},${(yIn + 5).toFixed(1)}" fill="#22c55e" stroke="#052e16" stroke-width="1.2" />
+              <text x="${xIn.toFixed(1)}" y="${(yIn - 10).toFixed(1)}" fill="#4ade80" font-size="9.5" font-weight="700" text-anchor="middle">C ${op.entryPrice.toFixed(2)}</text>
+            </g>
+          `;
+
+          if (op.status === 'CLOSED') {
+            const idxOut = findClosestIdx(op.closedAt);
+            const xOut = toX(idxOut);
+            const yOut = toY(op.exitPrice);
+            const isWin = op.netPnl >= 0;
+            const segColor = isWin ? '#22c55e' : '#ef4444';
+
+            segHtml += `<line x1="${xIn.toFixed(1)}" y1="${yIn.toFixed(1)}" x2="${xOut.toFixed(1)}" y2="${yOut.toFixed(1)}" stroke="${segColor}" stroke-width="1.8" stroke-dasharray="3 2" />`;
+            markHtml += `
+              <g>
+                <polygon points="${xOut.toFixed(1)},${(yOut + 7).toFixed(1)} ${(xOut - 6).toFixed(1)},${(yOut - 5).toFixed(1)} ${(xOut + 6).toFixed(1)},${(yOut - 5).toFixed(1)}" fill="#ef4444" stroke="#450a0a" stroke-width="1.2" />
+                <text x="${xOut.toFixed(1)}" y="${(yOut + 17).toFixed(1)}" fill="${isWin ? '#4ade80' : '#f87171'}" font-size="9.5" font-weight="700" text-anchor="middle">V ${op.marginPct >= 0 ? '+' : ''}${op.marginPct.toFixed(1)}%</text>
+              </g>
+            `;
+          }
+        });
+
+        segLayer.innerHTML = segHtml;
+        markersLayer.innerHTML = markHtml;
+      }
+
+      // Render operations & margins table (organic cards on mobile)
+      const tbody = document.getElementById('histEventsTbody');
+      if (!bundle.opsRows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="small">Todavía no se han ejecutado compras ni ventas en <strong>${bundle.sym}</strong>. Cuando el motor abra o cierre una operación en este valor aparecerá aquí con su margen.</td></tr>`;
+      } else {
+        tbody.innerHTML = bundle.opsRows.slice().reverse().map(op => {
+          const isClosed = op.status === 'CLOSED';
+          const isPos = op.netPnl >= 0;
+          const badgeCls = !isClosed ? 'margin-badge-open' : (isPos ? 'margin-badge-pos' : 'margin-badge-neg');
+          const evLabel = isClosed
+            ? `<span class="neg">▼ Compra → Venta</span>`
+            : `<span class="pos">▲ Compra en Juego</span>`;
+          const dateLabel = isClosed
+            ? `${formatMadridDateTime(op.openedAt)} → ${formatMadridDateTime(op.closedAt)}`
+            : formatMadridDateTime(op.openedAt);
+          return `
+            <tr>
+              <td data-label="Fecha / Hora">${dateLabel}</td>
+              <td data-label="Evento"><strong>${evLabel}</strong></td>
+              <td data-label="Cant.">${op.qty} acc.</td>
+              <td data-label="Entrada">${op.entryPrice.toFixed(2)} €</td>
+              <td data-label="${isClosed ? 'Venta' : 'Actual'}">${op.exitPrice.toFixed(2)} €</td>
+              <td data-label="Margen"><span class="${badgeCls}">${op.netPnl >= 0 ? '+' : ''}${op.netPnl.toFixed(2)} € (${op.marginPct >= 0 ? '+' : ''}${op.marginPct.toFixed(2)}%)</span></td>
+              <td data-label="Motivo" class="small">${op.reason}</td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     function getCandleProgressInfo() {
@@ -1322,15 +1826,15 @@
             const estCloseStr = estMaxClose.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }) + ' ES';
             return `
               <tr>
-                <td>${formatMadridDateTime(p.openedAt)}</td>
-                <td><strong>${p.symbol}</strong></td>
-                <td>${p.side}</td>
-                <td><strong>${p.qty}</strong></td>
-                <td>${Number(p.entryPrice).toFixed(2)} €</td>
-                <td class="${latentPnl >= 0 ? 'pos' : 'neg'}">${refPrice.toFixed(2)} € (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)</td>
-                <td>SL: <span class="neg">${Number(p.stopLoss).toFixed(2)} €</span> · TP: <span class="pos">${Number(p.takeProfit).toFixed(2)} €</span></td>
-                <td>Vela ${barsHeld}/${maxBars} · Máx. cierre ~<strong>${estCloseStr}</strong> (o al tocar TP/SL)</td>
-                <td><strong class="live-row-countdown">${candleInfo.remLabel}</strong></td>
+                <td data-label="Compra">${formatMadridDateTime(p.openedAt)}</td>
+                <td data-label="Activo"><strong>${p.symbol}</strong></td>
+                <td data-label="Tipo">${p.side}</td>
+                <td data-label="Cant."><strong>${p.qty}</strong></td>
+                <td data-label="Entrada">${Number(p.entryPrice).toFixed(2)} €</td>
+                <td data-label="Cotiz. / PnL" class="${latentPnl >= 0 ? 'pos' : 'neg'}">${refPrice.toFixed(2)} € (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)</td>
+                <td data-label="SL / TP">SL: <span class="neg">${Number(p.stopLoss).toFixed(2)} €</span> · TP: <span class="pos">${Number(p.takeProfit).toFixed(2)} €</span></td>
+                <td data-label="Previsión">Vela ${barsHeld}/${maxBars} · ~<strong>${estCloseStr}</strong></td>
+                <td data-label="Cierre vela"><strong class="live-row-countdown">${candleInfo.remLabel}</strong></td>
               </tr>
             `;
           }).join('')
@@ -1352,12 +1856,12 @@
             const sigClass = ev.signal === 'BUY' ? 'pos' : (ev.signal === 'SELL' ? 'neg' : 'warn');
             return `
               <tr>
-                <td><strong>#${idx + 1}</strong></td>
-                <td><strong>${ev.symbol}</strong></td>
-                <td>${Number(ev.price || 0).toFixed(2)} €</td>
-                <td class="${sigClass}"><strong>${ev.signal}</strong></td>
-                <td><strong>${Number(ev.score || 0).toFixed(2)}</strong></td>
-                <td class="small">${ev.reason || '--'}</td>
+                <td data-label="Ranking"><strong>#${idx + 1}</strong></td>
+                <td data-label="Empresa"><strong>${ev.symbol}</strong></td>
+                <td data-label="Precio">${Number(ev.price || 0).toFixed(2)} €</td>
+                <td data-label="Señal" class="${sigClass}"><strong>${ev.signal}</strong></td>
+                <td data-label="Score"><strong>${Number(ev.score || 0).toFixed(2)}</strong></td>
+                <td data-label="Lectura" class="small">${ev.reason || '--'}</td>
               </tr>
             `;
           }).join('')
@@ -1371,18 +1875,22 @@
       tbody.innerHTML = trades.length
         ? trades.slice().reverse().map(t => `
             <tr>
-              <td>${formatMadridDateTime(t.closedAt)}</td>
-              <td>${t.symbol}</td>
-              <td>${t.side}</td>
-              <td>${t.qty}</td>
-              <td>${Number(t.entryPrice).toFixed(2)} €</td>
-              <td>${Number(t.exitPrice).toFixed(2)} €</td>
-              <td>${t.reason}</td>
-              <td>${Number(t.cost || 0).toFixed(2)} €</td>
-              <td class="${t.netPnl >= 0 ? 'pos' : 'neg'}"><strong>${t.netPnl >= 0 ? '+' : ''}${Number(t.netPnl).toFixed(2)} €</strong></td>
+              <td data-label="Cierre">${formatMadridDateTime(t.closedAt)}</td>
+              <td data-label="Activo"><strong>${t.symbol}</strong></td>
+              <td data-label="Tipo">${t.side}</td>
+              <td data-label="Cant.">${t.qty}</td>
+              <td data-label="Compra">${Number(t.entryPrice).toFixed(2)} €</td>
+              <td data-label="Venta">${Number(t.exitPrice).toFixed(2)} €</td>
+              <td data-label="Motivo">${t.reason}</td>
+              <td data-label="Costes">${Number(t.cost || 0).toFixed(2)} €</td>
+              <td data-label="PnL Neto" class="${t.netPnl >= 0 ? 'pos' : 'neg'}"><strong>${t.netPnl >= 0 ? '+' : ''}${Number(t.netPnl).toFixed(2)} €</strong></td>
             </tr>
           `).join('')
         : '<tr><td colspan="9" class="small">Aún no hay compras ni ventas cerradas en este estado del servidor.</td></tr>';
+
+      if (!document.getElementById('tabHistory').classList.contains('hidden')) {
+        renderCompanyHistoryTab(state);
+      }
 
       document.getElementById('logsPre').textContent = (Array.isArray(logs) ? logs : [])
         .slice().reverse()
@@ -1391,6 +1899,7 @@
     }
 
     document.getElementById('tabBtnDashboard').addEventListener('click', () => switchMainTab('dashboard'));
+    document.getElementById('tabBtnHistory').addEventListener('click', () => switchMainTab('history'));
     document.getElementById('tabBtnSettings').addEventListener('click', () => switchMainTab('settings'));
 
     document.getElementById('loginBtn').addEventListener('click', async () => {
@@ -1555,7 +2064,7 @@
     document.getElementById('triggerGhBtn').addEventListener('click', triggerWorkflowDispatch);
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.5.5';
+    const LOCAL_APP_VERSION = 'v1.6.0';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

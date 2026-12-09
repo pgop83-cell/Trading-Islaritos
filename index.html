@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b12" />
-  <title>HourlyPWA v1.3.0 — Cotización en Movimiento, Estado del Worker y Cartera</title>
+  <title>HourlyPWA v1.4.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -33,9 +33,10 @@
       70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
-    .container { max-width: 1300px; margin: 0 auto; padding: 18px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px; }
     .grid-4 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin-bottom: 16px; }
     .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: 16px; }
+    .grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 12px; }
     .opt2-layout { display: grid; gap: 14px; grid-template-columns: 2fr 1fr; }
     @media (max-width: 860px) { .opt2-layout { grid-template-columns: 1fr; } }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
@@ -61,19 +62,23 @@
     .row > * { flex: 1; min-width: 130px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); }
+    th { color: var(--muted); white-space: nowrap; }
     pre { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; margin: 0; }
     .login-overlay { position: fixed; inset: 0; background: rgba(7, 10, 16, 0.96); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .login-card { width: 100%; max-width: 420px; }
     .hidden { display: none !important; }
+    .candle-progress-wrap { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .candle-progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    .candle-progress-track { width: 100%; height: 10px; background: #121c2e; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .candle-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80); transition: width 0.6s ease; }
   </style>
 </head>
 <body>
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.3.0)</h2>
-      <p class="small">Selecciona tu usuario para consultar el estado de la cartera, ver cotizaciones en movimiento y gestionar el worker en GitHub.</p>
+      <h2>Acceso a Cartera y Worker (v1.4.0)</h2>
+      <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
         <select id="loginUserSelect">
@@ -93,9 +98,9 @@
 
   <header>
     <div class="brand">
-      <span>HourlyPWA v1.3 · Cartera &amp; Worker</span>
+      <span>HourlyPWA v1.4 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
-      <span id="holdingsBadge" class="badge badge-info">ACCIONES EN CARTERA: --</span>
+      <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
     </div>
     <div class="row" style="flex:0 1 auto; min-width:250px;">
@@ -109,16 +114,16 @@
     <div class="card">
       <h2>
         <span>Lectura Rápida: ¿Qué Está Pasando Ahora Mismo?</span>
-        <span class="small">Pulso visual de pantalla: <strong id="pulseCounter">0</strong> lecturas · Cuenta atrás próxima vela horaria: <strong id="nextCandleCountdown">--:--</strong></span>
+        <span class="small">Pulso visual: <strong id="pulseCounter">0</strong> · Fin de vela en: <strong id="nextCandleCountdown">--:--</strong></span>
       </h2>
       <div class="status-strip">
         <div class="status-pill">
-          <div class="kpi-label">1. ¿Tengo Alguna Acción en Bolsa?</div>
+          <div class="kpi-label">1. ¿Qué Tenemos en Juego Ahora?</div>
           <div id="answerHasStock" class="kpi-value" style="font-size:1.15rem;">COMPROBANDO...</div>
           <div id="answerHasStockDetail" class="small">--</div>
         </div>
         <div class="status-pill">
-          <div class="kpi-label">2. Movimiento y Espera de Tiempo</div>
+          <div class="kpi-label">2. Movimiento y Tiempo Restante de Vela</div>
           <div id="answerMoveWait" class="kpi-value" style="font-size:1.15rem;">--</div>
           <div id="answerMoveWaitDetail" class="small">--</div>
         </div>
@@ -136,30 +141,41 @@
       </div>
     </div>
 
-    <!-- Opción 2: Gráfico de Línea en Movimiento + Panel Lateral del Worker -->
+    <!-- Opción 2: Gráfico de Línea en Movimiento + Barra Verde de Progreso de Vela -->
     <div class="card">
       <h2>
         <span>Ventana de Cotización en Movimiento (Opción 2)</span>
-        <span class="small">Oscilación visual continua + cierres/datos guardados por el worker</span>
+        <span class="small">Oscilación visual continua + barra verde de progreso de vela</span>
       </h2>
       <div class="opt2-layout">
         <div class="chart-box">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px;">
             <div>
-              <strong id="liveSymbolLabel">SAN (Banco Santander · Valor individual en Bolsa Española / IBEX 35)</strong>
+              <strong id="liveSymbolLabel">SAN (Banco Santander · ES_BME)</strong>
               <span id="livePriceText" class="kpi-value" style="margin-left:8px; font-size:1.3rem;">4.85 €</span>
               <span id="liveDirectionText" style="margin-left:6px; font-weight:700;">--</span>
             </div>
-            <span class="small">Esperando cierre de vela horaria para evaluar señal</span>
+            <span class="small">Cierre de vela: <strong id="candleCloseClock">--:--:--</strong></span>
           </div>
           <div id="assetContextBanner" class="small" style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:#0d1626; border:1px solid var(--border); color:var(--text);">
-            Activo objetivo actual: <strong>SAN</strong> (valor individual, no el índice IBEX 35 completo) · Mercado: <strong>ES_BME</strong> · Temporalidad: <strong>1h</strong>.
+            Activo objetivo actual: <strong>SAN</strong> · Mercado: <strong>ES_BME</strong> · Vela: <strong>1h</strong>.
           </div>
-          <svg id="liveChartSvg" viewBox="0 0 600 175" width="100%" height="175">
-            <line x1="0" y1="88" x2="600" y2="88" stroke="#1e2d46" stroke-dasharray="4 4" />
+          <svg id="liveChartSvg" viewBox="0 0 600 165" width="100%" height="165">
+            <line x1="0" y1="82" x2="600" y2="82" stroke="#1e2d46" stroke-dasharray="4 4" />
             <polyline id="liveChartLine" fill="none" stroke="#38bdf8" stroke-width="2.5" points="" />
           </svg>
+          <!-- Barra verde de progreso de la vela actual -->
+          <div class="candle-progress-wrap">
+            <div class="candle-progress-head">
+              <span>Progreso de la vela actual (<strong id="candleTfBadge">1h</strong>)</span>
+              <span><strong id="candleProgressPct" class="pos">0%</strong> completado · Quedan <strong id="candleRemainingBar">--:--</strong> para cierre</span>
+            </div>
+            <div class="candle-progress-track">
+              <div id="candleProgressFill" class="candle-progress-fill"></div>
+            </div>
+          </div>
         </div>
+
         <div class="worker-side">
           <div>
             <div class="kpi-label">Actividad del Worker en el Servidor</div>
@@ -167,11 +183,12 @@
             <div class="small" style="margin-top:8px;">
               • Última ejecución en GitHub: <strong id="sideLastRun">Pendiente</strong><br/>
               • Modo en servidor: <strong id="sideEnabled">ARRANCADO</strong><br/>
-              • Persistencia: <code>worker/data/state.json</code> y <code>logs.json</code>
+              • Perfil activo: <strong id="sideProfile">conservative</strong> / <strong id="sideRisk">prudent</strong><br/>
+              • Persistencia: <code>worker/data/state.json</code>
             </div>
           </div>
           <div class="small" style="border-top:1px solid var(--border); padding-top:8px;">
-            <strong>Nota de claridad:</strong> la línea se mueve en pantalla cada segundo para mostrar que la app está viva; las compras y ventas reales las decide y guarda el worker cuando se ejecuta en GitHub.
+            <strong>Control total:</strong> puedes cambiar perfil de riesgo, activo y límite de posiciones simultáneas (1 a 15) desde el panel inferior si guardas tu Token de GitHub.
           </div>
         </div>
       </div>
@@ -179,47 +196,131 @@
 
     <div class="grid-4">
       <div class="card"><div class="kpi-label">Estado Actual Cartera</div><div id="kpiEquity" class="kpi-value">-- €</div><div id="kpiCashAvail" class="small">Capital base: -- €</div></div>
-      <div class="card"><div class="kpi-label">Resultado Neto (Compras/Ventas)</div><div id="kpiNetPnl" class="kpi-value">-- €</div><div id="kpiReturn" class="small">Retorno: -- %</div></div>
-      <div class="card"><div class="kpi-label">Compras / Ventas Cerradas</div><div id="kpiCounts" class="kpi-value">0 / 0</div><div id="kpiOpenCount" class="small">Acciones abiertas ahora: 0</div></div>
+      <div class="card"><div class="kpi-label">Resultado Neto Cerrado</div><div id="kpiNetPnl" class="kpi-value">-- €</div><div id="kpiReturn" class="small">Retorno: -- %</div></div>
+      <div class="card"><div class="kpi-label">Posiciones en Juego / Cerradas</div><div id="kpiCounts" class="kpi-value">0 / 0</div><div id="kpiOpenCount" class="small">Capital comprometido: 0.00 €</div></div>
       <div class="card"><div class="kpi-label">Última Lectura del Servidor</div><div id="kpiLastRun" class="kpi-value" style="font-size:1.1rem;">--</div><div id="kpiSignal" class="small">Señal: --</div></div>
     </div>
 
+    <!-- Tabla de Posiciones Abiertas Actualmente (En Juego: 1 a 15+) -->
+    <div class="card">
+      <h2>
+        <span>Posiciones Abiertas Actualmente (En Juego — 1 a 15 Acciones/Órdenes)</span>
+        <span class="small">Cuenta atrás próxima evaluación: <strong id="openTableCountdown">--:--</strong></span>
+      </h2>
+      <div id="openPositionsSummary" class="box-status small">
+        Comprobando posiciones activas en cartera...
+      </div>
+      <div style="max-height:300px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha/Hora Compra</th>
+              <th>Activo</th>
+              <th>Tipo</th>
+              <th>Cant.</th>
+              <th>Precio Compra</th>
+              <th>Cotización / PnL Latente</th>
+              <th>Stop Loss / Take Profit</th>
+              <th>Previsión Venta / Fin Vela</th>
+              <th>Cuenta Atrás</th>
+            </tr>
+          </thead>
+          <tbody id="openPositionsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Configuración Operativa Editable + Control de Arranque/Parada -->
     <div class="grid-2">
       <div class="card">
-        <h2>Control de Arranque y Parada del Worker</h2>
+        <h2>Configurar Perfil, Riesgo y Activo (Permisos de Edición)</h2>
+        <div class="box-status small" id="permissionStatusBox">
+          <strong>Estado de permisos de escritura:</strong> comprobando Token de GitHub...
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="cfgProfile">Perfil de Estrategia</label>
+            <select id="cfgProfile">
+              <option value="conservative">Conservador (Tendencia)</option>
+              <option value="balanced">Equilibrado (Ruptura)</option>
+              <option value="dynamic">Dinámico / Arriesgado (Rebote)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgRisk">Gestión de Riesgo</label>
+            <select id="cfgRisk">
+              <option value="prudent">Prudente (0.5% riesgo)</option>
+              <option value="standard">Estándar (1.0% riesgo)</option>
+              <option value="small_capital">Capital Ajustado (1.0% / SL corto)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgActionMode">Modo de Actuación</label>
+            <select id="cfgActionMode">
+              <option value="autopilot">Autopilot (Compra/Vende auto)</option>
+              <option value="observer">Observador (Solo evalúa)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgMarket">Mercado</label>
+            <select id="cfgMarket">
+              <option value="ES_BME">Bolsa Española (ES_BME)</option>
+              <option value="US_NYSE">Bolsa EE.UU. (US_NYSE)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgSymbol">Símbolo / Valor</label>
+            <input id="cfgSymbol" type="text" placeholder="SAN, BBVA, IBE, AAPL..." />
+          </div>
+          <div>
+            <label for="cfgTimeframe">Temporalidad de Vela</label>
+            <select id="cfgTimeframe">
+              <option value="1h">1 Hora (1h)</option>
+              <option value="2h">2 Horas (2h)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgMaxConcurrent">Máx. Posiciones en Juego (1-15)</label>
+            <input id="cfgMaxConcurrent" type="number" min="1" max="15" value="1" />
+          </div>
+          <div>
+            <label for="cfgMaxBarsHold">Velas máx. antes de cierre</label>
+            <input id="cfgMaxBarsHold" type="number" min="1" max="24" value="4" />
+          </div>
+        </div>
+        <button id="saveConfigBtn" class="primary">Guardar Configuración en el Servidor (GitHub)</button>
+      </div>
+
+      <div class="card">
+        <h2>Control del Worker y Permisos de GitHub</h2>
         <div class="box-status">
           <div><strong>Estado en servidor (<code>worker/data/state.json</code>):</strong> <span id="workerEnabledText">--</span></div>
-          <div class="small" style="margin-top:4px;">Si decides <strong>No arrancar / Parar</strong>, el worker en GitHub quedará en pausa y no abrirá ni cerrará operaciones hasta que lo actives y dispares.</div>
+          <div class="small" style="margin-top:4px;">Para guardar cambios de perfil o arrancar/parar el worker desde esta pantalla, pega una vez tu Personal Access Token de GitHub (con permiso <code>Contents: Read &amp; Write</code> y <code>Actions: Read &amp; Write</code>).</div>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <button id="enableWorkerBtn" class="success">Decidir: ARRANCAR Worker</button>
-          <button id="disableWorkerBtn" class="danger">Decidir: NO ARRANCAR / PARAR</button>
+          <button id="enableWorkerBtn" class="success">ARRANCAR Worker</button>
+          <button id="disableWorkerBtn" class="danger">PARAR Worker</button>
         </div>
         <div class="row" style="margin-bottom:12px;">
           <button id="triggerGhBtn" class="primary">Ejecutar Worker en GitHub Ahora</button>
           <button id="refreshNowBtn">Consultar Estado Ahora</button>
         </div>
         <div class="small">
-          <strong>Token GitHub (opcional, para cambiar estado o lanzar workflow desde aquí):</strong>
-          <input id="ghTokenInput" type="password" placeholder="ghp_... (permiso repo / actions)" style="margin-top:6px;" />
-          <button id="saveGhTokenBtn" style="margin-top:8px;">Guardar Token en este navegador</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Posición Abierta (Compra Activa en Cartera)</h2>
-        <div id="openPosDetail" class="box-status small">Sin compras abiertas actualmente.</div>
-        <div class="small">
-          <strong>Parámetros activos en el servidor:</strong>
-          <div id="serverParamsText" style="margin-top:4px;">--</div>
+          <label for="ghTokenInput"><strong>Token de Permisos GitHub (se guarda solo en este navegador):</strong></label>
+          <input id="ghTokenInput" type="password" placeholder="ghp_... o github_pat_..." style="margin-top:4px;" />
+          <div class="row" style="margin-top:8px;">
+            <button id="saveGhTokenBtn" class="success">Activar Permisos (Guardar Token)</button>
+            <button id="clearGhTokenBtn">Borrar Token</button>
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- Historial de Compras y Ventas Realizadas (Cerradas) -->
     <div class="card">
-      <h2>Compras y Ventas Realizadas (Estado Actual de Acciones + Historial)</h2>
+      <h2>Compras y Ventas Realizadas (Historial Cerrado)</h2>
       <div id="portfolioActionSummary" class="box-status small">
-        <strong>Estado de acciones ahora mismo:</strong> sin compras abiertas. Aún no hay compras ni ventas cerradas en este ciclo del servidor.
+        Cargando historial de operaciones cerradas...
       </div>
       <div style="max-height:280px; overflow:auto;">
         <table>
@@ -263,6 +364,7 @@
     let pulseCount = 0;
     let livePrice = 4.85;
     let prevLivePrice = 4.85;
+    let formInitialized = false;
     const priceSeries = [4.85, 4.86, 4.84, 4.87, 4.88, 4.86, 4.89, 4.87, 4.90, 4.88, 4.89, 4.85];
 
     function ghTokenKey() {
@@ -273,25 +375,78 @@
       return activeUser ? (localStorage.getItem(ghTokenKey()) || '') : '';
     }
 
-    function updateCountdown() {
+    function updatePermissionBanner() {
+      const hasToken = Boolean(getGhToken());
+      const box = document.getElementById('permissionStatusBox');
+      if (!box) return;
+      box.innerHTML = hasToken
+        ? '<span class="pos"><strong>Permisos activos en este navegador:</strong></span> puedes cambiar el perfil a arriesgado/dinámico, ajustar símbolo/riesgo y guardar directamente en GitHub.'
+        : '<span class="warn"><strong>Modo solo lectura (sin Token guardado):</strong></span> introduce tu Token de GitHub en el panel de la derecha y pulsa <em>Activar Permisos</em> para poder guardar cambios.';
+    }
+
+    function getCandleProgressInfo() {
+      const tf = currentState?.timeframe || '1h';
+      const periodHours = tf === '2h' ? 2 : 1;
       const now = new Date();
-      const nextHour = new Date(now);
-      nextHour.setMinutes(60, 5, 0);
-      const diffMs = Math.max(0, nextHour - now);
-      const totalSec = Math.floor(diffMs / 1000);
-      const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const start = new Date(now);
+      if (periodHours === 2) {
+        const evenHour = now.getHours() - (now.getHours() % 2);
+        start.setHours(evenHour, 0, 0, 0);
+      } else {
+        start.setMinutes(0, 0, 0);
+      }
+      const end = new Date(start.getTime() + periodHours * 3600 * 1000 + 5000);
+      const totalMs = Math.max(1000, end - start);
+      const elapsedMs = Math.max(0, Math.min(totalMs, now - start));
+      const remainingMs = Math.max(0, end - now);
+      const pct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
+
+      const totalSec = Math.floor(remainingMs / 1000);
+      const hh = Math.floor(totalSec / 3600);
+      const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
       const ss = String(totalSec % 60).padStart(2, '0');
-      const el = document.getElementById('nextCandleCountdown');
-      if (el) el.textContent = `${mm}:${ss} (próximo cierre HH:00:05)`;
+      const remLabel = hh > 0 ? `${hh}:${mm}:${ss}` : `${mm}:${ss}`;
+      const closeClockStr = end.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES';
+
+      return { tf, pct, remLabel, closeClockStr };
+    }
+
+    function updateCountdownAndProgressBar() {
+      const info = getCandleProgressInfo();
+      const elTop = document.getElementById('nextCandleCountdown');
+      if (elTop) elTop.textContent = `${info.remLabel} (${info.closeClockStr})`;
+
+      const elTable = document.getElementById('openTableCountdown');
+      if (elTable) elTable.textContent = info.remLabel;
+
+      const elCloseClk = document.getElementById('candleCloseClock');
+      if (elCloseClk) elCloseClk.textContent = info.closeClockStr;
+
+      const elTf = document.getElementById('candleTfBadge');
+      if (elTf) elTf.textContent = info.tf;
+
+      const elPct = document.getElementById('candleProgressPct');
+      if (elPct) elPct.textContent = `${info.pct.toFixed(0)}%`;
+
+      const elRemBar = document.getElementById('candleRemainingBar');
+      if (elRemBar) elRemBar.textContent = info.remLabel;
+
+      const elFill = document.getElementById('candleProgressFill');
+      if (elFill) elFill.style.width = `${info.pct.toFixed(1)}%`;
+
+      document.querySelectorAll('.live-row-countdown').forEach(cell => {
+        cell.textContent = info.remLabel;
+      });
     }
 
     function stepLiveTicker() {
       pulseCount += 1;
       const pEl = document.getElementById('pulseCounter');
       if (pEl) pEl.textContent = String(pulseCount);
-      updateCountdown();
+      updateCountdownAndProgressBar();
 
-      const anchor = Number(currentState?.lastSignal?.price || currentState?.openPosition?.entryPrice || 4.85);
+      const openList = getOpenPositionsList(currentState);
+      const anchor = Number(currentState?.lastSignal?.price || openList[0]?.entryPrice || 4.85);
       if (Math.abs(livePrice - anchor) > anchor * 0.03) {
         livePrice = anchor;
       }
@@ -306,12 +461,8 @@
       const dirLabel = goingUp ? '▲ SUBIENDO' : (goingDown ? '▼ BAJANDO' : '• ESTABLE');
       const dirClass = goingUp ? 'pos' : (goingDown ? 'neg' : 'warn');
 
-      const sym = currentState?.symbol || 'SAN';
-      const mkt = currentState?.market || 'ES_BME';
-      const symEl = document.getElementById('liveSymbolLabel');
       const priceEl = document.getElementById('livePriceText');
       const dirEl = document.getElementById('liveDirectionText');
-      if (symEl) symEl.textContent = `${sym} · ${mkt}`;
       if (priceEl) priceEl.textContent = `${livePrice.toFixed(2)} €`;
       if (dirEl) {
         dirEl.textContent = dirLabel;
@@ -323,7 +474,7 @@
       const span = Math.max(0.01, maxV - minV);
       const pts = priceSeries.map((v, i) => {
         const x = (i / (priceSeries.length - 1)) * 580 + 10;
-        const y = 155 - ((v - minV) / span) * 135;
+        const y = 148 - ((v - minV) / span) * 128;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(' ');
       const lineEl = document.getElementById('liveChartLine');
@@ -332,21 +483,28 @@
       const moveWaitEl = document.getElementById('answerMoveWait');
       const moveWaitDet = document.getElementById('answerMoveWaitDetail');
       const enabled = currentState?.enabled !== false;
+      const info = getCandleProgressInfo();
       if (moveWaitEl) {
-        moveWaitEl.textContent = `${dirLabel} · Esperando cierre de vela`;
+        moveWaitEl.textContent = `${dirLabel} · Quedan ${info.remLabel}`;
         moveWaitEl.className = `kpi-value ${dirClass}`;
       }
       if (moveWaitDet) {
         moveWaitDet.textContent = enabled
-          ? 'El worker evalúa al cierre de vela horaria o al ejecutar manualmente.'
+          ? `Vela ${info.tf} al ${info.pct.toFixed(0)}% · Evaluación automática al cierre.`
           : 'Worker en pausa (enabled = false); no abrirá ni cerrará órdenes.';
       }
+    }
+
+    function getOpenPositionsList(state) {
+      if (!state) return [];
+      if (Array.isArray(state.openPositions)) return state.openPositions;
+      return state.openPosition ? [state.openPosition] : [];
     }
 
     async function updateStateInRepo(mutatorFn, commitMessage) {
       const token = getGhToken();
       if (!token) {
-        alert('Añade primero un Personal Access Token de GitHub con permiso Contents/Actions para escribir cambios en el repositorio desde la PWA.');
+        alert('Activa primero tus permisos pegando tu Token de GitHub en el panel de control.');
         return false;
       }
       const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${STATE_PATH}?ref=${BRANCH}`;
@@ -380,7 +538,7 @@
     async function triggerWorkflowDispatch() {
       const token = getGhToken();
       if (!token) {
-        alert('Configura tu Token de GitHub para lanzar el workflow desde la PWA (o lánzalo desde la pestaña Actions de GitHub).');
+        alert('Configura tu Token de GitHub para lanzar el workflow desde la PWA (o lánzalo desde Actions en GitHub).');
         return;
       }
       const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
@@ -394,7 +552,7 @@
         body: JSON.stringify({ ref: BRANCH })
       });
       if (!res.ok) {
-        alert(`No se pudo lanzar el workflow (${res.status}). Revisa el token o lánzalo desde Actions.`);
+        alert(`No se pudo lanzar el workflow (${res.status}). Revisa los permisos del token.`);
         return;
       }
       alert('Ejecución del worker solicitada en GitHub Actions.');
@@ -425,6 +583,17 @@
       }
     }
 
+    function formatMadridDateTime(isoStr) {
+      if (!isoStr) return '--';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString('es-ES', {
+        timeZone: 'Europe/Madrid',
+        day: '2-digit', month: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }) + ' ES';
+    }
+
     function renderServerData(state, logs) {
       const enabled = state.enabled !== false;
       const wBadge = document.getElementById('workerBadge');
@@ -434,22 +603,39 @@
         ? '<span class="pos"><strong>ARRANCADO (Activo para operar)</strong></span>'
         : '<span class="neg"><strong>NO ARRANCADO / PARADO</strong></span>';
       document.getElementById('sideEnabled').textContent = enabled ? 'ARRANCADO' : 'PARADO';
+      document.getElementById('sideProfile').textContent = state.strategyProfile || 'conservative';
+      document.getElementById('sideRisk').textContent = state.riskMode || 'prudent';
 
-      const openPos = state.openPosition;
+      if (!formInitialized) {
+        document.getElementById('cfgProfile').value = state.strategyProfile || 'conservative';
+        document.getElementById('cfgRisk').value = state.riskMode || 'prudent';
+        document.getElementById('cfgActionMode').value = state.actionMode || 'autopilot';
+        document.getElementById('cfgMarket').value = state.market || 'ES_BME';
+        document.getElementById('cfgSymbol').value = state.symbol || 'SAN';
+        document.getElementById('cfgTimeframe').value = state.timeframe || '1h';
+        document.getElementById('cfgMaxConcurrent').value = state.maxConcurrentPositions || 1;
+        document.getElementById('cfgMaxBarsHold').value = state.maxBarsHold || 4;
+        formInitialized = true;
+      }
+
+      const openList = getOpenPositionsList(state);
+      const totalShares = openList.reduce((acc, p) => acc + Number(p.qty || 0), 0);
+      const totalCommitted = openList.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
+
       const hBadge = document.getElementById('holdingsBadge');
       const hasStockEl = document.getElementById('answerHasStock');
       const hasStockDet = document.getElementById('answerHasStockDetail');
 
-      if (openPos) {
-        hBadge.textContent = `ACCIONES EN CARTERA: SÍ (${openPos.qty} ${openPos.symbol})`;
+      if (openList.length > 0) {
+        hBadge.textContent = `EN JUEGO: ${openList.length} POS. (${totalShares} ACC.)`;
         hBadge.className = 'badge badge-on';
-        hasStockEl.textContent = `SÍ · ${openPos.qty} ${openPos.symbol}`;
+        hasStockEl.textContent = `SÍ · ${openList.length} pos. (${totalShares} acc.)`;
         hasStockEl.className = 'kpi-value pos';
-        hasStockDet.textContent = `Entrada ${Number(openPos.entryPrice).toFixed(2)} € · SL ${Number(openPos.stopLoss).toFixed(2)} € · TP ${Number(openPos.takeProfit).toFixed(2)} €`;
+        hasStockDet.textContent = `Capital comprometido: ${totalCommitted.toFixed(2)} € · Ver detalle en tabla "Posiciones Abiertas".`;
       } else {
-        hBadge.textContent = 'ACCIONES EN CARTERA: NO';
+        hBadge.textContent = 'EN JUEGO: 0 POSICIONES';
         hBadge.className = 'badge badge-info';
-        hasStockEl.textContent = 'NO · Sin compra abierta';
+        hasStockEl.textContent = 'NO · 0 posiciones en juego';
         hasStockEl.className = 'kpi-value';
         hasStockDet.textContent = 'Todo el capital está disponible / sin posición abierta ahora mismo.';
       }
@@ -477,25 +663,17 @@
         REP: 'Repsol', TEF: 'Telefónica', SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF'
       };
       const friendlyName = assetNames[symNow.toUpperCase()] || symNow;
-      const liveSymEl = document.getElementById('liveSymbolLabel');
-      if (liveSymEl) liveSymEl.textContent = `${symNow} (${friendlyName} · ${mktNow})`;
-      const ctxBanner = document.getElementById('assetContextBanner');
-      if (ctxBanner) {
-        ctxBanner.innerHTML = `Activo objetivo actual: <strong>${symNow}</strong> (${friendlyName} — valor individual, no el índice IBEX 35) · Mercado: <strong>${mktNow}</strong> · Vela: <strong>${tfNow}</strong> · Perfil: <strong>${state.strategyProfile || 'conservative'}</strong>.`;
-      }
+      document.getElementById('liveSymbolLabel').textContent = `${symNow} (${friendlyName} · ${mktNow})`;
+      document.getElementById('assetContextBanner').innerHTML =
+        `Activo objetivo actual: <strong>${symNow}</strong> (${friendlyName}) · Mercado: <strong>${mktNow}</strong> · Vela: <strong>${tfNow}</strong> · Perfil: <strong>${state.strategyProfile || 'conservative'}</strong> · Máx. simultáneas: <strong>${state.maxConcurrentPositions || 1}</strong>.`;
 
       const lastRunDate = state.lastRun ? new Date(state.lastRun) : null;
       const decisionTimeStr = lastRunDate && !isNaN(lastRunDate.getTime())
         ? lastRunDate.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES'
-        : 'Pendiente de 1ª ejecución';
-      const nowRef = new Date();
-      const nextReeval = new Date(nowRef);
-      nextReeval.setMinutes(60, 5, 0);
-      const nextReevalStr = nextReeval.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES';
-      const decTimesEl = document.getElementById('answerDecisionTimes');
-      if (decTimesEl) {
-        decTimesEl.innerHTML = `<strong>Decisión tomada:</strong> ${decisionTimeStr} · <strong>Reevaluación:</strong> ${nextReevalStr}`;
-      }
+        : 'Pendiente';
+      const candleInfo = getCandleProgressInfo();
+      document.getElementById('answerDecisionTimes').innerHTML =
+        `<strong>Decisión tomada:</strong> ${decisionTimeStr} · <strong>Reevaluación:</strong> ${candleInfo.closeClockStr}`;
 
       const doingEl = document.getElementById('answerWorkerDoing');
       const doingDet = document.getElementById('answerWorkerDoingDetail');
@@ -503,17 +681,17 @@
       const lastLog = Array.isArray(logs) && logs.length ? logs.at(-1) : null;
 
       if (!enabled) {
-        doingEl.textContent = 'Pausado por decisión del usuario';
+        doingEl.textContent = 'Pausado por el usuario';
         doingEl.className = 'kpi-value neg';
         doingDet.textContent = 'No abre ni cierra operaciones hasta que lo arranques.';
         actSum.textContent = 'En pausa (enabled = false). No ejecuta compras ni ventas.';
       } else if (!state.lastRun) {
-        doingEl.textContent = 'Esperando 1ª ejecución en GitHub';
+        doingEl.textContent = 'Esperando ejecución en GitHub';
         doingEl.className = 'kpi-value warn';
-        doingDet.textContent = 'Lanza "Run workflow" en Actions o espera el próximo ciclo horario.';
-        actSum.textContent = 'Aún sin ciclo completado en v1.3.0. Listo para correr en GitHub Actions.';
+        doingDet.textContent = 'Pulsa "Ejecutar Worker en GitHub Ahora" o espera al cierre de vela.';
+        actSum.textContent = 'Listo para correr en GitHub Actions.';
       } else {
-        doingEl.textContent = openPos ? `Vigilando SL/TP en ${openPos.symbol}` : `Buscando señal (${sig}) en ${state.symbol || 'SAN'}`;
+        doingEl.textContent = openList.length > 0 ? `Vigilando ${openList.length} pos. en juego` : `Buscando señal (${sig}) en ${symNow}`;
         doingEl.className = 'kpi-value pos';
         doingDet.textContent = lastLog ? `Último evento: ${lastLog.message}` : 'Evaluando velas y filtros de riesgo.';
         actSum.textContent = lastLog ? `[${lastLog.category}] ${lastLog.message}` : 'Activo y vigilando el mercado.';
@@ -533,30 +711,58 @@
       pnlEl.className = `kpi-value ${netPnl >= 0 ? 'pos' : 'neg'}`;
       document.getElementById('kpiReturn').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${retPct.toFixed(2)} %`;
 
-      document.getElementById('kpiCounts').textContent = `${trades.length} / ${trades.length}`;
-      document.getElementById('kpiOpenCount').textContent = `Acciones abiertas ahora: ${openPos ? 1 : 0}`;
+      document.getElementById('kpiCounts').textContent = `${openList.length} / ${trades.length}`;
+      document.getElementById('kpiOpenCount').textContent = `En juego: ${totalCommitted.toFixed(2)} € (${totalShares} acc.)`;
 
       const lastRunLabel = state.lastRun ? state.lastRun.replace('T', ' ').slice(11, 19) + ' UTC' : 'Pendiente';
       document.getElementById('kpiLastRun').textContent = lastRunLabel;
       document.getElementById('sideLastRun').textContent = lastRunLabel;
-      document.getElementById('kpiSignal').textContent = `Señal: ${sig} · ${state.symbol || 'SAN'}`;
+      document.getElementById('kpiSignal').textContent = `Señal: ${sig} · ${symNow}`;
 
-      document.getElementById('openPosDetail').innerHTML = openPos
-        ? `<strong>${openPos.side} ${openPos.qty} ${openPos.symbol}</strong> · Entrada: <strong>${Number(openPos.entryPrice).toFixed(2)} €</strong> · SL: ${Number(openPos.stopLoss).toFixed(2)} € · TP: ${Number(openPos.takeProfit).toFixed(2)} €`
-        : 'Sin compras abiertas actualmente en la cartera.';
+      // Render tabla de posiciones abiertas en juego (1 a 15+)
+      document.getElementById('openPositionsSummary').innerHTML = openList.length > 0
+        ? `<strong>Posiciones en juego ahora mismo:</strong> <strong>${openList.length}</strong> operación(es) abierta(s) sumando <strong>${totalShares} acciones</strong> (${totalCommitted.toFixed(2)} € comprometidos). El cierre automático se ejecutará al tocar <strong>Take Profit</strong>, <strong>Stop Loss</strong> o al cumplirse el límite de velas / cierre de sesión.`
+        : '<strong>Sin posiciones en juego ahora mismo (0 abiertas).</strong> Cuando el worker abra 1 o hasta 15 posiciones simultáneas, aparecerán listadas aquí con su hora de compra, previsión de venta y cuenta atrás.';
 
-      document.getElementById('serverParamsText').textContent =
-        `Mercado: ${state.market || 'ES_BME'} · Símbolo: ${state.symbol || 'SAN'} · Vela: ${state.timeframe || '1h'} · Perfil: ${state.strategyProfile || 'conservative'} · Riesgo: ${state.riskMode || 'prudent'}`;
+      const openTbody = document.getElementById('openPositionsTbody');
+      const stepHours = tfNow === '2h' ? 2 : 1;
+      openTbody.innerHTML = openList.length > 0
+        ? openList.map(p => {
+            const refPrice = p.symbol === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice);
+            const latentPnl = p.side === 'BUY'
+              ? (refPrice - Number(p.entryPrice)) * Number(p.qty)
+              : (Number(p.entryPrice) - refPrice) * Number(p.qty);
+            const barsHeld = Number(p.barsHeld || 0);
+            const maxBars = Number(p.maxBarsHold || state.maxBarsHold || 4);
+            const remBars = Math.max(0, maxBars - barsHeld);
+            const openedDate = p.openedAt ? new Date(p.openedAt) : new Date();
+            const estMaxClose = new Date(openedDate.getTime() + maxBars * stepHours * 3600 * 1000);
+            const estCloseStr = estMaxClose.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }) + ' ES';
+            return `
+              <tr>
+                <td>${formatMadridDateTime(p.openedAt)}</td>
+                <td><strong>${p.symbol}</strong></td>
+                <td>${p.side}</td>
+                <td><strong>${p.qty}</strong></td>
+                <td>${Number(p.entryPrice).toFixed(2)} €</td>
+                <td class="${latentPnl >= 0 ? 'pos' : 'neg'}">${refPrice.toFixed(2)} € (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)</td>
+                <td>SL: <span class="neg">${Number(p.stopLoss).toFixed(2)} €</span> · TP: <span class="pos">${Number(p.takeProfit).toFixed(2)} €</span></td>
+                <td>Vela ${barsHeld}/${maxBars} · Máx. cierre ~<strong>${estCloseStr}</strong> (o al tocar TP/SL)</td>
+                <td><strong class="live-row-countdown">${candleInfo.remLabel}</strong></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="9" class="small">No hay posiciones abiertas en este momento.</td></tr>';
 
-      document.getElementById('portfolioActionSummary').innerHTML = openPos
-        ? `<strong>Compra abierta actualmente:</strong> ${openPos.qty} acciones de <strong>${openPos.symbol}</strong> compradas a <strong>${Number(openPos.entryPrice).toFixed(2)} €</strong> (objetivo TP: ${Number(openPos.takeProfit).toFixed(2)} € · protección SL: ${Number(openPos.stopLoss).toFixed(2)} €). Debajo ves las operaciones ya cerradas/vendidas.`
-        : `<strong>Sin compras abiertas ahora mismo.</strong> Total de compras/ventas cerradas registradas por el worker: <strong>${trades.length}</strong> · PnL neto acumulado: <strong class="${netPnl >= 0 ? 'pos' : 'neg'}">${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €</strong>.`;
+      // Render tabla de cerradas
+      document.getElementById('portfolioActionSummary').innerHTML =
+        `<strong>Operaciones ya cerradas/vendidas:</strong> <strong>${trades.length}</strong> · PnL neto realizado acumulado: <strong class="${netPnl >= 0 ? 'pos' : 'neg'}">${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €</strong>.`;
 
       const tbody = document.getElementById('tradesTbody');
       tbody.innerHTML = trades.length
         ? trades.slice().reverse().map(t => `
             <tr>
-              <td>${(t.closedAt || '').replace('T', ' ').slice(0, 16)}</td>
+              <td>${formatMadridDateTime(t.closedAt)}</td>
               <td>${t.symbol}</td>
               <td>${t.side}</td>
               <td>${t.qty}</td>
@@ -583,14 +789,16 @@
         return;
       }
       activeUser = u;
+      formInitialized = false;
       document.getElementById('loginError').textContent = '';
       document.getElementById('loginModal').classList.add('hidden');
       document.getElementById('appBody').classList.remove('hidden');
       document.getElementById('userLabel').textContent = `Usuario: ${activeUser}`;
       document.getElementById('ghTokenInput').value = getGhToken();
+      updatePermissionBanner();
       stepLiveTicker();
       if (tickTimer) clearInterval(tickTimer);
-      tickTimer = setInterval(stepLiveTicker, 1200);
+      tickTimer = setInterval(stepLiveTicker, 1000);
       await syncFromServer();
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(syncFromServer, 10000);
@@ -608,7 +816,48 @@
     document.getElementById('saveGhTokenBtn').addEventListener('click', () => {
       if (!activeUser) return;
       localStorage.setItem(ghTokenKey(), document.getElementById('ghTokenInput').value.trim());
-      alert('Token guardado en este navegador.');
+      updatePermissionBanner();
+      alert('Permisos activados: Token guardado en este navegador.');
+    });
+
+    document.getElementById('clearGhTokenBtn').addEventListener('click', () => {
+      if (!activeUser) return;
+      localStorage.removeItem(ghTokenKey());
+      document.getElementById('ghTokenInput').value = '';
+      updatePermissionBanner();
+      alert('Token borrado de este navegador.');
+    });
+
+    document.getElementById('saveConfigBtn').addEventListener('click', async () => {
+      try {
+        const strategyProfile = document.getElementById('cfgProfile').value;
+        const riskMode = document.getElementById('cfgRisk').value;
+        const actionMode = document.getElementById('cfgActionMode').value;
+        const market = document.getElementById('cfgMarket').value;
+        const symbol = (document.getElementById('cfgSymbol').value || 'SAN').trim().toUpperCase();
+        const timeframe = document.getElementById('cfgTimeframe').value;
+        const maxConcurrentPositions = Math.max(1, Math.min(15, Number(document.getElementById('cfgMaxConcurrent').value || 1)));
+        const maxBarsHold = Math.max(1, Math.min(24, Number(document.getElementById('cfgMaxBarsHold').value || 4)));
+
+        const ok = await updateStateInRepo(s => ({
+          ...s,
+          strategyProfile,
+          riskMode,
+          actionMode,
+          market,
+          symbol,
+          timeframe,
+          maxConcurrentPositions,
+          maxBarsHold
+        }), `chore(pwa): update config (${strategyProfile}/${riskMode}/${symbol})`);
+
+        if (ok) {
+          alert(`Configuración guardada en GitHub: perfil ${strategyProfile}, riesgo ${riskMode}, activo ${symbol}, máx. ${maxConcurrentPositions} pos.`);
+          await syncFromServer();
+        }
+      } catch (e) {
+        alert(e.message);
+      }
     });
 
     document.getElementById('enableWorkerBtn').addEventListener('click', async () => {
@@ -625,7 +874,7 @@
       try {
         const ok = await updateStateInRepo(s => ({ ...s, enabled: false }), 'chore(pwa): pause worker');
         if (ok) {
-          alert('Worker marcado como NO ARRANCADO / PARADO (enabled: false).');
+          alert('Worker marcado como PARADO (enabled: false).');
           await syncFromServer();
         }
       } catch (e) { alert(e.message); }

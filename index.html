@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Intraday Hourly PWA v1.0.0 — Mercado EE. UU.</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #162033;
+      --border: #24324a;
+      --text: #e5edf8;
+      --muted: #8fa2bf;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--accent); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    button.primary { background: #0284c7; border-color: #0ea5e9; }
+    button.success { background: #15803d; border-color: #22c55e; }
+    button.danger { background: #991b1b; border-color: #ef4444; }
+    button.ghost { background: var(--panel-2); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 120px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { max-height: 260px; overflow: auto; }
+    pre.log-box {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 300px;
+      overflow: auto;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 16, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .login-card { width: 100%; max-width: 420px; }
+    .hidden { display: none !important; }
+    .small { font-size: 0.78rem; color: var(--muted); }
+    canvas { width: 100%; height: 190px; background: #070a10; border-radius: 8px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- BLOQUE 6: ACCESO PRIVADO LOCAL (100% EN DISPOSITIVO) -->
+  <div id="loginModal" class="login-overlay">
+    <div class="card login-card">
+      <h2>Acceso Privado — Mercado EE. UU. (v1.0.0)</h2>
+      <p class="small">Almacenamiento 100 % local en este dispositivo. Cada usuario administra su propio capital (€1.000 iniciales en simulación).</p>
+      <div style="margin-bottom:10px;">
+        <label for="loginUserSelect">Usuario</label>
+        <select id="loginUserSelect"></select>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="loginPasswordInput">Contraseña / PIN</label>
+        <input id="loginPasswordInput" type="password" placeholder="Introduce tu clave" />
+      </div>
+      <button id="loginBtn" class="primary">Entrar a mi espacio</button>
+      <p id="loginError" class="neg small" style="margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span>HourlyPWA US</span>
+      <span class="badge">PAPER TRADING ACTIVO (1.000 €)</span>
+      <span id="marketClockBadge" class="badge badge-warn">ET: --:--</span>
+    </div>
+    <div class="row" style="flex:0 1 auto; min-width:260px;">
+      <span id="activeUserLabel" class="small" style="align-self:center; white-space:nowrap;">Usuario: --</span>
+      <button id="logoutBtn" class="ghost" style="flex:0 0 auto;">Cambiar usuario</button>
+    </div>
+  </header>
+
+  <div id="appContent" class="container hidden">
+    <!-- KPIs DE CUENTA Y RENDIMIENTO NETO -->
+    <div class="grid grid-4" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="kpi-label">Capital Simulado Actual</div>
+        <div id="kpiEquity" class="kpi-value">1.000,00 €</div>
+        <div id="kpiStartCap" class="small">Base inicial: 1.000,00 €</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">PnL Neto Acumulado</div>
+        <div id="kpiNetPnl" class="kpi-value">0,00 €</div>
+        <div id="kpiReturnPct" class="small">Retorno: 0,00 %</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Operaciones / Acierto</div>
+        <div id="kpiWinRate" class="kpi-value">0 / 0 (0,0 %)</div>
+        <div id="kpiFees" class="small">Comisiones descontadas: 0,00 €</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Max Drawdown / Kill Switch</div>
+        <div id="kpiDd" class="kpi-value">0,00 %</div>
+        <div id="kpiKillStatus" class="small">Kill Switch: LISTO</div>
+      </div>
+    </div>
+
+    <!-- CONTROLES DE BLOQUES 1, 2, 3 Y 4 -->
+    <div class="grid grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h2>Bloques 1 y 2 · Datos EE. UU. y Motor Horario</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label for="symbolInput">Símbolo EE. UU.</label>
+            <input id="symbolInput" type="text" value="SPY" />
+          </div>
+          <div>
+            <label for="timeframeSelect">Temporalidad</label>
+            <select id="timeframeSelect">
+              <option value="1h" selected>Vela 1h (1Hour)</option>
+              <option value="2h">Vela 2h (2Hour)</option>
+            </select>
+          </div>
+          <div>
+            <label for="providerSwitch">Switch Proveedor</label>
+            <select id="providerSwitch">
+              <option value="twelve_data">Twelve Data (REST)</option>
+              <option value="alpaca">Alpaca Market Data</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label for="strategyProfileSelect">Perfil Estrategia (Bloque 2)</label>
+            <select id="strategyProfileSelect">
+              <option value="conservative">Conservador (Tendencia + Retroceso)</option>
+              <option value="balanced">Equilibrado (Ruptura Horaria)</option>
+              <option value="dynamic">Dinámico (Rebote Extremos)</option>
+            </select>
+          </div>
+          <div>
+            <label for="actionModeSelect">Modo de Acción</label>
+            <select id="actionModeSelect">
+              <option value="autopilot">Piloto Automático (Simulación)</option>
+              <option value="observer">Observador (Solo Alertas)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button id="evalOnceBtn" class="primary">Evaluar Vela Ahora (Simular)</button>
+          <button id="toggleAutoBtn" class="success">Iniciar Reloj HH:00:05</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Bloques 3 y 4 · Riesgo, Costes y Simulación</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label for="riskModeSelect">Modo de Riesgo (Bloque 3)</label>
+            <select id="riskModeSelect">
+              <option value="prudent">Prudente (0,5% / máx 1,5% día)</option>
+              <option value="standard">Estándar (1,0% / máx 2,5% día)</option>
+              <option value="small_capital">Capital Pequeño (Filtro costes)</option>
+            </select>
+          </div>
+          <div>
+            <label for="commissionInput">Comisión por lado (€)</label>
+            <input id="commissionInput" type="number" step="0.1" value="1.0" />
+          </div>
+          <div>
+            <label for="spreadPctInput">Spread estimado (%)</label>
+            <input id="spreadPctInput" type="number" step="0.01" value="0.05" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label for="initCapitalInput">Capital Base Simulación (€)</label>
+            <input id="initCapitalInput" type="number" step="50" value="1000" />
+          </div>
+          <div>
+            <label for="fallbackCheck">Respaldo Automático (Fallback)</label>
+            <select id="fallbackCheck">
+              <option value="true" selected>Activado</option>
+              <option value="false">Desactivado</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button id="resetSimBtn" class="danger">Reiniciar Simulación (1.000 €)</button>
+          <button id="exportJsonBtn" class="ghost">Exportar Journal JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSICIÓN ABIERTA + CURVA DE CAPITAL -->
+    <div class="grid grid-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h2>Posición Simulada Activa</h2>
+        <div id="openPositionBox" class="small">Sin posición abierta en este momento.</div>
+      </div>
+      <div class="card">
+        <h2>Curva de Capital Simulada (€)</h2>
+        <canvas id="equityCanvas" width="600" height="190"></canvas>
+      </div>
+    </div>
+
+    <!-- JOURNAL DE OPERACIONES -->
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Bloque 5 · Journal de Operaciones Simuladas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha/Hora</th>
+              <th>Activo</th>
+              <th>Lado</th>
+              <th>Cant.</th>
+              <th>Entrada</th>
+              <th>Salida</th>
+              <th>Motivo</th>
+              <th>Costes</th>
+              <th>PnL Neto</th>
+            </tr>
+          </thead>
+          <tbody id="journalTbody">
+            <tr><td colspan="9" class="small">Aún no hay operaciones cerradas en esta tanda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AJUSTES DE USUARIO, CLAVES API Y TELEGRAM -->
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Credenciales Locales de Usuario, APIs y Alertas (Bloques 6 y 7)</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <label for="user3NameInput">Nombre Usuario 3 (Editable)</label>
+          <input id="user3NameInput" type="text" placeholder="Socio 3" />
+        </div>
+        <div>
+          <label for="newPassInput">Cambiar Mi Contraseña</label>
+          <input id="newPassInput" type="password" placeholder="Nueva clave (mín. 4)" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <label for="tdKeyInput">Twelve Data API Key (Local)</label>
+          <input id="tdKeyInput" type="password" placeholder="Opcional en modo demo sintético" />
+        </div>
+        <div>
+          <label for="alpacaKeyInput">Alpaca Key ID (Local)</label>
+          <input id="alpacaKeyInput" type="password" placeholder="Opcional" />
+        </div>
+        <div>
+          <label for="alpacaSecretInput">Alpaca Secret (Local)</label>
+          <input id="alpacaSecretInput" type="password" placeholder="Opcional" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <label for="tgTokenInput">Telegram Bot Token (Opcional)</label>
+          <input id="tgTokenInput" type="password" placeholder="123456:ABC..." />
+        </div>
+        <div>
+          <label for="tgChatInput">Telegram Chat ID (Opcional)</label>
+          <input id="tgChatInput" type="text" placeholder="-100123456789" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="saveSettingsBtn" class="primary">Guardar Ajustes en Dispositivo</button>
+        <button id="testAlertBtn" class="ghost">Probar Alerta</button>
+      </div>
+    </div>
+
+    <!-- LOG COMPLETO DE ACCIONES Y DIAGNÓSTICO -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 style="margin:0;">Log Completo de Acciones y Diagnóstico</h2>
+        <div class="row" style="flex:0 0 auto; gap:8px;">
+          <button id="copyLogBtn" class="success" style="flex:0 0 auto;">Copiar Log</button>
+          <button id="clearLogBtn" class="ghost" style="flex:0 0 auto;">Limpiar Log</button>
+        </div>
+      </div>
+      <pre id="actionLogBox" class="log-box"></pre>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BLOQUE 6: ACCESO LOCAL PRIVADO (GIGGO, FERTXU + USUARIO 3 EDITABLE)
+    // =========================================================================
+    const USERS_STORAGE_KEY = 'hourly_pwa_v1_users';
+    const DEFAULT_USERS = [
+      { id: 'u1', name: 'Giggo', password: '050283', role: 'admin', apiKeys: { twelveData: '', alpacaKey: '', alpacaSecret: '', tgToken: '', tgChat: '' } },
+      { id: 'u2', name: 'Fertxu', password: '123456', role: 'admin', apiKeys: { twelveData: '', alpacaKey: '', alpacaSecret: '', tgToken: '', tgChat: '' } },
+      { id: 'u3', name: 'Socio 3', password: '789012', role: 'admin', apiKeys: { twelveData: '', alpacaKey: '', alpacaSecret: '', tgToken: '', tgChat: '' } }
+    ];
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+        }
+      } catch {}
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
+      return JSON.parse(JSON.stringify(DEFAULT_USERS));
+    }
+
+    let users = loadUsers();
+    let currentUser = null;
+    let schedulerTimer = null;
+
+    function uKey(suffix) {
+      return `hourly_pwa_v1_${currentUser.id}_${suffix}`;
+    }
+
+    // =========================================================================
+    // BLOQUE 7: LOG PERSISTENTE DE CADA ACCIÓN Y EVENTO + ALERTAS
+    // =========================================================================
+    let actionLogs = [];
+
+    function appendLog(category, message, meta = null) {
+      const nowIso = new Date().toISOString();
+      const userTag = currentUser ? currentUser.name : 'SYSTEM';
+      const entry = {
+        ts: nowIso,
+        user: userTag,
+        category,
+        message,
+        meta
+      };
+      actionLogs.push(entry);
+      if (actionLogs.length > 500) actionLogs = actionLogs.slice(-500);
+      if (currentUser) {
+        try { localStorage.setItem(uKey('logs'), JSON.stringify(actionLogs)); } catch {}
+      }
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const box = document.getElementById('actionLogBox');
+      if (!box) return;
+      box.textContent = actionLogs
+        .slice()
+        .reverse()
+        .map(e => `[${e.ts}] [${e.user}] [${e.category}] ${e.message}${e.meta ? ' | ' + JSON.stringify(e.meta) : ''}`)
+        .join('\n');
+    }
+
+    async function sendAlert(title, text) {
+      appendLog('ALERT', `${title} — ${text}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body: text }); } catch {}
+      }
+      const tgToken = currentUser?.apiKeys?.tgToken;
+      const tgChat = currentUser?.apiKeys?.tgChat;
+      if (tgToken && tgChat) {
+        try {
+          await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: tgChat, text: `*${title}*\n${text}`, parse_mode: 'Markdown' })
+          });
+        } catch (err) {
+          appendLog('WARN', 'Error enviando notificación a Telegram', { error: err.message });
+        }
+      }
+    }
+
+    // =========================================================================
+    // BLOQUE 1: RELOJ MERCADO EE. UU. + PROVEEDORES (TWELVE DATA / ALPACA)
+    // =========================================================================
+    function getMarketClockInfo(now = new Date()) {
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+      const mins = Number(parts.hour) * 60 + Number(parts.minute);
+      const isWeekday = !['Sat', 'Sun'].includes(parts.weekday);
+      const isOpen = isWeekday && mins >= (9 * 60 + 30) && mins <= (16 * 60);
+      const minsToClose = Math.max(0, (16 * 60) - mins);
+      return {
+        etTime: `${parts.hour}:${parts.minute} ET`,
+        weekday: parts.weekday,
+        isOpen,
+        minsToClose
+      };
+    }
+
+    function generateSyntheticUSC candles(symbol, timeframe, count = 32) {
+      const seedBase = { SPY: 595, QQQ: 510, AAPL: 245, MSFT: 440, NVDA: 142 }[symbol.toUpperCase()] || 250;
+      let price = seedBase;
+      const candles = [];
+      const stepMs = timeframe === '2h' ? 2 * 3600 * 1000 : 3600 * 1000;
+      const now = Date.now();
+      for (let i = count; i > 0; i--) {
+        const t = new Date(now - i * stepMs);
+        const wave = Math.sin((count - i) * 0.45) * (seedBase * 0.005);
+        const drift = ((Math.random() - 0.48) * seedBase * 0.006) + wave * 0.15;
+        const open = price;
+        const close = Math.max(1, Number((open + drift).toFixed(2)));
+        const high = Number((Math.max(open, close) + Math.random() * seedBase * 0.003).toFixed(2));
+        const low = Number((Math.min(open, close) - Math.random() * seedBase * 0.003).toFixed(2));
+        price = close;
+        candles.push({
+          symbol: symbol.toUpperCase(),
+          timeframe,
+          timestamp: t.toISOString(),
+          open, high, low, close,
+          volume: Math.floor(800000 + Math.random() * 2500000)
+        });
+      }
+      return candles;
+    }
+
+    async function fetchCandles(symbol, timeframe, provider, fallback) {
+      const tdKey = currentUser?.apiKeys?.twelveData;
+      const aKey = currentUser?.apiKeys?.alpacaKey;
+      const aSecret = currentUser?.apiKeys?.alpacaSecret;
+
+      const tryTwelveData = async () => {
+        if (!tdKey) throw new Error('Sin clave Twelve Data configurada (usando simulador de velas EE. UU.)');
+        const interval = timeframe === '2h' ? '2h' : '1h';
+        const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=32&apikey=${tdKey}`);
+        const data = await res.json();
+        if (!Array.isArray(data.values)) throw new Error(data.message || 'Respuesta inválida Twelve Data');
+        return data.values.reverse().map(v => ({
+          symbol: symbol.toUpperCase(),
+          timeframe,
+          timestamp: new Date(v.datetime.replace(' ', 'T') + 'Z').toISOString(),
+          open: Number(v.open), high: Number(v.high), low: Number(v.low), close: Number(v.close),
+          volume: Number(v.volume || 0),
+          provider: 'twelve_data'
+        }));
+      };
+
+      const tryAlpaca = async () => {
+        if (!aKey || !aSecret) throw new Error('Sin credenciales Alpaca configuradas (usando simulador de velas EE. UU.)');
+        const tf = timeframe === '2h' ? '2Hour' : '1Hour';
+        const res = await fetch(`https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/bars?timeframe=${tf}&limit=32&feed=iex`, {
+          headers: { 'APCA-API-KEY-ID': aKey, 'APCA-API-SECRET-KEY': aSecret }
+        });
+        const data = await res.json();
+        if (!Array.isArray(data.bars)) throw new Error(data.message || 'Respuesta inválida Alpaca');
+        return data.bars.map(b => ({
+          symbol: symbol.toUpperCase(),
+          timeframe,
+          timestamp: b.t,
+          open: Number(b.o), high: Number(b.h), low: Number(b.l), close: Number(b.c),
+          volume: Number(b.v || 0),
+          provider: 'alpaca'
+        }));
+      };
+
+      const primaryFn = provider === 'alpaca' ? tryAlpaca : tryTwelveData;
+      const secondaryFn = provider === 'alpaca' ? tryTwelveData : tryAlpaca;
+
+      try {
+        const out = await primaryFn();
+        appendLog('MARKET_DATA', `Velas cargadas desde ${provider}`, { symbol, timeframe, count: out.length });
+        return out;
+      } catch (err1) {
+        appendLog('WARN', `Fallo en proveedor primario (${provider}): ${err1.message}`);
+        if (fallback) {
+          try {
+            const out2 = await secondaryFn();
+            appendLog('MARKET_DATA', `Fallback exitoso`, { symbol, timeframe });
+            return out2;
+          } catch (err2) {
+            appendLog('WARN', `Fallback tampoco disponible (${err2.message}). Generando vela horaria EE. UU. para simulación.`);
+          }
+        }
+        return generateSyntheticUSCandles(symbol, timeframe, 32);
+      }
+    }
+
+    // =========================================================================
+    // BLOQUE 2: MOTOR DE ESTRATEGIA PRECONFIGURADO (3 PERFILES)
+    // =========================================================================
+    function calcEMA(vals, period) {
+      const k = 2 / (period + 1);
+      let ema = vals[0];
+      for (let i = 1; i < vals.length; i++) ema = vals[i] * k + ema * (1 - k);
+      return ema;
+    }
+
+    function calcATR(candles, period = 14) {
+      const slice = candles.slice(-period - 1);
+      let sum = 0;
+      for (let i = 1; i < slice.length; i++) {
+        sum += Math.max(
+          slice[i].high - slice[i].low,
+          Math.abs(slice[i].high - slice[i - 1].close),
+          Math.abs(slice[i].low - slice[i - 1].close)
+        );
+      }
+      return Math.max(0.05, sum / period);
+    }
+
+    function evaluateStrategy(candles, profile) {
+      const closes = candles.map(c => c.close);
+      const last = candles.at(-1);
+      const prev = candles.at(-2);
+      const atr = calcATR(candles, 14);
+      const emaFast = calcEMA(closes.slice(-12), 9);
+      const emaSlow = calcEMA(closes.slice(-24), 21);
+
+      if (profile === 'conservative') {
+        if (emaFast >= emaSlow && last.close >= emaSlow * 0.998) {
+          return { signal: 'BUY', entryPrice: last.close, atr, reason: 'Perfil Conservador: tendencia horaria EE. UU. favorable' };
+        }
+      } else if (profile === 'balanced') {
+        const high4 = Math.max(...candles.slice(-5, -1).map(c => c.high));
+        const low4 = Math.min(...candles.slice(-5, -1).map(c => c.low));
+        if (last.close >= high4 * 0.999) {
+          return { signal: 'BUY', entryPrice: last.close, atr, reason: 'Perfil Equilibrado: ruptura superior de rango horario' };
+        }
+        if (last.close <= low4 * 1.001) {
+          return { signal: 'SELL', entryPrice: last.close, atr, reason: 'Perfil Equilibrado: ruptura inferior de rango horario' };
+        }
+      } else if (profile === 'dynamic') {
+        const dist = last.close - emaSlow;
+        if (dist < -1.2 * atr) {
+          return { signal: 'BUY', entryPrice: last.close, atr, reason: 'Perfil Dinámico: rebote corto tras extensión bajista' };
+        }
+        if (dist > 1.2 * atr) {
+          return { signal: 'SELL', entryPrice: last.close, atr, reason: 'Perfil Dinámico: retroceso corto tras extensión alcista' };
+        }
+      }
+
+      return { signal: 'HOLD', entryPrice: last.close, atr, reason: 'Sin señal clara en cierre de vela' };
+    }
+
+    // =========================================================================
+    // BLOQUES 3, 4 Y 5: RIESGO, SIMULADOR PAPER TRADING Y JOURNAL LOCAL
+    // =========================================================================
+    const RISK_PRESETS = {
+      prudent: { riskPct: 0.005, maxDailyLossPct: 0.015, maxTradesPerDay: 2, slMult: 1.5, tpMult: 2.0, minNotional: 100 },
+      standard: { riskPct: 0.010, maxDailyLossPct: 0.025, maxTradesPerDay: 3, slMult: 1.5, tpMult: 1.8, minNotional: 100 },
+      small_capital: { riskPct: 0.010, maxDailyLossPct: 0.020, maxTradesPerDay: 2, slMult: 1.25, tpMult: 2.0, minNotional: 120 }
+    };
+
+    let state = {
+      initialCapital: 1000,
+      commissionPerSide: 1.0,
+      spreadPct: 0.05,
+      strategyProfile: 'conservative',
+      actionMode: 'autopilot',
+      riskMode: 'prudent',
+      provider: 'twelve_data',
+      fallback: true,
+      symbol: 'SPY',
+      timeframe: '1h',
+      openPosition: null,
+      trades: [],
+      daily: { date: new Date().toISOString().slice(0, 10), tradesCount: 0, pnl: 0, killTripped: false }
+    };
+
+    function loadUserState() {
+      const defaults = {
+        initialCapital: 1000,
+        commissionPerSide: 1.0,
+        spreadPct: 0.05,
+        strategyProfile: 'conservative',
+        actionMode: 'autopilot',
+        riskMode: 'prudent',
+        provider: 'twelve_data',
+        fallback: true,
+        symbol: 'SPY',
+        timeframe: '1h',
+        openPosition: null,
+        trades: [],
+        daily: { date: new Date().toISOString().slice(0, 10), tradesCount: 0, pnl: 0, killTripped: false }
+      };
+      try {
+        const raw = localStorage.getItem(uKey('state'));
+        state = raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+      } catch {
+        state = defaults;
+      }
+      try {
+        const rawLogs = localStorage.getItem(uKey('logs'));
+        actionLogs = rawLogs ? JSON.parse(rawLogs) : [];
+      } catch {
+        actionLogs = [];
+      }
+    }
+
+    function saveUserState() {
+      if (!currentUser) return;
+      try { localStorage.setItem(uKey('state'), JSON.stringify(state)); } catch {}
+    }
+
+    function getCurrentEquity() {
+      const realized = state.trades.reduce((acc, t) => acc + Number(t.netPnl || 0), 0);
+      return Number((Number(state.initialCapital || 1000) + realized).toFixed(2));
+    }
+
+    function ensureToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.daily.date !== today) {
+        state.daily = { date: today, tradesCount: 0, pnl: 0, killTripped: false };
+      }
+    }
+
+    async function runEvaluationCycle(triggerSource = 'MANUAL') {
+      ensureToday();
+      const clock = getMarketClockInfo();
+      appendLog('CYCLE', `Evaluación iniciada (${triggerSource})`, { symbol: state.symbol, timeframe: state.timeframe, marketOpen: clock.isOpen, etTime: clock.etTime });
+
+      const candles = await fetchCandles(state.symbol, state.timeframe, state.provider, state.fallback);
+      const lastCandle = candles.at(-1);
+
+      // Si hay posición abierta, simular evolución con la vela actual
+      if (state.openPosition) {
+        const pos = state.openPosition;
+        const isBuy = pos.side === 'BUY';
+        let exitPrice = null;
+        let exitReason = null;
+
+        if (isBuy) {
+          if (lastCandle.low <= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
+          else if (lastCandle.high >= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
+        } else {
+          if (lastCandle.high >= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
+          else if (lastCandle.low <= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
+        }
+
+        // Simular cierre intradía si queda poco tiempo o tras 3 velas de prueba
+        pos.barsHeld = (pos.barsHeld || 0) + 1;
+        if (!exitPrice && (pos.barsHeld >= 3 || clock.minsToClose <= 20)) {
+          exitPrice = lastCandle.close;
+          exitReason = 'INTRADAY_CLOSE';
+        }
+
+        if (exitPrice !== null) {
+          const grossPnl = isBuy ? (exitPrice - pos.entryPrice) * pos.qty : (pos.entryPrice - exitPrice) * pos.qty;
+          const totalCost = Number((state.commissionPerSide * 2).toFixed(2));
+          const netPnl = Number((grossPnl - totalCost).toFixed(2));
+          const closedTrade = {
+            id: pos.id,
+            closedAt: new Date().toISOString(),
+            symbol: pos.symbol,
+            side: pos.side,
+            qty: pos.qty,
+            entryPrice: pos.entryPrice,
+            exitPrice: Number(exitPrice.toFixed(2)),
+            reason: exitReason,
+            cost: totalCost,
+            netPnl
+          };
+          state.trades.push(closedTrade);
+          state.openPosition = null;
+          state.daily.pnl = Number((state.daily.pnl + netPnl).toFixed(2));
+          saveUserState();
+          appendLog('TRADE_CLOSE', `Posición cerrada (${exitReason}) en ${closedTrade.symbol}`, closedTrade);
+          await sendAlert(`Cierre Simulado (${exitReason})`, `${closedTrade.symbol} PnL Neto: ${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`);
+        }
+      }
+
+      // Evaluar nueva señal si no hay posición abierta
+      if (!state.openPosition) {
+        const evalRes = evaluateStrategy(candles, state.strategyProfile);
+        appendLog('STRATEGY', `Señal: ${evalRes.signal}`, { profile: state.strategyProfile, reason: evalRes.reason, price: evalRes.entryPrice });
+
+        if (evalRes.signal === 'BUY' || evalRes.signal === 'SELL') {
+          if (state.actionMode === 'observer') {
+            await sendAlert(`Señal ${evalRes.signal} (${state.symbol})`, evalRes.reason);
+          } else {
+            const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
+            const equity = getCurrentEquity();
+            const maxLossDay = equity * preset.maxDailyLossPct;
+
+            if (state.daily.pnl <= -maxLossDay || state.daily.tradesCount >= preset.maxTradesPerDay) {
+              state.daily.killTripped = true;
+              saveUserState();
+              appendLog('KILL_SWITCH', 'Cortafuegos diario activado: bloqueo de nuevas entradas', { dailyPnl: state.daily.pnl, tradesToday: state.daily.tradesCount });
+              await sendAlert('Kill Switch Activado', 'Se alcanzó el límite diario de riesgo u operaciones.');
+            } else {
+              const slDist = Math.max(evalRes.atr * preset.slMult, evalRes.entryPrice * 0.0025);
+              const riskEur = equity * preset.riskPct;
+              const qty = Math.max(1, Math.floor(riskEur / slDist));
+              const notional = qty * evalRes.entryPrice;
+              const tpDist = slDist * preset.tpMult;
+              const expectedGrossReward = tpDist * qty;
+              const estimatedRoundTripCost = (state.commissionPerSide * 2) + (notional * (state.spreadPct / 100));
+
+              if (notional < preset.minNotional) {
+                appendLog('RISK_SKIP', 'Operación descartada por tamaño mínimo', { notional, minNotional: preset.minNotional });
+              } else if (estimatedRoundTripCost > expectedGrossReward * 0.25) {
+                appendLog('COST_SKIP', 'Operación descartada por ratio coste/beneficio elevado', { estimatedRoundTripCost, expectedGrossReward });
+              } else {
+                const spreadAdjust = evalRes.entryPrice * ((state.spreadPct / 100) / 2);
+                const fillPrice = evalRes.signal === 'BUY' ? evalRes.entryPrice + spreadAdjust : evalRes.entryPrice - spreadAdjust;
+                const stopLoss = evalRes.signal === 'BUY' ? fillPrice - slDist : fillPrice + slDist;
+                const takeProfit = evalRes.signal === 'BUY' ? fillPrice + tpDist : fillPrice - tpDist;
+
+                state.openPosition = {
+                  id: 'SIM-' + Date.now(),
+                  openedAt: new Date().toISOString(),
+                  symbol: state.symbol,
+                  side: evalRes.signal,
+                  qty,
+                  entryPrice: Number(fillPrice.toFixed(2)),
+                  stopLoss: Number(stopLoss.toFixed(2)),
+                  takeProfit: Number(takeProfit.toFixed(2)),
+                  barsHeld: 0
+                };
+                state.daily.tradesCount += 1;
+                saveUserState();
+                appendLog('TRADE_OPEN', `Orden simulada abierta (${evalRes.signal})`, state.openPosition);
+                await sendAlert(`Orden Simulada ${evalRes.signal}`, `${qty} ${state.symbol} @ ${fillPrice.toFixed(2)} (SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
+              }
+            }
+          }
+        }
+      }
+
+      renderAll();
+    }
+
+    function renderEquityChart() {
+      const canvas = document.getElementById('equityCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const points = [Number(state.initialCapital || 1000)];
+      let acc = points[0];
+      for (const t of state.trades) {
+        acc += Number(t.netPnl || 0);
+        points.push(Number(acc.toFixed(2)));
+      }
+
+      const minV = Math.min(...points) * 0.995;
+      const maxV = Math.max(...points) * 1.005;
+      const span = Math.max(1, maxV - minV);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      points.forEach((val, idx) => {
+        const x = points.length === 1 ? w / 2 : (idx / (points.length - 1)) * (w - 40) + 20;
+        const y = h - 22 - ((val - minV) / span) * (h - 42);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#8fa2bf';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(`Máx: ${maxV.toFixed(2)} €`, 12, 16);
+      ctx.fillText(`Mín: ${minV.toFixed(2)} €`, 12, h - 6);
+    }
+
+    function renderAll() {
+      const clock = getMarketClockInfo();
+      document.getElementById('marketClockBadge').textContent = `${clock.etTime} · ${clock.isOpen ? 'SESIÓN EE. UU. ABIERTA' : 'FUERA DE SESIÓN'}`;
+
+      const equity = getCurrentEquity();
+      const netPnl = Number((equity - state.initialCapital).toFixed(2));
+      const retPct = state.initialCapital > 0 ? ((netPnl / state.initialCapital) * 100).toFixed(2) : '0.00';
+      const totalTrades = state.trades.length;
+      const wins = state.trades.filter(t => t.netPnl > 0).length;
+      const winRate = totalTrades > 0 ? ((wins / totalTrades) * 100).toFixed(1) : '0.0';
+      const totalFees = state.trades.reduce((a, t) => a + Number(t.cost || 0), 0);
+
+      let peak = state.initialCapital;
+      let running = state.initialCapital;
+      let maxDd = 0;
+      for (const t of state.trades) {
+        running += Number(t.netPnl || 0);
+        if (running > peak) peak = running;
+        const dd = peak > 0 ? ((peak - running) / peak) * 100 : 0;
+        if (dd > maxDd) maxDd = dd;
+      }
+
+      document.getElementById('kpiEquity').textContent = `${equity.toFixed(2)} €`;
+      document.getElementById('kpiStartCap').textContent = `Base inicial: ${Number(state.initialCapital).toFixed(2)} €`;
+
+      const pnlEl = document.getElementById('kpiNetPnl');
+      pnlEl.textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
+      pnlEl.className = `kpi-value ${netPnl >= 0 ? 'pos' : 'neg'}`;
+      document.getElementById('kpiReturnPct').textContent = `Retorno neto: ${netPnl >= 0 ? '+' : ''}${retPct} %`;
+
+      document.getElementById('kpiWinRate').textContent = `${wins} / ${totalTrades} (${winRate} %)`;
+      document.getElementById('kpiFees').textContent = `Comisiones descontadas: ${totalFees.toFixed(2)} €`;
+
+      document.getElementById('kpiDd').textContent = `${maxDd.toFixed(2)} %`;
+      document.getElementById('kpiKillStatus').textContent = `Kill Switch: ${state.daily.killTripped ? 'ACTIVO (BLOQUEADO)' : 'LISTO'}`;
+
+      const posBox = document.getElementById('openPositionBox');
+      if (state.openPosition) {
+        const p = state.openPosition;
+        posBox.innerHTML = `<strong>${p.side} ${p.qty} ${p.symbol}</strong> @ ${p.entryPrice.toFixed(2)} €<br/>Stop Loss: ${p.stopLoss.toFixed(2)} € · Take Profit: ${p.takeProfit.toFixed(2)} €`;
+      } else {
+        posBox.textContent = 'Sin posición abierta en este momento.';
+      }
+
+      const tbody = document.getElementById('journalTbody');
+      if (!state.trades.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="small">Aún no hay operaciones cerradas en esta tanda.</td></tr>';
+      } else {
+        tbody.innerHTML = state.trades.slice().reverse().map(t => `
+          <tr>
+            <td>${t.closedAt.replace('T', ' ').slice(0, 16)}</td>
+            <td>${t.symbol}</td>
+            <td>${t.side}</td>
+            <td>${t.qty}</td>
+            <td>${t.entryPrice.toFixed(2)} €</td>
+            <td>${t.exitPrice.toFixed(2)} €</td>
+            <td>${t.reason}</td>
+            <td>${Number(t.cost).toFixed(2)} €</td>
+            <td class="${t.netPnl >= 0 ? 'pos' : 'neg'}"><strong>${t.netPnl >= 0 ? '+' : ''}${Number(t.netPnl).toFixed(2)} €</strong></td>
+          </tr>
+        `).join('');
+      }
+
+      renderEquityChart();
+      renderLogs();
+    }
+
+    // =========================================================================
+    // EVENTOS DE INTERFAZ Y SESIÓN
+    // =========================================================================
+    function populateLoginUsers() {
+      const sel = document.getElementById('loginUserSelect');
+      sel.innerHTML = users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('symbolInput').value = state.symbol;
+      document.getElementById('timeframeSelect').value = state.timeframe;
+      document.getElementById('providerSwitch').value = state.provider;
+      document.getElementById('strategyProfileSelect').value = state.strategyProfile;
+      document.getElementById('actionModeSelect').value = state.actionMode;
+      document.getElementById('riskModeSelect').value = state.riskMode;
+      document.getElementById('commissionInput').value = state.commissionPerSide;
+      document.getElementById('spreadPctInput').value = state.spreadPct;
+      document.getElementById('initCapitalInput').value = state.initialCapital;
+      document.getElementById('fallbackCheck').value = String(state.fallback);
+
+      document.getElementById('user3NameInput').value = users[2]?.name || 'Socio 3';
+      document.getElementById('tdKeyInput').value = currentUser.apiKeys?.twelveData || '';
+      document.getElementById('alpacaKeyInput').value = currentUser.apiKeys?.alpacaKey || '';
+      document.getElementById('alpacaSecretInput').value = currentUser.apiKeys?.alpacaSecret || '';
+      document.getElementById('tgTokenInput').value = currentUser.apiKeys?.tgToken || '';
+      document.getElementById('tgChatInput').value = currentUser.apiKeys?.tgChat || '';
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const uid = document.getElementById('loginUserSelect').value;
+      const pass = document.getElementById('loginPasswordInput').value;
+      const found = users.find(u => u.id === uid && u.password === pass);
+      if (!found) {
+        document.getElementById('loginError').textContent = 'Usuario o contraseña incorrectos.';
+        return;
+      }
+      currentUser = found;
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('appContent').classList.remove('hidden');
+      document.getElementById('activeUserLabel').textContent = `Usuario: ${currentUser.name} (Admin propio)`;
+      loadUserState();
+      syncInputsFromState();
+      appendLog('AUTH', `Inicio de sesión local correcto para ${currentUser.name}`);
+      renderAll();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (schedulerTimer) { clearTimeout(schedulerTimer); schedulerTimer = null; }
+      appendLog('AUTH', `Cierre de sesión de ${currentUser?.name || ''}`);
+      currentUser = null;
+      document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('appContent').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+    });
+
+    const bindStateChange = (id, prop, transform = v => v) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        state[prop] = transform(e.target.value);
+        saveUserState();
+        appendLog('CONFIG', `Actualizado ${prop}`, { value: state[prop] });
+        renderAll();
+      });
+    };
+
+    bindStateChange('symbolInput', 'symbol', v => (v || 'SPY').toUpperCase().trim());
+    bindStateChange('timeframeSelect', 'timeframe');
+    bindStateChange('providerSwitch', 'provider');
+    bindStateChange('strategyProfileSelect', 'strategyProfile');
+    bindStateChange('actionModeSelect', 'actionMode');
+    bindStateChange('riskModeSelect', 'riskMode');
+    bindStateChange('commissionInput', 'commissionPerSide', v => Math.max(0, Number(v) || 0));
+    bindStateChange('spreadPctInput', 'spreadPct', v => Math.max(0, Number(v) || 0));
+    bindStateChange('initCapitalInput', 'initialCapital', v => Math.max(100, Number(v) || 1000));
+    bindStateChange('fallbackCheck', 'fallback', v => v === 'true');
+
+    document.getElementById('evalOnceBtn').addEventListener('click', () => runEvaluationCycle('MANUAL_BUTTON'));
+
+    document.getElementById('toggleAutoBtn').addEventListener('click', (e) => {
+      if (schedulerTimer) {
+        clearTimeout(schedulerTimer);
+        schedulerTimer = null;
+        e.target.textContent = 'Iniciar Reloj HH:00:05';
+        appendLog('SCHEDULER', 'Reloj horario detenido');
+        return;
+      }
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      e.target.textContent = 'Reloj Activo (Detener)';
+      appendLog('SCHEDULER', 'Reloj horario activado (sincronizado a HH:00:05 UTC)');
+      const scheduleTick = () => {
+        const now = new Date();
+        const next = new Date(now);
+        next.setUTCMinutes(0, 5, 0);
+        if (next <= now) next.setUTCHours(now.getUTCHours() + 1, 0, 5, 0);
+        const delay = Math.max(1000, next.getTime() - now.getTime());
+        schedulerTimer = setTimeout(async () => {
+          await runEvaluationCycle('HOURLY_TICK');
+          scheduleTick();
+        }, delay);
+      };
+      runEvaluationCycle('INITIAL_START');
+      scheduleTick();
+    });
+
+    document.getElementById('resetSimBtn').addEventListener('click', () => {
+      const baseCap = Number(document.getElementById('initCapitalInput').value) || 1000;
+      state.initialCapital = baseCap;
+      state.openPosition = null;
+      state.trades = [];
+      state.daily = { date: new Date().toISOString().slice(0, 10), tradesCount: 0, pnl: 0, killTripped: false };
+      saveUserState();
+      appendLog('SIM_RESET', `Simulación reiniciada con capital base ${baseCap.toFixed(2)} €`);
+      renderAll();
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ user: currentUser?.name, state, logs: actionLogs }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hourly-pwa-${currentUser?.id || 'user'}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      appendLog('EXPORT', 'Historial y diagnóstico exportados a JSON');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const u3Name = document.getElementById('user3NameInput').value.trim();
+      if (u3Name && users[2]) users[2].name = u3Name;
+
+      const newPass = document.getElementById('newPassInput').value.trim();
+      if (newPass) {
+        if (newPass.length < 4) {
+          alert('La nueva contraseña debe tener al menos 4 caracteres.');
+          return;
+        }
+        currentUser.password = newPass;
+        document.getElementById('newPassInput').value = '';
+      }
+
+      currentUser.apiKeys = {
+        twelveData: document.getElementById('tdKeyInput').value.trim(),
+        alpacaKey: document.getElementById('alpacaKeyInput').value.trim(),
+        alpacaSecret: document.getElementById('alpacaSecretInput').value.trim(),
+        tgToken: document.getElementById('tgTokenInput').value.trim(),
+        tgChat: document.getElementById('tgChatInput').value.trim()
+      };
+
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+      populateLoginUsers();
+      document.getElementById('activeUserLabel').textContent = `Usuario: ${currentUser.name} (Admin propio)`;
+      appendLog('SETTINGS', 'Credenciales y ajustes locales guardados en dispositivo');
+      alert('Ajustes guardados en este dispositivo.');
+    });
+
+    document.getElementById('testAlertBtn').addEventListener('click', () => {
+      sendAlert('Prueba de Alerta', `Sistema operativo en simulación para ${currentUser?.name || 'usuario'}.`);
+    });
+
+    document.getElementById('copyLogBtn').addEventListener('click', async () => {
+      const text = document.getElementById('actionLogBox').textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Log copiado al portapapeles. Ya puedes pegarlo aquí para revisarlo.');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Log copiado al portapapeles.');
+      }
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      actionLogs = [];
+      if (currentUser) localStorage.setItem(uKey('logs'), '[]');
+      renderLogs();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    populateLoginUsers();
+    renderAll();
+  </script>
+</body>
+</html>

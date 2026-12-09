@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070b12" />
-  <title>HourlyPWA v1.5.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>HourlyPWA v1.5.2 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -71,13 +71,78 @@
     .candle-progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
     .candle-progress-track { width: 100%; height: 10px; background: #121c2e; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .candle-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80); transition: width 0.6s ease; }
+
+    /* Estilo Panel Palacio de la Bolsa (BME) */
+    .bme-ticker-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 8px; margin-bottom: 12px;
+      background: linear-gradient(180deg, #071936 0%, #041024 100%);
+      border: 1px solid #1d4ed8; border-radius: 10px; scrollbar-width: thin;
+    }
+    .bme-ticker-item {
+      flex: 0 0 auto; min-width: 148px; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+      background: rgba(12, 34, 72, 0.75); border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .bme-ticker-item:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .bme-ticker-item.active {
+      background: linear-gradient(180deg, #0c3570 0%, #092552 100%);
+      border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+    .bme-t-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #e0f2fe; }
+    .bme-t-mid { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; gap: 6px; }
+    .bme-t-price { font-size: 0.96rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .bme-t-pct { font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+    .bme-pct-up { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .bme-pct-down { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    .bme-pct-flat { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .bme-t-sub { display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.69rem; color: #93c5fd; }
+
+    .bme-board {
+      background: linear-gradient(180deg, #081c3a 0%, #051226 100%);
+      border: 1px solid #1e40af; border-radius: 10px; padding: 12px;
+    }
+    .bme-minmax-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+    }
+    .bme-minmax-box {
+      background: #040d1c; border: 1px solid #1d3b6e; border-radius: 7px; padding: 6px 10px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;
+    }
+    .bme-minmax-box span { color: #7dd3fc; font-weight: 600; }
+    .bme-minmax-box strong { color: #ffffff; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+    .bme-controls-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .bme-controls-bar select, .bme-controls-bar button {
+      width: auto; padding: 5px 10px; font-size: 0.8rem; background: #0a2247; border-color: #1d4ed8;
+    }
+    .bme-btn-active { background: #0284c7 !important; border-color: #38bdf8 !important; color: #fff; }
+
+    /* Navegación por pestañas (Panel vs Ajustes) */
+    .nav-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .nav-tab-btn {
+      width: auto; padding: 9px 18px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--muted); font-weight: 700; font-size: 0.9rem;
+      display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s ease;
+    }
+    .nav-tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .nav-tab-btn.active {
+      background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+      color: #ffffff; border-color: #38bdf8; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+    }
+    .profile-vault-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
+    }
   </style>
 </head>
 <body>
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.5.0)</h2>
+      <h2>Acceso a Cartera y Worker (v1.5.2)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -98,7 +163,7 @@
 
   <header>
     <div class="brand">
-      <span>HourlyPWA v1.5.0 · Cartera &amp; Worker</span>
+      <span>HourlyPWA v1.5.2 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -110,6 +175,17 @@
   </header>
 
   <div id="appBody" class="container hidden">
+    <!-- Navegación por pestañas independientes -->
+    <nav class="nav-tabs" role="tablist">
+      <button id="tabBtnDashboard" type="button" class="nav-tab-btn active" role="tab" aria-selected="true">
+        📊 Panel y Cotización en Vivo
+      </button>
+      <button id="tabBtnSettings" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
+        ⚙️ Ajustes y Control del Worker
+      </button>
+    </nav>
+
+    <div id="tabDashboard">
     <!-- Barra inmediata de preguntas clave -->
     <div class="card">
       <h2>
@@ -141,34 +217,65 @@
       </div>
     </div>
 
-    <!-- Opción 2: Gráfico de Línea en Movimiento + Barra Verde de Progreso de Vela -->
+    <!-- Ventana de Cotización estilo Palacio de la Bolsa (BME) -->
     <div class="card">
       <h2>
-        <span>Ventana de Cotización en Movimiento (Opción 2)</span>
-        <span class="small">Oscilación visual continua + barra verde de progreso de vela</span>
+        <span>Ventana de Cotización — Panel Multi-Empresa estilo Bolsa (BME)</span>
+        <span class="small">Haz clic en cualquier empresa de la cinta o activa la rotación automática</span>
       </h2>
+
+      <!-- Cinta superior tipo parqué de la Bolsa con todas las empresas evaluadas -->
+      <div id="bmeTickerStrip" class="bme-ticker-strip" title="Haz clic en una empresa para inspeccionar su vela y gráfico"></div>
+
       <div class="opt2-layout">
-        <div class="chart-box">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px;">
+        <div class="bme-board">
+          <div class="bme-controls-bar">
+            <span class="badge badge-info" id="bmeMarketTag">ES_BME</span>
+            <select id="bmeSymbolSelect" aria-label="Seleccionar empresa evaluada"></select>
+            <button id="bmeAutoCycleBtn" type="button" class="bme-btn-active">Rotación Auto: ON (6s)</button>
+            <button id="bmeBestSignalBtn" type="button">Ver Mejor Oportunidad</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">
             <div>
-              <strong id="liveSymbolLabel">SAN (Banco Santander · ES_BME)</strong>
-              <span id="livePriceText" class="kpi-value" style="margin-left:8px; font-size:1.3rem;">4.85 €</span>
+              <strong id="liveSymbolLabel" style="font-size:1.05rem; color:#e0f2fe;">SAN (Banco Santander · ES_BME)</strong>
+              <span id="livePriceText" class="kpi-value" style="margin-left:10px; font-size:1.45rem; color:#ffffff;">4.85 €</span>
+              <span id="liveDeltaPctBadge" class="bme-t-pct bme-pct-flat" style="margin-left:6px;">0.00%</span>
               <span id="liveDirectionText" style="margin-left:6px; font-weight:700;">--</span>
             </div>
-            <span class="small">Cierre de vela: <strong id="candleCloseClock">--:--:--</strong></span>
+            <span class="small" style="color:#93c5fd;">Cierre de vela: <strong id="candleCloseClock" style="color:#fff;">--:--:--</strong></span>
           </div>
-          <div id="assetContextBanner" class="small" style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:#0d1626; border:1px solid var(--border); color:var(--text);">
-            Activo objetivo actual: <strong>SAN</strong> · Mercado: <strong>ES_BME</strong> · Vela: <strong>1h</strong>.
+
+          <div id="assetContextBanner" class="small" style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:#040f21; border:1px solid #1d3b6e; color:#dbeafe;">
+            Evaluando empresa: <strong>SAN</strong> · Señal: <strong>HOLD</strong> · Puntuación: <strong>0.00</strong>.
           </div>
+
           <svg id="liveChartSvg" viewBox="0 0 600 165" width="100%" height="165">
-            <line x1="0" y1="82" x2="600" y2="82" stroke="#1e2d46" stroke-dasharray="4 4" />
+            <defs>
+              <linearGradient id="bmeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <line x1="10" y1="42" x2="590" y2="42" stroke="#163059" stroke-dasharray="3 3" />
+            <line x1="10" y1="84" x2="590" y2="84" stroke="#1e3f73" stroke-dasharray="4 4" />
+            <line x1="10" y1="126" x2="590" y2="126" stroke="#163059" stroke-dasharray="3 3" />
+            <polygon id="liveChartArea" fill="url(#bmeAreaGrad)" points="" />
             <polyline id="liveChartLine" fill="none" stroke="#38bdf8" stroke-width="2.5" points="" />
           </svg>
+
+          <!-- Máximo, Mínimo y Señal estilo display inferior BME -->
+          <div class="bme-minmax-row">
+            <div class="bme-minmax-box"><span>MÁXIMO VELA/TRAMO</span><strong id="bmeHighVal">-- €</strong></div>
+            <div class="bme-minmax-box"><span>MÍNIMO VELA/TRAMO</span><strong id="bmeLowVal">-- €</strong></div>
+            <div class="bme-minmax-box"><span>SEÑAL / SCORE</span><strong id="bmeSignalScoreVal">--</strong></div>
+          </div>
+
           <!-- Barra verde de progreso de la vela actual -->
-          <div class="candle-progress-wrap">
-            <div class="candle-progress-head">
-              <span>Progreso de la vela actual (<strong id="candleTfBadge">1h</strong>)</span>
-              <span><strong id="candleProgressPct" class="pos">0%</strong> completado · Quedan <strong id="candleRemainingBar">--:--</strong> para cierre</span>
+          <div class="candle-progress-wrap" style="border-top-color:#1d3b6e;">
+            <div class="candle-progress-head" style="color:#93c5fd;">
+              <span>Progreso de la vela actual (<strong id="candleTfBadge" style="color:#fff;">1h</strong>)</span>
+              <span><strong id="candleProgressPct" class="pos">0%</strong> completado · Quedan <strong id="candleRemainingBar" style="color:#fff;">--:--</strong> para cierre</span>
             </div>
             <div class="candle-progress-track">
               <div id="candleProgressFill" class="candle-progress-fill"></div>
@@ -188,7 +295,7 @@
             </div>
           </div>
           <div class="small" style="border-top:1px solid var(--border); padding-top:8px;">
-            <strong>Control total:</strong> puedes cambiar perfil de riesgo, activo y límite de posiciones simultáneas (1 a 15) desde el panel inferior si guardas tu Token de GitHub.
+            <strong>Panel estilo Bolsa:</strong> la cinta superior muestra todas las empresas escaneadas con su variación de vela y puntuación. Puedes fijar cualquiera o dejar que rote cada 6 segundos.
           </div>
         </div>
       </div>
@@ -230,6 +337,65 @@
       </div>
     </div>
 
+    <!-- Tabla de Evaluación Multi-Empresa (10 a 15 Valores) -->
+    <div class="card">
+      <h2>
+        <span>Evaluación Multi-Empresa (Ranking de Oportunidades del Último Ciclo)</span>
+        <span class="small" id="watchlistCountBadge">0 empresas configuradas</span>
+      </h2>
+      <div id="watchlistSummaryBox" class="box-status small">
+        El worker analiza cada empresa de la lista y prioriza la de mayor puntuación (`score`) para comprar/vender.
+      </div>
+      <div style="max-height:280px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ranking</th>
+              <th>Empresa</th>
+              <th>Precio Vela</th>
+              <th>Señal</th>
+              <th>Puntuación</th>
+              <th>Motivo / Lectura Técnica</th>
+            </tr>
+          </thead>
+          <tbody id="evalsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Historial de Compras y Ventas Realizadas (Cerradas) -->
+    <div class="card">
+      <h2>Compras y Ventas Realizadas (Historial Cerrado)</h2>
+      <div id="portfolioActionSummary" class="box-status small">
+        Cargando historial de operaciones cerradas...
+      </div>
+      <div style="max-height:280px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha/Hora Cierre</th>
+              <th>Activo</th>
+              <th>Tipo Compra</th>
+              <th>Cant.</th>
+              <th>Precio Compra</th>
+              <th>Precio Venta</th>
+              <th>Motivo</th>
+              <th>Costes</th>
+              <th>PnL Neto</th>
+            </tr>
+          </thead>
+          <tbody id="tradesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Registro de Actividad del Worker</h2>
+      <pre id="logsPre"></pre>
+    </div>
+    </div><!-- /#tabDashboard -->
+
+    <div id="tabSettings" class="hidden">
     <!-- Configuración Operativa Editable + Control de Arranque/Parada -->
     <div class="grid-2">
       <div class="card">
@@ -305,7 +471,7 @@
       </div>
 
       <div class="card">
-        <h2>Control del Worker y Permisos de GitHub</h2>
+        <h2>Control del Worker y Bóveda Cifrada del Perfil</h2>
         <div class="box-status">
           <div><strong>Estado en servidor (<code>worker/data/state.json</code>):</strong> <span id="workerEnabledText">--</span></div>
           <div class="small" style="margin-top:4px;">Para guardar cambios de perfil o arrancar/parar el worker desde esta pantalla, pega una vez tu Personal Access Token de GitHub (con permiso <code>Contents: Read &amp; Write</code> y <code>Actions: Read &amp; Write</code>).</div>
@@ -319,73 +485,18 @@
           <button id="refreshNowBtn">Consultar Estado Ahora</button>
         </div>
         <div class="small">
-          <label for="ghTokenInput"><strong>Token de Permisos GitHub (se guarda solo en este navegador):</strong></label>
+          <label for="ghTokenInput"><strong>Token de GitHub del Perfil <span id="vaultProfileName" style="color:var(--accent);">--</span> (cifrado AES-256 en este perfil):</strong></label>
           <input id="ghTokenInput" type="password" placeholder="ghp_... o github_pat_..." style="margin-top:4px;" />
           <div class="row" style="margin-top:8px;">
-            <button id="saveGhTokenBtn" class="success">Activar Permisos (Guardar Token)</button>
-            <button id="clearGhTokenBtn">Borrar Token</button>
+            <button id="saveGhTokenBtn" class="success">Cifrar y Guardar en mi Perfil</button>
+            <button id="clearGhTokenBtn">Borrar de mi Perfil</button>
           </div>
         </div>
       </div>
     </div>
 
 
-    <!-- Tabla de Evaluación Multi-Empresa (10 a 15 Valores) -->
-    <div class="card">
-      <h2>
-        <span>Evaluación Multi-Empresa (Ranking de Oportunidades del Último Ciclo)</span>
-        <span class="small" id="watchlistCountBadge">0 empresas configuradas</span>
-      </h2>
-      <div id="watchlistSummaryBox" class="box-status small">
-        El worker analiza cada empresa de la lista y prioriza la de mayor puntuación (`score`) para comprar/vender.
-      </div>
-      <div style="max-height:280px; overflow:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Ranking</th>
-              <th>Empresa</th>
-              <th>Precio Vela</th>
-              <th>Señal</th>
-              <th>Puntuación</th>
-              <th>Motivo / Lectura Técnica</th>
-            </tr>
-          </thead>
-          <tbody id="evalsTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Historial de Compras y Ventas Realizadas (Cerradas) -->
-    <div class="card">
-      <h2>Compras y Ventas Realizadas (Historial Cerrado)</h2>
-      <div id="portfolioActionSummary" class="box-status small">
-        Cargando historial de operaciones cerradas...
-      </div>
-      <div style="max-height:280px; overflow:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha/Hora Cierre</th>
-              <th>Activo</th>
-              <th>Tipo Compra</th>
-              <th>Cant.</th>
-              <th>Precio Compra</th>
-              <th>Precio Venta</th>
-              <th>Motivo</th>
-              <th>Costes</th>
-              <th>PnL Neto</th>
-            </tr>
-          </thead>
-          <tbody id="tradesTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Registro de Actividad del Worker</h2>
-      <pre id="logsPre"></pre>
-    </div>
+    </div><!-- /#tabSettings -->
   </div>
 
   <script>
@@ -402,7 +513,17 @@
     const LOGS_PATH = 'worker/data/logs.json';
     const WORKFLOW_FILE = 'hourly-worker.yml';
 
+    const ASSET_NAMES = {
+      SAN: 'Banco Santander', BBVA: 'BBVA', IBE: 'Iberdrola', ITX: 'Inditex',
+      REP: 'Repsol', TEF: 'Telefónica', CABK: 'CaixaBank', BKT: 'Bankinter',
+      FER: 'Ferrovial', ACS: 'ACS', AMS: 'Amadeus', ELE: 'Endesa',
+      SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF', AAPL: 'Apple', MSFT: 'Microsoft',
+      NVDA: 'NVIDIA', AMZN: 'Amazon', GOOGL: 'Alphabet', META: 'Meta',
+      TSLA: 'Tesla', JPM: 'JPMorgan', V: 'Visa', XOM: 'ExxonMobil'
+    };
+
     let activeUser = null;
+    let activeDecryptedToken = '';
     let currentState = null;
     let pollTimer = null;
     let tickTimer = null;
@@ -410,23 +531,130 @@
     let livePrice = 4.85;
     let prevLivePrice = 4.85;
     let formInitialized = false;
-    const priceSeries = [4.85, 4.86, 4.84, 4.87, 4.88, 4.86, 4.89, 4.87, 4.90, 4.88, 4.89, 4.85];
+    let selectedBoardSymbol = null;
+    let autoCycleBoard = true;
+    let lastBoardSwitchMs = Date.now();
+    let priceSeries = [4.85, 4.86, 4.84, 4.87, 4.88, 4.86, 4.89, 4.87, 4.90, 4.88, 4.89, 4.85];
 
-    function ghTokenKey() {
-      return `hourly_pwa_gh_token_${activeUser}`;
+    function profileVaultKey(user) {
+      return `hourly_pwa_profile_vault_v1_${user}`;
+    }
+
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function deriveProfileCryptoKey(user, saltBytes) {
+      const enc = new TextEncoder();
+      const secretMaterial = `${user}::${PASSWORDS[user] || ''}::HourlyPWA-Vault-2026`;
+      const baseKey = await crypto.subtle.importKey(
+        'raw', enc.encode(secretMaterial), { name: 'PBKDF2' }, false, ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function saveEncryptedTokenForProfile(user, plainToken) {
+      const clean = (plainToken || '').trim();
+      if (!user || !clean) return false;
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveProfileCryptoKey(user, salt);
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(clean)
+      );
+      const vaultPayload = {
+        alg: 'AES-GCM-256',
+        profile: user,
+        updatedAt: new Date().toISOString(),
+        salt: bufToB64(salt),
+        iv: bufToB64(iv),
+        cipher: bufToB64(cipherBuf)
+      };
+      localStorage.setItem(profileVaultKey(user), JSON.stringify(vaultPayload));
+      // Eliminar cualquier resto sin cifrar de versiones anteriores
+      localStorage.removeItem('hourly_pwa_gh_token_shared');
+      localStorage.removeItem(`hourly_pwa_gh_token_${user}`);
+      activeDecryptedToken = clean;
+      return true;
+    }
+
+    async function loadDecryptedTokenForProfile(user) {
+      if (!user) return '';
+      try {
+        const rawVault = localStorage.getItem(profileVaultKey(user));
+        if (rawVault) {
+          const parsed = JSON.parse(rawVault);
+          const salt = b64ToBuf(parsed.salt);
+          const iv = b64ToBuf(parsed.iv);
+          const cipher = b64ToBuf(parsed.cipher);
+          const key = await deriveProfileCryptoKey(user, salt);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+          return new TextDecoder().decode(plainBuf);
+        }
+        // Migración automática si el usuario tenía un token antiguo sin cifrar en su perfil
+        const legacy = localStorage.getItem(`hourly_pwa_gh_token_${user}`);
+        if (legacy && legacy.trim()) {
+          await saveEncryptedTokenForProfile(user, legacy.trim());
+          return legacy.trim();
+        }
+      } catch (e) {
+        console.warn('No se pudo descifrar bóveda del perfil:', e.message);
+      }
+      return '';
+    }
+
+    function clearEncryptedTokenForProfile(user) {
+      if (!user) return;
+      localStorage.removeItem(profileVaultKey(user));
+      localStorage.removeItem(`hourly_pwa_gh_token_${user}`);
+      localStorage.removeItem('hourly_pwa_gh_token_shared');
+      if (activeUser === user) activeDecryptedToken = '';
     }
 
     function getGhToken() {
-      return activeUser ? (localStorage.getItem(ghTokenKey()) || '') : '';
+      return activeDecryptedToken || '';
     }
 
     function updatePermissionBanner() {
       const hasToken = Boolean(getGhToken());
       const box = document.getElementById('permissionStatusBox');
+      const vaultNameEl = document.getElementById('vaultProfileName');
+      if (vaultNameEl) vaultNameEl.textContent = activeUser || '--';
       if (!box) return;
       box.innerHTML = hasToken
-        ? '<span class="pos"><strong>Permisos activos en este navegador:</strong></span> puedes cambiar el perfil a arriesgado/dinámico, ajustar símbolo/riesgo y guardar directamente en GitHub.'
-        : '<span class="warn"><strong>Modo solo lectura (sin Token guardado):</strong></span> introduce tu Token de GitHub en el panel de la derecha y pulsa <em>Activar Permisos</em> para poder guardar cambios.';
+        ? `<span class="pos"><strong>Bóveda cifrada activa en el perfil ${activeUser}:</strong></span> token descifrado en sesión (AES-256). Puedes guardar cambios en GitHub.`
+        : `<span class="warn"><strong>Perfil ${activeUser || '--'} sin token cifrado:</strong></span> pega tu Token de GitHub en el panel de la derecha y pulsa <em>Cifrar y Guardar en mi Perfil</em>.`;
+    }
+
+    function switchMainTab(tabName) {
+      const isSettings = tabName === 'settings';
+      document.getElementById('tabDashboard').classList.toggle('hidden', isSettings);
+      document.getElementById('tabSettings').classList.toggle('hidden', !isSettings);
+
+      const btnDash = document.getElementById('tabBtnDashboard');
+      const btnSet = document.getElementById('tabBtnSettings');
+      btnDash.classList.toggle('active', !isSettings);
+      btnDash.setAttribute('aria-selected', String(!isSettings));
+      btnSet.classList.toggle('active', isSettings);
+      btnSet.setAttribute('aria-selected', String(isSettings));
     }
 
     function getCandleProgressInfo() {
@@ -484,19 +712,163 @@
       });
     }
 
+    function getEvaluatedBoardItems(state) {
+      const mkt = state?.market || 'ES_BME';
+      const wl = Array.isArray(state?.watchlist) && state.watchlist.length
+        ? state.watchlist
+        : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.ES_BME);
+      const evals = Array.isArray(state?.lastEvaluations) ? state.lastEvaluations : [];
+      const evalMap = new Map(evals.map(e => [e.symbol, e]));
+
+      const orderedSymbols = evals.length
+        ? [...new Set([...evals.map(e => e.symbol), ...wl])]
+        : wl;
+
+      return orderedSymbols.map((sym, idx) => {
+        const ev = evalMap.get(sym);
+        const candles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
+        const lastC = candles.at(-1);
+        const prevC = candles.length >= 2 ? candles[candles.length - 2] : lastC;
+        const price = Number(ev?.price ?? lastC?.close ?? 0);
+        const refOpen = Number(lastC?.open ?? prevC?.close ?? price);
+        const pct = refOpen > 0 ? ((price - refOpen) / refOpen) * 100 : 0;
+        const high = candles.length ? Math.max(...candles.slice(-12).map(c => Number(c.high || c.close))) : price;
+        const low = candles.length ? Math.min(...candles.slice(-12).map(c => Number(c.low || c.close))) : price;
+        return {
+          rank: idx + 1,
+          symbol: sym,
+          name: ASSET_NAMES[sym] || sym,
+          price,
+          pct,
+          high,
+          low,
+          signal: ev?.signal || 'HOLD',
+          score: Number(ev?.score || 0),
+          reason: ev?.reason || 'Pendiente de evaluación en próximo ciclo',
+          candles
+        };
+      });
+    }
+
+    function renderBmeBoard(state, forceResetSeries = false) {
+      const items = getEvaluatedBoardItems(state);
+      if (!items.length) return;
+
+      if (!selectedBoardSymbol || !items.some(i => i.symbol === selectedBoardSymbol)) {
+        selectedBoardSymbol = state?.lastSignal?.symbol || items[0].symbol;
+        forceResetSeries = true;
+      }
+
+      const activeItem = items.find(i => i.symbol === selectedBoardSymbol) || items[0];
+      const mktNow = state?.market || 'ES_BME';
+      const tfNow = state?.timeframe || '1h';
+
+      // Cinta ticker estilo Bolsa de Madrid
+      const stripEl = document.getElementById('bmeTickerStrip');
+      if (stripEl) {
+        stripEl.innerHTML = items.map(it => {
+          const isUp = it.pct > 0.02;
+          const isDown = it.pct < -0.02;
+          const arrow = isUp ? '↗' : (isDown ? '↘' : '→');
+          const pctCls = isUp ? 'bme-pct-up' : (isDown ? 'bme-pct-down' : 'bme-pct-flat');
+          const sigColor = it.signal === 'BUY' ? '#4ade80' : (it.signal === 'SELL' ? '#f87171' : '#93c5fd');
+          const isActive = it.symbol === activeItem.symbol;
+          return `
+            <div class="bme-ticker-item ${isActive ? 'active' : ''}" data-sym="${it.symbol}">
+              <div class="bme-t-top">
+                <span>${arrow} ${it.symbol}</span>
+                <span style="color:${sigColor};">${it.signal}</span>
+              </div>
+              <div class="bme-t-mid">
+                <span class="bme-t-price">${it.price > 0 ? it.price.toFixed(2) : '--'}</span>
+                <span class="bme-t-pct ${pctCls}">${it.pct >= 0 ? '+' : ''}${it.pct.toFixed(2)}%</span>
+              </div>
+              <div class="bme-t-sub">
+                <span>#${it.rank} · Sc ${it.score.toFixed(2)}</span>
+                <span>${it.name.slice(0, 11)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        stripEl.querySelectorAll('.bme-ticker-item').forEach(el => {
+          el.addEventListener('click', () => {
+            selectedBoardSymbol = el.getAttribute('data-sym');
+            autoCycleBoard = false;
+            const autoBtn = document.getElementById('bmeAutoCycleBtn');
+            if (autoBtn) {
+              autoBtn.textContent = 'Rotación Auto: OFF (Fijo)';
+              autoBtn.classList.remove('bme-btn-active');
+            }
+            renderBmeBoard(currentState, true);
+          });
+        });
+      }
+
+      // Desplegable de empresas
+      const selEl = document.getElementById('bmeSymbolSelect');
+      if (selEl) {
+        selEl.innerHTML = items.map(it =>
+          `<option value="${it.symbol}" ${it.symbol === activeItem.symbol ? 'selected' : ''}>#${it.rank} ${it.symbol} (${it.name}) · ${it.signal} (${it.score.toFixed(2)})</option>`
+        ).join('');
+      }
+
+      document.getElementById('bmeMarketTag').textContent = `${mktNow} · ${tfNow}`;
+      document.getElementById('liveSymbolLabel').textContent = `${activeItem.symbol} (${activeItem.name} · ${mktNow})`;
+
+      const deltaBadge = document.getElementById('liveDeltaPctBadge');
+      if (deltaBadge) {
+        deltaBadge.textContent = `${activeItem.pct >= 0 ? '+' : ''}${activeItem.pct.toFixed(2)}%`;
+        deltaBadge.className = `bme-t-pct ${activeItem.pct > 0.02 ? 'bme-pct-up' : (activeItem.pct < -0.02 ? 'bme-pct-down' : 'bme-pct-flat')}`;
+      }
+
+      const sigBadgeColor = activeItem.signal === 'BUY' ? '#4ade80' : (activeItem.signal === 'SELL' ? '#f87171' : '#fbbf24');
+      document.getElementById('assetContextBanner').innerHTML =
+        `Empresa en pantalla: <strong>${activeItem.symbol}</strong> (${activeItem.name}) · Estado vela: <strong style="color:${sigBadgeColor};">${activeItem.signal}</strong> · Score: <strong>${activeItem.score.toFixed(2)}</strong> · <em>${activeItem.reason}</em>`;
+
+      document.getElementById('bmeHighVal').textContent = activeItem.high > 0 ? `${activeItem.high.toFixed(2)} €` : '-- €';
+      document.getElementById('bmeLowVal').textContent = activeItem.low > 0 ? `${activeItem.low.toFixed(2)} €` : '-- €';
+      document.getElementById('bmeSignalScoreVal').innerHTML = `<span style="color:${sigBadgeColor};">${activeItem.signal}</span> · ${activeItem.score.toFixed(2)}`;
+
+      if (forceResetSeries) {
+        if (activeItem.candles && activeItem.candles.length >= 4) {
+          priceSeries = activeItem.candles.slice(-24).map(c => Number(c.close));
+          livePrice = priceSeries.at(-1);
+        } else if (activeItem.price > 0) {
+          livePrice = activeItem.price;
+          priceSeries = Array.from({ length: 16 }, (_, k) => Number((activeItem.price * (1 + Math.sin(k / 2) * 0.002)).toFixed(2)));
+        }
+      }
+    }
+
     function stepLiveTicker() {
       pulseCount += 1;
       const pEl = document.getElementById('pulseCounter');
       if (pEl) pEl.textContent = String(pulseCount);
       updateCountdownAndProgressBar();
 
+      // Rotación automática estilo panel de Bolsa cada 6 segundos si está activa
+      if (autoCycleBoard && currentState && (Date.now() - lastBoardSwitchMs) >= 6000) {
+        const items = getEvaluatedBoardItems(currentState);
+        if (items.length > 1) {
+          const curIdx = items.findIndex(i => i.symbol === selectedBoardSymbol);
+          const nextItem = items[(curIdx + 1) % items.length];
+          selectedBoardSymbol = nextItem.symbol;
+          lastBoardSwitchMs = Date.now();
+          renderBmeBoard(currentState, true);
+        }
+      }
+
+      const items = currentState ? getEvaluatedBoardItems(currentState) : [];
+      const activeItem = items.find(i => i.symbol === selectedBoardSymbol) || items[0];
       const openList = getOpenPositionsList(currentState);
-      const anchor = Number(currentState?.lastSignal?.price || openList[0]?.entryPrice || 4.85);
-      if (Math.abs(livePrice - anchor) > anchor * 0.03) {
+      const anchor = Number(activeItem?.price || currentState?.lastSignal?.price || openList[0]?.entryPrice || 4.85);
+
+      if (anchor > 0 && Math.abs(livePrice - anchor) > anchor * 0.03) {
         livePrice = anchor;
       }
       prevLivePrice = livePrice;
-      const deltaStep = (Math.random() - 0.49) * Math.max(0.01, livePrice * 0.0035);
+      const deltaStep = (Math.random() - 0.49) * Math.max(0.01, livePrice * 0.0025);
       livePrice = Math.max(0.1, Number((livePrice + deltaStep).toFixed(2)));
       priceSeries.push(livePrice);
       if (priceSeries.length > 26) priceSeries.shift();
@@ -517,13 +889,18 @@
       const minV = Math.min(...priceSeries) * 0.999;
       const maxV = Math.max(...priceSeries) * 1.001;
       const span = Math.max(0.01, maxV - minV);
-      const pts = priceSeries.map((v, i) => {
+      const coords = priceSeries.map((v, i) => {
         const x = (i / (priceSeries.length - 1)) * 580 + 10;
         const y = 148 - ((v - minV) / span) * 128;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(' ');
+        return { x: x.toFixed(1), y: y.toFixed(1) };
+      });
+      const pts = coords.map(c => `${c.x},${c.y}`).join(' ');
       const lineEl = document.getElementById('liveChartLine');
       if (lineEl) lineEl.setAttribute('points', pts);
+      const areaEl = document.getElementById('liveChartArea');
+      if (areaEl && coords.length) {
+        areaEl.setAttribute('points', `10,152 ${pts} 590,152`);
+      }
 
       const moveWaitEl = document.getElementById('answerMoveWait');
       const moveWaitDet = document.getElementById('answerMoveWaitDetail');
@@ -535,7 +912,7 @@
       }
       if (moveWaitDet) {
         moveWaitDet.textContent = enabled
-          ? `Vela ${info.tf} al ${info.pct.toFixed(0)}% · Evaluación automática al cierre.`
+          ? `Vela ${info.tf} al ${info.pct.toFixed(0)}% · Escaneando ${items.length || 12} empresas.`
           : 'Worker en pausa (enabled = false); no abrirá ni cerrará órdenes.';
       }
     }
@@ -703,17 +1080,10 @@
       }
       perspDet.textContent = state.lastSignal?.reason || 'Esperando señal en cierre de vela';
 
-      const symNow = state.symbol || 'SAN';
+      const symNow = state.lastSignal?.symbol || state.symbol || 'SAN';
       const mktNow = state.market || 'ES_BME';
       const tfNow = state.timeframe || '1h';
-      const assetNames = {
-        SAN: 'Banco Santander', BBVA: 'BBVA', IBE: 'Iberdrola', ITX: 'Inditex',
-        REP: 'Repsol', TEF: 'Telefónica', SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF'
-      };
-      const friendlyName = assetNames[symNow.toUpperCase()] || symNow;
-      document.getElementById('liveSymbolLabel').textContent = `${symNow} (${friendlyName} · ${mktNow})`;
-      document.getElementById('assetContextBanner').innerHTML =
-        `Activo objetivo actual: <strong>${symNow}</strong> (${friendlyName}) · Mercado: <strong>${mktNow}</strong> · Vela: <strong>${tfNow}</strong> · Perfil: <strong>${state.strategyProfile || 'conservative'}</strong> · Máx. simultáneas: <strong>${state.maxConcurrentPositions || 1}</strong>.`;
+      renderBmeBoard(state, false);
 
       const lastRunDate = state.lastRun ? new Date(state.lastRun) : null;
       const decisionTimeStr = lastRunDate && !isNaN(lastRunDate.getTime())
@@ -859,6 +1229,9 @@
         .join('\n');
     }
 
+    document.getElementById('tabBtnDashboard').addEventListener('click', () => switchMainTab('dashboard'));
+    document.getElementById('tabBtnSettings').addEventListener('click', () => switchMainTab('settings'));
+
     document.getElementById('loginBtn').addEventListener('click', async () => {
       const u = document.getElementById('loginUserSelect').value;
       const p = document.getElementById('loginPassInput').value;
@@ -867,12 +1240,14 @@
         return;
       }
       activeUser = u;
+      activeDecryptedToken = await loadDecryptedTokenForProfile(u);
       formInitialized = false;
       document.getElementById('loginError').textContent = '';
       document.getElementById('loginModal').classList.add('hidden');
       document.getElementById('appBody').classList.remove('hidden');
-      document.getElementById('userLabel').textContent = `Usuario: ${activeUser}`;
-      document.getElementById('ghTokenInput').value = getGhToken();
+      switchMainTab('dashboard');
+      document.getElementById('userLabel').textContent = `Perfil: ${activeUser}${activeDecryptedToken ? ' 🔒' : ''}`;
+      document.getElementById('ghTokenInput').value = activeDecryptedToken;
       updatePermissionBanner();
       stepLiveTicker();
       if (tickTimer) clearInterval(tickTimer);
@@ -886,24 +1261,69 @@
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
       activeUser = null;
+      activeDecryptedToken = '';
+      document.getElementById('ghTokenInput').value = '';
       document.getElementById('loginPassInput').value = '';
       document.getElementById('appBody').classList.add('hidden');
       document.getElementById('loginModal').classList.remove('hidden');
     });
 
-    document.getElementById('saveGhTokenBtn').addEventListener('click', () => {
+    document.getElementById('saveGhTokenBtn').addEventListener('click', async () => {
       if (!activeUser) return;
-      localStorage.setItem(ghTokenKey(), document.getElementById('ghTokenInput').value.trim());
-      updatePermissionBanner();
-      alert('Permisos activados: Token guardado en este navegador.');
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (!val) {
+        alert('La casilla del Token está vacía. Pega primero tu token de GitHub (ghp_... o github_pat_...) antes de guardarlo en tu perfil.');
+        document.getElementById('ghTokenInput').focus();
+        return;
+      }
+      try {
+        await saveEncryptedTokenForProfile(activeUser, val);
+        document.getElementById('userLabel').textContent = `Perfil: ${activeUser} 🔒`;
+        updatePermissionBanner();
+        alert(`Token cifrado con AES-256 y guardado dentro del perfil "${activeUser}".`);
+      } catch (err) {
+        alert(`Error al cifrar el token en el perfil: ${err.message}`);
+      }
     });
 
     document.getElementById('clearGhTokenBtn').addEventListener('click', () => {
       if (!activeUser) return;
-      localStorage.removeItem(ghTokenKey());
+      clearEncryptedTokenForProfile(activeUser);
       document.getElementById('ghTokenInput').value = '';
+      document.getElementById('userLabel').textContent = `Perfil: ${activeUser}`;
       updatePermissionBanner();
-      alert('Token borrado de este navegador.');
+      alert(`Token cifrado eliminado del perfil "${activeUser}".`);
+    });
+
+    document.getElementById('bmeSymbolSelect').addEventListener('change', (e) => {
+      selectedBoardSymbol = e.target.value;
+      autoCycleBoard = false;
+      const autoBtn = document.getElementById('bmeAutoCycleBtn');
+      autoBtn.textContent = 'Rotación Auto: OFF (Fijo)';
+      autoBtn.classList.remove('bme-btn-active');
+      renderBmeBoard(currentState, true);
+    });
+
+    document.getElementById('bmeAutoCycleBtn').addEventListener('click', () => {
+      autoCycleBoard = !autoCycleBoard;
+      lastBoardSwitchMs = Date.now();
+      const autoBtn = document.getElementById('bmeAutoCycleBtn');
+      autoBtn.textContent = autoCycleBoard ? 'Rotación Auto: ON (6s)' : 'Rotación Auto: OFF (Fijo)';
+      autoBtn.classList.toggle('bme-btn-active', autoCycleBoard);
+    });
+
+    document.getElementById('bmeBestSignalBtn').addEventListener('click', () => {
+      if (!currentState) return;
+      const items = getEvaluatedBoardItems(currentState);
+      const best = items.find(i => i.signal === 'BUY' || i.signal === 'SELL') || items[0];
+      if (best) {
+        selectedBoardSymbol = best.symbol;
+        autoCycleBoard = false;
+        const autoBtn = document.getElementById('bmeAutoCycleBtn');
+        autoBtn.textContent = 'Rotación Auto: OFF (Fijo)';
+        autoBtn.classList.remove('bme-btn-active');
+        renderBmeBoard(currentState, true);
+      }
     });
 
 

@@ -1,7 +1,6 @@
-# HourlyPWA v1.5.0 — Escáner Multi-Empresa (10 a 15 Valores) y Selección de la Mejor Oportunidad
+# HourlyPWA v1.5.2 — Pestaña Independiente de Ajustes y Token Cifrado por Perfil
 
-Novedades de v1.5.0:
-1. **Escáner multi-empresa (10 a 15 símbolos):** en cada ciclo, el worker descarga las velas de todas las empresas configuradas en `watchlist` (por defecto 12 valores de `ES_BME` y 12 de `US_NYSE`, ajustables de 1 a 15 desde la PWA o por preset).
-2. **Evaluación y ranking de la mejor empresa:** cada candidato recibe una puntuación (`score`) según la estrategia activa (`conservative`, `balanced`, `dynamic`), fuerza de tendencia/ruptura/extensión y relación beneficio/riesgo tras costes. El worker elige la mejor empresa para abrir operación y vigila cada posición abierta con las velas reales de su propio símbolo.
-3. **Tabla de evaluación multi-empresa en la PWA:** muestra el ranking de las empresas analizadas en el último ciclo (precio, señal, puntuación, motivo y estado).
-4. **Actualización sin perder datos:** sobrescribe `index.html`, `manifest.json`, `sw.js` y `worker/run.js`, manteniendo intactos tus archivos actuales `worker/data/state.json` y `worker/data/logs.json`.
+Novedades de v1.5.2:
+1. **Pestaña independiente para Ajustes (`Panel / Cotización` vs `Ajustes y Worker`):** separa toda la configuración de estrategia, watchlist, arranque/parada y permisos en su propia pestaña para operar y configurar sin distracciones.
+2. **Token de GitHub cifrado (AES-GCM 256) y vinculado al perfil del usuario:** al guardar el token dentro de tu perfil (`Giggo`, `Fertxu` o `Socio 3`), se cifra con Web Crypto API (PBKDF2 + AES-GCM) derivado de las credenciales del usuario y se almacena en su perfil local, descifrándose automáticamente solo al iniciar sesión en ese perfil.
+3. **Actualización sin perder datos:** sobrescribe `index.html`, `manifest.json` y `sw.js`, manteniendo intactos `worker/data/state.json` y `worker/data/logs.json`.

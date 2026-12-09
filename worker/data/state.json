@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "initialCapital": 1000,
-  "commissionPerSide": 1.0,
+  "commissionPerSide": 1,
   "spreadPct": 0.05,
   "strategyProfile": "conservative",
   "actionMode": "autopilot",
@@ -17,11 +17,332 @@
     "pnl": 0,
     "killTripped": false
   },
-  "lastRun": null,
+  "lastRun": "2026-12-09T11:52:16.179Z",
   "lastSignal": {
     "signal": "HOLD",
-    "reason": "Esperando ejecución del worker en GitHub",
-    "price": null
+    "reason": "Sin señal clara en cierre de vela",
+    "price": 4.78
   },
-  "lastCandles": []
+  "lastCandles": [
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T03:52:16.179Z",
+      "open": 4.85,
+      "high": 4.85,
+      "low": 4.84,
+      "close": 4.85
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T04:52:16.179Z",
+      "open": 4.85,
+      "high": 4.86,
+      "low": 4.82,
+      "close": 4.83
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T05:52:16.179Z",
+      "open": 4.83,
+      "high": 4.83,
+      "low": 4.82,
+      "close": 4.83
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T06:52:16.179Z",
+      "open": 4.83,
+      "high": 4.86,
+      "low": 4.81,
+      "close": 4.85
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T07:52:16.179Z",
+      "open": 4.85,
+      "high": 4.87,
+      "low": 4.81,
+      "close": 4.83
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T08:52:16.179Z",
+      "open": 4.83,
+      "high": 4.83,
+      "low": 4.81,
+      "close": 4.82
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T09:52:16.179Z",
+      "open": 4.82,
+      "high": 4.84,
+      "low": 4.81,
+      "close": 4.81
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T10:52:16.179Z",
+      "open": 4.81,
+      "high": 4.82,
+      "low": 4.8,
+      "close": 4.82
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T11:52:16.179Z",
+      "open": 4.82,
+      "high": 4.82,
+      "low": 4.8,
+      "close": 4.82
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T12:52:16.179Z",
+      "open": 4.82,
+      "high": 4.86,
+      "low": 4.81,
+      "close": 4.84
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T13:52:16.179Z",
+      "open": 4.84,
+      "high": 4.85,
+      "low": 4.83,
+      "close": 4.83
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T14:52:16.179Z",
+      "open": 4.83,
+      "high": 4.84,
+      "low": 4.81,
+      "close": 4.81
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T15:52:16.179Z",
+      "open": 4.81,
+      "high": 4.82,
+      "low": 4.8,
+      "close": 4.8
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T16:52:16.179Z",
+      "open": 4.8,
+      "high": 4.82,
+      "low": 4.77,
+      "close": 4.79
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T17:52:16.179Z",
+      "open": 4.79,
+      "high": 4.8,
+      "low": 4.77,
+      "close": 4.78
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T18:52:16.179Z",
+      "open": 4.78,
+      "high": 4.8,
+      "low": 4.77,
+      "close": 4.78
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T19:52:16.179Z",
+      "open": 4.78,
+      "high": 4.78,
+      "low": 4.76,
+      "close": 4.77
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T20:52:16.179Z",
+      "open": 4.77,
+      "high": 4.79,
+      "low": 4.76,
+      "close": 4.79
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T21:52:16.179Z",
+      "open": 4.79,
+      "high": 4.82,
+      "low": 4.78,
+      "close": 4.8
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T22:52:16.179Z",
+      "open": 4.8,
+      "high": 4.83,
+      "low": 4.8,
+      "close": 4.81
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-08T23:52:16.179Z",
+      "open": 4.81,
+      "high": 4.82,
+      "low": 4.79,
+      "close": 4.8
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T00:52:16.179Z",
+      "open": 4.8,
+      "high": 4.82,
+      "low": 4.8,
+      "close": 4.8
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T01:52:16.179Z",
+      "open": 4.8,
+      "high": 4.81,
+      "low": 4.79,
+      "close": 4.8
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T02:52:16.179Z",
+      "open": 4.8,
+      "high": 4.81,
+      "low": 4.78,
+      "close": 4.78
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T03:52:16.179Z",
+      "open": 4.78,
+      "high": 4.8,
+      "low": 4.76,
+      "close": 4.77
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T04:52:16.179Z",
+      "open": 4.77,
+      "high": 4.79,
+      "low": 4.75,
+      "close": 4.75
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T05:52:16.179Z",
+      "open": 4.75,
+      "high": 4.78,
+      "low": 4.75,
+      "close": 4.77
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T06:52:16.179Z",
+      "open": 4.77,
+      "high": 4.8,
+      "low": 4.76,
+      "close": 4.79
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T07:52:16.179Z",
+      "open": 4.79,
+      "high": 4.79,
+      "low": 4.79,
+      "close": 4.79
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T08:52:16.179Z",
+      "open": 4.79,
+      "high": 4.81,
+      "low": 4.75,
+      "close": 4.77
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T09:52:16.179Z",
+      "open": 4.77,
+      "high": 4.78,
+      "low": 4.74,
+      "close": 4.76
+    },
+    {
+      "symbol": "SAN",
+      "timeframe": "1h",
+      "market": "ES_BME",
+      "timestamp": "2026-12-09T10:52:16.179Z",
+      "open": 4.76,
+      "high": 4.8,
+      "low": 4.74,
+      "close": 4.78
+    }
+  ]
 }

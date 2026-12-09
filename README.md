@@ -1,6 +1,10 @@
-# HourlyPWA v1.5.2 — Pestaña Independiente de Ajustes y Token Cifrado por Perfil
+# HourlyPWA v1.5.2 — Indicadores Ampliados de Cartera y Tope Real de Saldo
 
-Novedades de v1.5.2:
-1. **Pestaña independiente para Ajustes (`Panel / Cotización` vs `Ajustes y Worker`):** separa toda la configuración de estrategia, watchlist, arranque/parada y permisos en su propia pestaña para operar y configurar sin distracciones.
-2. **Token de GitHub cifrado (AES-GCM 256) y vinculado al perfil del usuario:** al guardar el token dentro de tu perfil (`Giggo`, `Fertxu` o `Socio 3`), se cifra con Web Crypto API (PBKDF2 + AES-GCM) derivado de las credenciales del usuario y se almacena en su perfil local, descifrándose automáticamente solo al iniciar sesión en ese perfil.
-3. **Actualización sin perder datos:** sobrescribe `index.html`, `manifest.json` y `sw.js`, manteniendo intactos `worker/data/state.json` y `worker/data/logs.json`.
+Mejoras incluidas:
+1. **Fila inferior de 4 indicadores en el panel principal:**
+   - **Dinero Invertido Ahora** (debajo de Estado Actual Cartera)
+   - **Dinero Líquido Sin Invertir** (debajo de Resultado Neto Cerrado)
+   - **Ganancia Último Día** (debajo de Posiciones en Juego / Cerradas)
+   - **Ganancias Último Mes** (debajo de Última Lectura del Servidor)
+2. **Tope estricto al valor actual de la cartera (`worker/run.js`):** ninguna posición puede exceder el saldo disponible (`equity`).
+3. **Actualización sin perder datos:** sube `index.html` y `worker/run.js` manteniendo intactos `worker/data/state.json` y `worker/data/logs.json`.

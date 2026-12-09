@@ -306,6 +306,11 @@
       <div class="card"><div class="kpi-label">Resultado Neto Cerrado</div><div id="kpiNetPnl" class="kpi-value">-- €</div><div id="kpiReturn" class="small">Retorno: -- %</div></div>
       <div class="card"><div class="kpi-label">Posiciones en Juego / Cerradas</div><div id="kpiCounts" class="kpi-value">0 / 0</div><div id="kpiOpenCount" class="small">Capital comprometido: 0.00 €</div></div>
       <div class="card"><div class="kpi-label">Última Lectura del Servidor</div><div id="kpiLastRun" class="kpi-value" style="font-size:1.1rem;">--</div><div id="kpiSignal" class="small">Señal: --</div></div>
+
+      <div class="card"><div class="kpi-label">Dinero Invertido Ahora</div><div id="kpiInvestedNow" class="kpi-value">0.00 €</div><div id="kpiInvestedPct" class="small">0.0 % de la cartera · 0 acc.</div></div>
+      <div class="card"><div class="kpi-label">Dinero Líquido Sin Invertir</div><div id="kpiLiquidCash" class="kpi-value">-- €</div><div id="kpiLiquidPct" class="small">-- % disponible</div></div>
+      <div class="card"><div class="kpi-label">Ganancia Último Día</div><div id="kpiDayPnl" class="kpi-value">+0.00 €</div><div id="kpiDayMeta" class="small">Últimas 24h · 0 cierres</div></div>
+      <div class="card"><div class="kpi-label">Ganancias Último Mes</div><div id="kpiMonthPnl" class="kpi-value">+0.00 €</div><div id="kpiMonthMeta" class="small">Últimos 30 días · 0 cierres</div></div>
     </div>
 
     <!-- Tabla de Posiciones Abiertas Actualmente (En Juego: 1 a 15+) -->
@@ -1136,6 +1141,62 @@
       document.getElementById('kpiLastRun').textContent = lastRunLabel;
       document.getElementById('sideLastRun').textContent = lastRunLabel;
       document.getElementById('kpiSignal').textContent = `Señal: ${sig} · ${symNow}`;
+
+      // 4 nuevos indicadores de cartera y rendimiento reciente
+      const investedNow = Math.max(0, totalCommitted);
+      const investedPct = equity > 0 ? (investedNow / equity) * 100 : 0;
+      const liquidCash = Math.max(0, equity - investedNow);
+      const liquidPct = equity > 0 ? (liquidCash / equity) * 100 : 0;
+
+      document.getElementById('kpiInvestedNow').textContent = `${investedNow.toFixed(2)} €`;
+      document.getElementById('kpiInvestedPct').textContent = `${investedPct.toFixed(1)} % de la cartera · ${totalShares} acc.`;
+
+      document.getElementById('kpiLiquidCash').textContent = `${liquidCash.toFixed(2)} €`;
+      document.getElementById('kpiLiquidPct').textContent = `${liquidPct.toFixed(1)} % libre sin invertir`;
+
+      const nowMs = Date.now();
+      const dayCutoffMs = nowMs - (24 * 3600 * 1000);
+      const monthCutoffMs = nowMs - (30 * 24 * 3600 * 1000);
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      let dayPnl = 0;
+      let dayTradesCount = 0;
+      let monthPnl = 0;
+      let monthTradesCount = 0;
+
+      for (const t of trades) {
+        const closedTs = t.closedAt ? Date.parse(t.closedAt) : NaN;
+        const val = Number(t.netPnl || 0);
+        const isLastDay = !Number.isNaN(closedTs)
+          ? closedTs >= dayCutoffMs
+          : (typeof t.closedAt === 'string' && t.closedAt.slice(0, 10) === todayIso);
+        const isLastMonth = !Number.isNaN(closedTs)
+          ? closedTs >= monthCutoffMs
+          : true;
+
+        if (isLastDay) {
+          dayPnl += val;
+          dayTradesCount += 1;
+        }
+        if (isLastMonth) {
+          monthPnl += val;
+          monthTradesCount += 1;
+        }
+      }
+
+      if (trades.length === 0 && state.daily && state.daily.date === todayIso) {
+        dayPnl = Number(state.daily.pnl || 0);
+      }
+
+      const dayEl = document.getElementById('kpiDayPnl');
+      dayEl.textContent = `${dayPnl >= 0 ? '+' : ''}${dayPnl.toFixed(2)} €`;
+      dayEl.className = `kpi-value ${dayPnl >= 0 ? 'pos' : 'neg'}`;
+      document.getElementById('kpiDayMeta').textContent = `Últimas 24h · ${dayTradesCount} cierre(s)`;
+
+      const monthEl = document.getElementById('kpiMonthPnl');
+      monthEl.textContent = `${monthPnl >= 0 ? '+' : ''}${monthPnl.toFixed(2)} €`;
+      monthEl.className = `kpi-value ${monthPnl >= 0 ? 'pos' : 'neg'}`;
+      document.getElementById('kpiMonthMeta').textContent = `Últimos 30 días · ${monthTradesCount} cierre(s)`;
 
       // Render tabla de posiciones abiertas en juego (1 a 15+)
       document.getElementById('openPositionsSummary').innerHTML = openList.length > 0

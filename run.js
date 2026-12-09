@@ -9,10 +9,15 @@ const TWELVE_DATA_KEY = process.env.TWELVE_DATA_KEY || '';
 const TG_TOKEN = process.env.TG_BOT_TOKEN || '';
 const TG_CHAT = process.env.TG_CHAT_ID || '';
 
+const DEFAULT_WATCHLISTS = {
+  ES_BME: ['SAN', 'BBVA', 'IBE', 'ITX', 'REP', 'TEF', 'CABK', 'BKT', 'FER', 'ACS', 'AMS', 'ELE'],
+  US_NYSE: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'V', 'XOM', 'SPY', 'QQQ']
+};
+
 const RISK_PRESETS = {
-  prudent: { riskPct: 0.005, maxDailyLossPct: 0.015, maxTradesPerDay: 2, slMult: 1.5, tpMult: 2.0, minNotional: 100 },
-  standard: { riskPct: 0.010, maxDailyLossPct: 0.025, maxTradesPerDay: 3, slMult: 1.5, tpMult: 1.8, minNotional: 100 },
-  small_capital: { riskPct: 0.010, maxDailyLossPct: 0.020, maxTradesPerDay: 2, slMult: 1.25, tpMult: 2.0, minNotional: 120 }
+  prudent: { riskPct: 0.005, maxDailyLossPct: 0.015, maxTradesPerDay: 3, slMult: 1.5, tpMult: 2.0, minNotional: 100 },
+  standard: { riskPct: 0.010, maxDailyLossPct: 0.025, maxTradesPerDay: 5, slMult: 1.5, tpMult: 1.8, minNotional: 100 },
+  small_capital: { riskPct: 0.010, maxDailyLossPct: 0.020, maxTradesPerDay: 3, slMult: 1.25, tpMult: 2.0, minNotional: 120 }
 };
 
 function readJson(filePath, fallback) {
@@ -36,7 +41,7 @@ function appendLog(logs, category, message, meta = null) {
     message,
     meta
   });
-  if (logs.length > 400) logs.splice(0, logs.length - 400);
+  if (logs.length > 450) logs.splice(0, logs.length - 450);
 }
 
 async function sendTelegram(text) {
@@ -78,7 +83,9 @@ function generateSyntheticCandles(prevCandles, symbol, timeframe, market, count 
   const upper = symbol.toUpperCase();
   const seedPrices = {
     SAN: 4.85, BBVA: 9.60, IBE: 13.40, ITX: 52.20, REP: 11.80, TEF: 4.35,
-    SPY: 595.0, QQQ: 510.0, AAPL: 245.0, MSFT: 440.0, NVDA: 142.0
+    CABK: 5.40, BKT: 7.85, FER: 38.50, ACS: 44.20, AMS: 64.50, ELE: 20.10,
+    SPY: 595.0, QQQ: 510.0, AAPL: 245.0, MSFT: 440.0, NVDA: 142.0,
+    AMZN: 215.0, GOOGL: 182.0, META: 590.0, TSLA: 350.0, JPM: 240.0, V: 310.0, XOM: 118.0
   };
   let candles = Array.isArray(prevCandles) && prevCandles.length >= 25 && prevCandles.at(-1).symbol === upper
     ? prevCandles.map(c => ({ ...c }))
@@ -111,31 +118,120 @@ function generateSyntheticCandles(prevCandles, symbol, timeframe, market, count 
   return candles;
 }
 
-async function loadCandles(state, logs) {
-  const { symbol, timeframe, market, lastCandles } = state;
-  if (TWELVE_DATA_KEY) {
-    try {
-      const interval = timeframe === '2h' ? '2h' : '1h';
-      const querySymbol = market === 'ES_BME' && !symbol.includes(':') ? `${symbol}:BME` : symbol;
-      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(querySymbol)}&interval=${interval}&outputsize=32&apikey=${TWELVE_DATA_KEY}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (Array.isArray(data.values)) {
-        appendLog(logs, 'MARKET_DATA', `Velas cargadas desde Twelve Data (${querySymbol})`);
-        return data.values.reverse().map(v => ({
-          symbol: symbol.toUpperCase(), timeframe, market,
-          timestamp: new Date(v.datetime.replace(' ', 'T') + 'Z').toISOString(),
-          open: Number(v.open), high: Number(v.high), low: Number(v.low), close: Number(v.close)
-        }));
-      }
-      appendLog(logs, 'WARN', `Twelve Data sin valores útiles (${data.message || 'sin detalle'}), usando simulador`);
-    } catch (err) {
-      appendLog(logs, 'WARN', `Fallo en Twelve Data (${err.message}), usando simulador`);
-    }
-  } else {
-    appendLog(logs, 'WARN', 'Sin TWELVE_DATA_KEY en secrets; avanzando vela en simulador horario');
+function aggregateTo2hCandles(candles1h) {
+  const out = [];
+  for (let i = 0; i < candles1h.length; i += 2) {
+    const chunk = candles1h.slice(i, i + 2);
+    if (!chunk.length) continue;
+    out.push({
+      symbol: chunk[0].symbol,
+      timeframe: '2h',
+      market: chunk[0].market,
+      timestamp: chunk.at(-1).timestamp,
+      open: chunk[0].open,
+      high: Math.max(...chunk.map(c => c.high)),
+      low: Math.min(...chunk.map(c => c.low)),
+      close: chunk.at(-1).close
+    });
   }
-  return generateSyntheticCandles(lastCandles, symbol, timeframe, market, 32);
+  return out;
+}
+
+async function fetchYahooCandles(symbol, timeframe, market) {
+  const cleanSym = symbol.toUpperCase().split(':')[0];
+  const yahooTicker = market === 'ES_BME' && !cleanSym.includes('.') ? `${cleanSym}.MC` : cleanSym;
+  const range = timeframe === '2h' ? '15d' : '10d';
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker)}?interval=1h&range=${range}`;
+
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; HourlyPWA-Worker/1.5.0)',
+      'Accept': 'application/json'
+    }
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} en Yahoo Finance`);
+  }
+  const data = await res.json();
+  const result = data?.chart?.result?.[0];
+  const timestamps = result?.timestamp;
+  const quote = result?.indicators?.quote?.[0];
+
+  if (!Array.isArray(timestamps) || !quote || !Array.isArray(quote.close)) {
+    const errDesc = data?.chart?.error?.description || 'respuesta sin velas';
+    throw new Error(`Yahoo Finance sin datos (${errDesc})`);
+  }
+
+  let parsed = [];
+  for (let i = 0; i < timestamps.length; i++) {
+    const o = quote.open?.[i];
+    const h = quote.high?.[i];
+    const l = quote.low?.[i];
+    const c = quote.close?.[i];
+    if (o == null || h == null || l == null || c == null) continue;
+    parsed.push({
+      symbol: cleanSym,
+      timeframe: '1h',
+      market,
+      timestamp: new Date(timestamps[i] * 1000).toISOString(),
+      open: Number(Number(o).toFixed(4)),
+      high: Number(Number(h).toFixed(4)),
+      low: Number(Number(l).toFixed(4)),
+      close: Number(Number(c).toFixed(4))
+    });
+  }
+
+  if (timeframe === '2h') {
+    parsed = aggregateTo2hCandles(parsed);
+  }
+  if (parsed.length < 15) {
+    throw new Error(`Velas insuficientes (${parsed.length})`);
+  }
+  return { candles: parsed.slice(-32), source: `Yahoo Finance (${yahooTicker})` };
+}
+
+async function fetchTwelveDataCandles(symbol, timeframe, market) {
+  const interval = timeframe === '2h' ? '2h' : '1h';
+  const querySymbol = market === 'ES_BME' && !symbol.includes(':') ? `${symbol}:BME` : symbol;
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(querySymbol)}&interval=${interval}&outputsize=32&apikey=${TWELVE_DATA_KEY}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!Array.isArray(data.values)) {
+    throw new Error(data.message || 'sin valores útiles');
+  }
+  const sliced = data.values.reverse().map(v => ({
+    symbol: symbol.toUpperCase(),
+    timeframe,
+    market,
+    timestamp: new Date(v.datetime.replace(' ', 'T') + 'Z').toISOString(),
+    open: Number(v.open),
+    high: Number(v.high),
+    low: Number(v.low),
+    close: Number(v.close)
+  }));
+  return { candles: sliced, source: `Twelve Data (${querySymbol})` };
+}
+
+async function loadSymbolCandles(symbol, timeframe, market, prevCandles, logs, verboseLog = false) {
+  if (market === 'US_NYSE' && TWELVE_DATA_KEY) {
+    try {
+      const r = await fetchTwelveDataCandles(symbol, timeframe, market);
+      if (verboseLog) appendLog(logs, 'MARKET_DATA', `Velas cargadas desde ${r.source} (${timeframe})`, { lastClose: r.candles.at(-1).close });
+      return r.candles;
+    } catch (err) {
+      if (verboseLog) appendLog(logs, 'WARN', `Twelve Data en ${symbol} sin datos (${err.message}); intentando Yahoo Finance`);
+    }
+  }
+
+  try {
+    const r = await fetchYahooCandles(symbol, timeframe, market);
+    if (verboseLog) appendLog(logs, 'MARKET_DATA', `Velas cargadas gratis desde ${r.source} (${timeframe})`, { lastClose: r.candles.at(-1).close });
+    return r.candles;
+  } catch (err) {
+    if (verboseLog) appendLog(logs, 'WARN', `Yahoo Finance no disponible en ${symbol} (${err.message}); usando simulador horario`);
+  }
+
+  return generateSyntheticCandles(prevCandles, symbol, timeframe, market, 32);
 }
 
 function calcEMA(vals, period) {
@@ -166,25 +262,64 @@ function evaluateStrategy(candles, profile) {
   const emaSlow = calcEMA(closes.slice(-24), 21);
 
   if (profile === 'conservative') {
+    const trendRatio = (emaFast - emaSlow) / Math.max(0.01, emaSlow);
     if (emaFast >= emaSlow && last.close >= emaSlow * 0.998) {
-      return { signal: 'BUY', price: last.close, atr, reason: 'Tendencia horaria favorable (Conservador)' };
+      const score = Number((1.0 + Math.max(0, trendRatio * 100) + ((last.close - emaSlow) / atr) * 0.25).toFixed(3));
+      return { signal: 'BUY', price: last.close, atr, score, reason: 'Tendencia horaria favorable (Conservador)' };
     }
-  } else if (profile === 'balanced') {
+    return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Sin tendencia alcista limpia (Conservador)' };
+  }
+
+  if (profile === 'balanced') {
     const high4 = Math.max(...candles.slice(-5, -1).map(c => c.high));
     const low4 = Math.min(...candles.slice(-5, -1).map(c => c.low));
-    if (last.close >= high4 * 0.999) return { signal: 'BUY', price: last.close, atr, reason: 'Ruptura alcista de rango (Equilibrado)' };
-    if (last.close <= low4 * 1.001) return { signal: 'SELL', price: last.close, atr, reason: 'Ruptura bajista de rango (Equilibrado)' };
-  } else if (profile === 'dynamic') {
-    const dist = last.close - emaSlow;
-    if (dist < -1.1 * atr) return { signal: 'BUY', price: last.close, atr, reason: 'Rebote tras extensión bajista (Dinámico)' };
-    if (dist > 1.1 * atr) return { signal: 'SELL', price: last.close, atr, reason: 'Retroceso tras extensión alcista (Dinámico)' };
+    if (last.close >= high4 * 0.999) {
+      const breakoutPct = ((last.close - high4) / Math.max(0.01, high4)) * 100;
+      const score = Number((1.1 + Math.max(0, breakoutPct * 40) + ((last.close - high4) / atr) * 0.3).toFixed(3));
+      return { signal: 'BUY', price: last.close, atr, score, reason: 'Ruptura alcista de rango (Equilibrado)' };
+    }
+    if (last.close <= low4 * 1.001) {
+      const breakdownPct = ((low4 - last.close) / Math.max(0.01, low4)) * 100;
+      const score = Number((1.1 + Math.max(0, breakdownPct * 40) + ((low4 - last.close) / atr) * 0.3).toFixed(3));
+      return { signal: 'SELL', price: last.close, atr, score, reason: 'Ruptura bajista de rango (Equilibrado)' };
+    }
+    return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Dentro del rango de las últimas 4 velas (Equilibrado)' };
   }
-  return { signal: 'HOLD', price: last.close, atr, reason: 'Sin señal clara en cierre de vela' };
+
+  if (profile === 'dynamic') {
+    const dist = last.close - emaSlow;
+    if (dist < -1.1 * atr) {
+      const score = Number((1.2 + (Math.abs(dist) / atr) * 0.45).toFixed(3));
+      return { signal: 'BUY', price: last.close, atr, score, reason: 'Rebote tras extensión bajista (Dinámico)' };
+    }
+    if (dist > 1.1 * atr) {
+      const score = Number((1.2 + (Math.abs(dist) / atr) * 0.45).toFixed(3));
+      return { signal: 'SELL', price: last.close, atr, score, reason: 'Retroceso tras extensión alcista (Dinámico)' };
+    }
+    return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Distancia moderada respecto a EMA21 (Dinámico)' };
+  }
+
+  return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Sin señal clara en cierre de vela' };
 }
 
 function getEquity(state) {
   const realized = (state.trades || []).reduce((a, t) => a + Number(t.netPnl || 0), 0);
   return Number((Number(state.initialCapital || 1000) + realized).toFixed(2));
+}
+
+function normalizeWatchlist(state) {
+  const market = state.market || 'ES_BME';
+  const fallback = DEFAULT_WATCHLISTS[market] || DEFAULT_WATCHLISTS.ES_BME;
+  let list = [];
+  if (Array.isArray(state.watchlist) && state.watchlist.length > 0) {
+    list = state.watchlist.map(s => String(s).trim().toUpperCase()).filter(Boolean);
+  } else if (typeof state.watchlist === 'string' && state.watchlist.trim()) {
+    list = state.watchlist.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+  } else {
+    list = [String(state.symbol || 'SAN').trim().toUpperCase(), ...fallback];
+  }
+  const unique = [...new Set(list)];
+  return unique.slice(0, 15);
 }
 
 async function run() {
@@ -200,11 +335,14 @@ async function run() {
     ? state.openPositions.slice()
     : (state.openPosition ? [state.openPosition] : []);
 
-  const clock = getMarketClockInfo(state.market || 'ES_BME');
+  const market = state.market || 'ES_BME';
+  const timeframe = state.timeframe || '1h';
+  const watchlist = normalizeWatchlist(state);
+  const clock = getMarketClockInfo(market);
 
   if (state.enabled === false) {
     appendLog(logs, 'WORKER_PAUSED', 'Worker detenido desde la PWA (enabled = false); no se abren ni cierran operaciones', {
-      market: state.market, symbol: state.symbol, clock: clock.label
+      market, watchlistCount: watchlist.length, clock: clock.label
     });
     state.openPositions = openPositions;
     state.openPosition = openPositions[0] || null;
@@ -214,22 +352,34 @@ async function run() {
     return;
   }
 
-  appendLog(logs, 'CYCLE', 'Ejecución activa en GitHub Actions', {
-    market: state.market, symbol: state.symbol, clock: clock.label, marketOpen: clock.isOpen
+  appendLog(logs, 'CYCLE', `Escáner multi-empresa activo (${watchlist.length} valores) en GitHub Actions`, {
+    market, watchlist, clock: clock.label, marketOpen: clock.isOpen
   });
 
-  const candles = await loadCandles(state, logs);
-  state.lastCandles = candles;
-  const lastCandle = candles.at(-1);
-  const maxBarsHold = Number(state.maxBarsHold || 4);
+  const candlesBySymbol = {};
+  const symbolsToFetch = [...new Set([
+    ...watchlist,
+    ...openPositions.map(p => String(p.symbol || '').toUpperCase()).filter(Boolean)
+  ])];
 
+  for (const sym of symbolsToFetch) {
+    const prev = state.candlesBySymbol?.[sym] || (state.lastCandles?.at(-1)?.symbol === sym ? state.lastCandles : []);
+    candlesBySymbol[sym] = await loadSymbolCandles(sym, timeframe, market, prev, logs, sym === (state.symbol || watchlist[0]));
+  }
+  state.candlesBySymbol = candlesBySymbol;
+
+  const maxBarsHold = Number(state.maxBarsHold || 4);
   const stillOpen = [];
+
   for (const pos of openPositions) {
+    const sym = String(pos.symbol || '').toUpperCase();
+    const symCandles = candlesBySymbol[sym] || [];
+    const lastCandle = symCandles.at(-1);
     const isBuy = pos.side === 'BUY';
     let exitPrice = null;
     let exitReason = null;
 
-    if (pos.symbol === state.symbol) {
+    if (lastCandle) {
       if (isBuy) {
         if (lastCandle.low <= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
         else if (lastCandle.high >= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
@@ -241,7 +391,7 @@ async function run() {
 
     pos.barsHeld = (pos.barsHeld || 0) + 1;
     if (!exitPrice && (pos.barsHeld >= maxBarsHold || clock.minsToClose <= 10)) {
-      exitPrice = pos.symbol === state.symbol ? lastCandle.close : pos.entryPrice;
+      exitPrice = lastCandle ? lastCandle.close : pos.entryPrice;
       exitReason = 'INTRADAY_CLOSE';
     }
 
@@ -250,7 +400,7 @@ async function run() {
       const totalCost = Number(((state.commissionPerSide || 1) * 2).toFixed(2));
       const netPnl = Number((grossPnl - totalCost).toFixed(2));
       const closed = {
-        id: pos.id, closedAt: new Date().toISOString(), symbol: pos.symbol, side: pos.side,
+        id: pos.id, closedAt: new Date().toISOString(), symbol: sym, side: pos.side,
         qty: pos.qty, entryPrice: pos.entryPrice, exitPrice: Number(exitPrice.toFixed(2)),
         reason: exitReason, cost: totalCost, netPnl
       };
@@ -264,12 +414,45 @@ async function run() {
   }
   openPositions = stillOpen;
 
-  const maxConcurrent = Math.max(1, Math.min(15, Number(state.maxConcurrentPositions || 1)));
-  const sig = evaluateStrategy(candles, state.strategyProfile || 'conservative');
-  state.lastSignal = { signal: sig.signal, reason: sig.reason, price: sig.price };
-  appendLog(logs, 'STRATEGY', `Señal: ${sig.signal}`, { profile: state.strategyProfile, reason: sig.reason, price: sig.price });
+  const evaluations = watchlist.map(sym => {
+    const cList = candlesBySymbol[sym] || [];
+    const ev = evaluateStrategy(cList, state.strategyProfile || 'conservative');
+    return {
+      symbol: sym,
+      price: ev.price,
+      signal: ev.signal,
+      score: ev.score || 0,
+      atr: ev.atr,
+      reason: ev.reason
+    };
+  }).sort((a, b) => b.score - a.score);
 
-  if (openPositions.length < maxConcurrent && (sig.signal === 'BUY' || sig.signal === 'SELL') && state.actionMode !== 'observer') {
+  state.lastEvaluations = evaluations;
+  const bestEval = evaluations.find(e => e.signal === 'BUY' || e.signal === 'SELL') || evaluations[0] || {
+    symbol: state.symbol || 'SAN', signal: 'HOLD', price: 4.85, score: 0, reason: 'Sin señal clara en las empresas analizadas'
+  };
+
+  state.lastSignal = {
+    signal: bestEval.signal,
+    symbol: bestEval.symbol,
+    score: bestEval.score,
+    reason: `${bestEval.symbol}: ${bestEval.reason}`,
+    price: bestEval.price
+  };
+  state.lastCandles = candlesBySymbol[bestEval.symbol] || candlesBySymbol[state.symbol] || [];
+
+  appendLog(logs, 'SCAN_SUMMARY', `Mejor oportunidad: ${bestEval.symbol} (${bestEval.signal} · score ${bestEval.score})`, {
+    evaluatedCount: evaluations.length,
+    top3: evaluations.slice(0, 3).map(x => `${x.symbol}:${x.signal}(${x.score})`)
+  });
+
+  const maxConcurrent = Math.max(1, Math.min(15, Number(state.maxConcurrentPositions ?? 1)));
+  const alreadyOpenSymbols = new Set(openPositions.map(p => String(p.symbol || '').toUpperCase()));
+  const candidates = evaluations
+    .filter(e => (e.signal === 'BUY' || e.signal === 'SELL') && !alreadyOpenSymbols.has(e.symbol))
+    .sort((a, b) => b.score - a.score);
+
+  if (openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
     const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
     const equity = getEquity(state);
     const maxLossDay = equity * preset.maxDailyLossPct;
@@ -280,34 +463,71 @@ async function run() {
         appendLog(logs, 'KILL_SWITCH', 'Cortafuegos diario activado', state.daily);
       }
     } else {
-      const slDist = Math.max(sig.atr * preset.slMult, sig.price * 0.004);
-      const riskEur = equity * preset.riskPct;
-      const qty = Math.max(1, Math.floor(riskEur / slDist));
-      const notional = qty * sig.price;
-      const tpDist = slDist * preset.tpMult;
-      const expectedGrossReward = tpDist * qty;
-      const estimatedRoundTripCost = ((state.commissionPerSide || 1) * 2) + (notional * ((state.spreadPct || 0.05) / 100));
+      const slotsAvailable = maxConcurrent - openPositions.length;
+      const toOpen = candidates.slice(0, slotsAvailable);
 
-      if (notional >= preset.minNotional && estimatedRoundTripCost <= expectedGrossReward * 0.25) {
-        const spreadAdj = sig.price * (((state.spreadPct || 0.05) / 100) / 2);
-        const fillPrice = sig.signal === 'BUY' ? sig.price + spreadAdj : sig.price - spreadAdj;
-        const stopLoss = sig.signal === 'BUY' ? fillPrice - slDist : fillPrice + slDist;
-        const takeProfit = sig.signal === 'BUY' ? fillPrice + tpDist : fillPrice - tpDist;
+      for (const pick of toOpen) {
+        if (state.daily.tradesCount >= preset.maxTradesPerDay) break;
+        const slDist = Math.max(pick.atr * preset.slMult, pick.price * 0.004);
+        const riskEur = equity * preset.riskPct;
+        let qty = Math.floor(riskEur / slDist);
 
-        const newPos = {
-          id: 'GH-' + Date.now(), openedAt: new Date().toISOString(), symbol: state.symbol,
-          side: sig.signal, qty, entryPrice: Number(fillPrice.toFixed(2)),
-          stopLoss: Number(stopLoss.toFixed(2)), takeProfit: Number(takeProfit.toFixed(2)),
-          barsHeld: 0, maxBarsHold
-        };
-        openPositions.push(newPos);
-        state.daily.tradesCount += 1;
-        appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${sig.signal})`, newPos);
-        await sendTelegram(`*Orden ${sig.signal}* — ${qty} ${state.symbol} @ ${fillPrice.toFixed(2)} € (SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
-      } else {
-        appendLog(logs, 'COST_SKIP', 'Operación descartada por ratio coste/beneficio o nocional mínimo', {
-          notional, estimatedRoundTripCost, expectedGrossReward
-        });
+        // Regla estricta: el importe total (nocional) de las posiciones abiertas NUNCA puede superar el valor actual de la cartera (equity)
+        const currentCommitted = openPositions.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
+        const maxPortfolioBudget = Math.max(0, equity);
+        const remainingPortfolioBudget = Math.max(0, maxPortfolioBudget - currentCommitted);
+        const maxPerPositionPct = Math.min(1.0, Math.max(0.05, Number(state.maxPerPositionPct || 1.0)));
+        const allowedNotional = Math.min(remainingPortfolioBudget, maxPortfolioBudget * maxPerPositionPct);
+
+        const maxAffordableQty = Math.floor(allowedNotional / Math.max(0.01, pick.price));
+        qty = Math.min(qty, maxAffordableQty);
+
+        if (qty < 1) {
+          appendLog(logs, 'CAPITAL_SKIP', `Precio/importe supera el saldo disponible de la cartera (${allowedNotional.toFixed(2)} € libres de ${maxPortfolioBudget.toFixed(2)} €)`, {
+            symbol: pick.symbol, price: pick.price, equity: maxPortfolioBudget, currentCommitted, allowedNotional: Number(allowedNotional.toFixed(2))
+          });
+          continue;
+        }
+
+        const notional = qty * pick.price;
+        if (currentCommitted + notional > maxPortfolioBudget + 1e-9) {
+          appendLog(logs, 'CAPITAL_SKIP', `Operación bloqueada: excedería el valor actual de la cartera (${maxPortfolioBudget.toFixed(2)} €)`, {
+            symbol: pick.symbol, notional: Number(notional.toFixed(2)), currentCommitted: Number(currentCommitted.toFixed(2)), equity: maxPortfolioBudget
+          });
+          continue;
+        }
+        const tpDist = slDist * preset.tpMult;
+        const expectedGrossReward = tpDist * qty;
+        const estimatedRoundTripCost = ((state.commissionPerSide || 1) * 2) + (notional * ((state.spreadPct || 0.05) / 100));
+
+        if (notional >= preset.minNotional && estimatedRoundTripCost <= expectedGrossReward * 0.25) {
+          const spreadAdj = pick.price * (((state.spreadPct || 0.05) / 100) / 2);
+          const fillPrice = pick.signal === 'BUY' ? pick.price + spreadAdj : pick.price - spreadAdj;
+          const stopLoss = pick.signal === 'BUY' ? fillPrice - slDist : fillPrice + slDist;
+          const takeProfit = pick.signal === 'BUY' ? fillPrice + tpDist : fillPrice - tpDist;
+
+          const newPos = {
+            id: 'GH-' + Date.now() + '-' + pick.symbol,
+            openedAt: new Date().toISOString(),
+            symbol: pick.symbol,
+            side: pick.signal,
+            qty,
+            entryPrice: Number(fillPrice.toFixed(2)),
+            stopLoss: Number(stopLoss.toFixed(2)),
+            takeProfit: Number(takeProfit.toFixed(2)),
+            score: pick.score,
+            barsHeld: 0,
+            maxBarsHold
+          };
+          openPositions.push(newPos);
+          state.daily.tradesCount += 1;
+          appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${pick.signal}) en mejor empresa ${pick.symbol}`, newPos);
+          await sendTelegram(`*Orden ${pick.signal}* — ${qty} ${pick.symbol} @ ${fillPrice.toFixed(2)} € (Score ${pick.score}, SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
+        } else {
+          appendLog(logs, 'COST_SKIP', `Candidato ${pick.symbol} descartado por ratio coste/beneficio o nocional mínimo`, {
+            symbol: pick.symbol, notional, estimatedRoundTripCost, expectedGrossReward
+          });
+        }
       }
     }
   }

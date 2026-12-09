@@ -3,9 +3,9 @@
   "initialCapital": 1000,
   "commissionPerSide": 1,
   "spreadPct": 0.05,
-  "strategyProfile": "conservative",
+  "strategyProfile": "dynamic",
   "actionMode": "autopilot",
-  "riskMode": "prudent",
+  "riskMode": "standard",
   "market": "ES_BME",
   "symbol": "SAN",
   "timeframe": "1h",
@@ -4337,5 +4337,21 @@
       "barsHeld": 0,
       "maxBarsHold": 4
     }
+  ],
+  "maxConcurrentPositions": 1,
+  "maxBarsHold": 4,
+  "watchlist": [
+    "SAN",
+    "BBVA",
+    "IBE",
+    "ITX",
+    "REP",
+    "TEF",
+    "CABK",
+    "BKT",
+    "FER",
+    "ACS",
+    "AMS",
+    "ELE"
   ]
 }

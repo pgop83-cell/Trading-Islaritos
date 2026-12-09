@@ -1,11 +1,11 @@
 {
   "enabled": true,
   "initialCapital": 1000,
-  "commissionPerSide": 1.0,
+  "commissionPerSide": 1,
   "spreadPct": 0.05,
-  "strategyProfile": "conservative",
+  "strategyProfile": "dynamic",
   "actionMode": "autopilot",
-  "riskMode": "prudent",
+  "riskMode": "small_capital",
   "market": "ES_BME",
   "symbol": "SAN",
   "timeframe": "1h",
@@ -23,5 +23,21 @@
     "reason": "Esperando ejecución del worker en GitHub",
     "price": 4.85
   },
-  "lastCandles": []
+  "lastCandles": [],
+  "maxConcurrentPositions": 1,
+  "maxBarsHold": 4,
+  "watchlist": [
+    "SAN",
+    "BBVA",
+    "IBE",
+    "ITX",
+    "REP",
+    "TEF",
+    "CABK",
+    "BKT",
+    "FER",
+    "ACS",
+    "AMS",
+    "ELE"
+  ]
 }

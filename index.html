@@ -375,6 +375,76 @@
     .version-actions-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
     }
+
+    /* Líneas rojas cuando el mercado está parado/cerrado */
+    .market-session-bar {
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .market-session-bar.market-closed-alert {
+      background: linear-gradient(180deg, #24090e 0%, #140508 100%);
+      border: 1.5px solid #ef4444;
+    }
+    .market-session-bar.market-closed-alert .market-session-title {
+      color: #fecaca;
+    }
+    .market-session-bar.market-closed-alert .market-session-times {
+      color: #fca5a5;
+    }
+    .market-session-bar.market-closed-alert .market-session-track {
+      background: #22080d;
+      border-color: #ef4444;
+    }
+    .market-session-bar.market-closed-alert .market-session-fill {
+      background: linear-gradient(90deg, #dc2626, #ef4444, #f87171);
+    }
+    .market-session-bar.market-closed-alert .market-session-sub {
+      color: #fca5a5;
+    }
+    .market-closed-alert .bme-ticker-strip,
+    .market-closed-alert .bme-board {
+      border-color: #ef4444 !important;
+      background: linear-gradient(180deg, #21080d 0%, #120508 100%) !important;
+    }
+    .market-closed-alert .bme-ticker-item {
+      border-color: rgba(239, 68, 68, 0.45) !important;
+      background: rgba(69, 10, 10, 0.55) !important;
+    }
+    .market-closed-alert .bme-ticker-item.active {
+      border-color: #f87171 !important;
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.55) !important;
+    }
+    .market-closed-alert .candle-metric-box,
+    .market-closed-alert .bme-minmax-box {
+      border-color: rgba(239, 68, 68, 0.5) !important;
+      background: #140508 !important;
+    }
+    .market-closed-alert .segment-status-box {
+      border-color: rgba(239, 68, 68, 0.55) !important;
+      background: rgba(127, 29, 29, 0.25) !important;
+      color: #fecaca !important;
+    }
+    .market-closed-alert .candle-progress-track {
+      border-color: #ef4444 !important;
+      background: #22080d !important;
+    }
+    .market-closed-alert .candle-progress-fill {
+      background: linear-gradient(90deg, #b91c1c, #ef4444, #f87171) !important;
+    }
+    .market-closed-alert #liveChartSvg line {
+      stroke: rgba(239, 68, 68, 0.35) !important;
+    }
+    .market-closed-alert #liveChartLine {
+      stroke: #ef4444 !important;
+    }
+    .market-closed-alert #liveChartArea {
+      fill: rgba(239, 68, 68, 0.16) !important;
+    }
+
+    .gateway-sim-box {
+      background: #080f1d; border: 1px dashed #38bdf8; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.82rem; color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
@@ -420,29 +490,6 @@
     </div>
   </header>
 
-  <!-- Barra superior permanente de Mercado, Horario de Apertura/Cierre y Progreso de Sesión -->
-  <section id="marketSessionBar" class="market-session-bar hidden" aria-label="Estado de sesión del mercado">
-    <div class="market-session-inner">
-      <div class="market-session-top">
-        <div class="market-session-title">
-          <span id="msMarketName">MERCADO: --</span>
-          <span id="msStatusBadge" class="badge badge-info">COMPROBANDO...</span>
-        </div>
-        <div class="market-session-times" id="msScheduleLabel">
-          Horario sesión: --:-- a --:--
-        </div>
-      </div>
-      <div class="market-session-track">
-        <div id="msProgressFill" class="market-session-fill"></div>
-      </div>
-      <div class="market-session-sub">
-        <span id="msElapsedLabel">Transcurrido: --</span>
-        <span id="msPctLabel"><strong>0%</strong> de la sesión</span>
-        <span id="msRemainingLabel">Restante: --</span>
-      </div>
-    </div>
-  </section>
-
   <div id="appBody" class="container hidden">
     <!-- Navegación por pestañas independientes -->
     <nav class="nav-tabs" role="tablist">
@@ -452,10 +499,36 @@
       <button id="tabBtnHistory" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
         📈 Histórico por Empresa
       </button>
+      <button id="tabBtnGateway" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
+        💳 Pasarela de Pago
+      </button>
       <button id="tabBtnSettings" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
         ⚙️ Ajustes Worker
       </button>
     </nav>
+
+    <!-- Barra de Mercado, Horario de Apertura/Cierre y Progreso de Sesión (justo debajo de los botones) -->
+    <section id="marketSessionBar" class="market-session-bar market-closed-alert" aria-label="Estado de sesión del mercado">
+      <div class="market-session-inner">
+        <div class="market-session-top">
+          <div class="market-session-title">
+            <span id="msMarketName">MERCADO: --</span>
+            <span id="msStatusBadge" class="badge badge-off">MERCADO CERRADO</span>
+          </div>
+          <div class="market-session-times" id="msScheduleLabel">
+            Horario sesión: --:-- a --:--
+          </div>
+        </div>
+        <div class="market-session-track">
+          <div id="msProgressFill" class="market-session-fill"></div>
+        </div>
+        <div class="market-session-sub">
+          <span id="msElapsedLabel">Transcurrido: --</span>
+          <span id="msPctLabel"><strong>0%</strong> de la sesión</span>
+          <span id="msRemainingLabel">Restante: --</span>
+        </div>
+      </div>
+    </section>
 
     <div id="tabDashboard">
     <!-- Barra inmediata de preguntas clave -->
@@ -531,8 +604,8 @@
             </defs>
             <g id="bmeChartGrid"></g>
             <polygon id="liveChartArea" fill="url(#bmeAreaGrad)" points="" />
-            <polyline id="bmeEmaLine" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" points="" />
-            <polyline id="liveChartLine" fill="none" stroke="#38bdf8" stroke-width="2.5" points="" />
+            <polyline id="bmeEmaLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#f59e0b'}" stroke-width="1.5" stroke-dasharray="4 3" points="" />
+            <polyline id="liveChartLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#38bdf8'}" stroke-width="2.5" points="" />
             <g id="bmeLastDotLayer"></g>
           </svg>
 
@@ -746,8 +819,8 @@
             </defs>
             <g id="histGridLayer"></g>
             <polygon id="histAreaPoly" fill="url(#histAreaGrad)" points="" />
-            <polyline id="histEmaLine" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" points="" />
-            <polyline id="histPriceLine" fill="none" stroke="#38bdf8" stroke-width="2.5" points="" />
+            <polyline id="histEmaLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#f59e0b'}" stroke-width="1.5" stroke-dasharray="4 3" points="" />
+            <polyline id="histPriceLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#38bdf8'}" stroke-width="2.5" points="" />
             <g id="histTradeSegmentsLayer"></g>
             <g id="histMarkersLayer"></g>
           </svg>
@@ -782,6 +855,100 @@
         </div>
       </div>
     </div><!-- /#tabHistory -->
+
+    <div id="tabGateway" class="hidden">
+      <div class="card">
+        <h2>
+          <span>Pasarela de Pago (Simulación / Ficticia) — Retirada de Inversión e Ingreso en Cuenta</span>
+          <span class="badge badge-warn">MODO FICTICIO · SIMULACIÓN</span>
+        </h2>
+        <div class="gateway-sim-box">
+          <strong>Entorno de prueba ficticio:</strong> Esta pasarela simula movimientos de <strong>Ingreso en cuenta</strong> y <strong>Retirada de inversión</strong> sobre el capital de cartera en <code>state.json</code> (sin mover dinero real bancario). Los ingresos suman capital disponible y las retiradas reducen el saldo libre sin tocar posiciones abiertas.
+        </div>
+
+        <div class="grid-3">
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Capital Total Cartera</div>
+            <div id="gwTotalEquity" class="kpi-value" style="font-size:1.18rem;">1000.00 €</div>
+            <div id="gwBaseCapital" class="small">Base + beneficios netos</div>
+          </div>
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Dinero Invertido Ahora</div>
+            <div id="gwInvested" class="kpi-value" style="font-size:1.18rem;">0.00 €</div>
+            <div class="small">Bloqueado en posiciones abiertas</div>
+          </div>
+          <div class="hist-kpi-box">
+            <div class="kpi-label">Saldo Disponible Retirable</div>
+            <div id="gwAvailable" class="kpi-value pos" style="font-size:1.18rem;">1000.00 €</div>
+            <div class="small">Libre para operar o retirar</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card" style="margin-bottom:0; background:#091120;">
+            <h2>Ingreso en Cuenta (Ficticio)</h2>
+            <div style="margin-bottom:10px;">
+              <label for="gwDepositAmount">Importe a ingresar (€)</label>
+              <input id="gwDepositAmount" type="number" min="1" step="10" value="250" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="gwDepositMethod">Método ficticio</label>
+              <select id="gwDepositMethod">
+                <option value="Transferencia SEPA (Simulada)">Transferencia SEPA (Simulada)</option>
+                <option value="Tarjeta Débito **** 4242 (Simulada)">Tarjeta Débito **** 4242 (Simulada)</option>
+                <option value="Aportación Extra de Socio (Simulada)">Aportación Extra de Socio (Simulada)</option>
+              </select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="gwDepositNote">Concepto / Nota</label>
+              <input id="gwDepositNote" type="text" placeholder="Ej. Refuerzo de saldo para compras" />
+            </div>
+            <button id="gwDepositBtn" type="button" class="success">Simular Ingreso en Cuenta</button>
+          </div>
+
+          <div class="card" style="margin-bottom:0; background:#091120;">
+            <h2>Retirada de Inversión (Ficticia)</h2>
+            <div style="margin-bottom:10px;">
+              <label for="gwWithdrawAmount">Importe a retirar (€)</label>
+              <input id="gwWithdrawAmount" type="number" min="1" step="10" value="100" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="gwWithdrawMethod">Destino ficticio</label>
+              <select id="gwWithdrawMethod">
+                <option value="Cuenta Bancaria ES** **** 8810 (Simulada)">Cuenta Bancaria ES** **** 8810 (Simulada)</option>
+                <option value="Retirada de Beneficios (Simulada)">Retirada de Beneficios (Simulada)</option>
+              </select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label for="gwWithdrawNote">Concepto / Nota</label>
+              <input id="gwWithdrawNote" type="text" placeholder="Ej. Cobro parcial de beneficios" />
+            </div>
+            <button id="gwWithdrawBtn" type="button" class="danger">Simular Retirada de Inversión</button>
+          </div>
+        </div>
+
+        <p id="gwFeedbackMsg" class="small" style="margin-top:10px;"></p>
+      </div>
+
+      <div class="card">
+        <h2>Registro Ficticio de Ingresos y Retiradas</h2>
+        <div class="table-scroll-wrap">
+          <table class="mobile-cards-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Tipo Movimiento</th>
+                <th>Importe</th>
+                <th>Método / Destino</th>
+                <th>Nota</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="gwHistoryTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /#tabGateway -->
 
     <div id="tabSettings" class="hidden">
     <!-- Configuración Operativa Editable + Control de Arranque/Parada -->
@@ -852,6 +1019,20 @@
               <option value="">-- Elegir preset de 12 valores --</option>
               <option value="ES_BME">12 Valores Bolsa Española (IBEX)</option>
               <option value="US_NYSE">12 Valores Bolsa EE.UU. (Top US)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgAllowSingleShare">Compra Mínima si Cabe en Saldo</label>
+            <select id="cfgAllowSingleShare">
+              <option value="true">Sí — Comprar 1 acción si el saldo alcanza</option>
+              <option value="false">No — Estricto solo por riesgo % (slDist)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfgCompoundProfits">Reinvertir Beneficios al Capital</label>
+            <select id="cfgCompoundProfits">
+              <option value="true">Sí — Sumar beneficios cerrados al capital</option>
+              <option value="false">No — Mantener base fija sin reinversión</option>
             </select>
           </div>
         </div>
@@ -1033,29 +1214,154 @@
     }
 
     let selectedHistorySymbol = null;
+    let lastMarketIsOpen = false;
 
     function switchMainTab(tabName) {
       const isDash = tabName === 'dashboard';
       const isHist = tabName === 'history';
+      const isGate = tabName === 'gateway';
       const isSet = tabName === 'settings';
 
       document.getElementById('tabDashboard').classList.toggle('hidden', !isDash);
       document.getElementById('tabHistory').classList.toggle('hidden', !isHist);
+      document.getElementById('tabGateway').classList.toggle('hidden', !isGate);
       document.getElementById('tabSettings').classList.toggle('hidden', !isSet);
 
       const btnDash = document.getElementById('tabBtnDashboard');
       const btnHist = document.getElementById('tabBtnHistory');
+      const btnGate = document.getElementById('tabBtnGateway');
       const btnSet = document.getElementById('tabBtnSettings');
 
       btnDash.classList.toggle('active', isDash);
       btnDash.setAttribute('aria-selected', String(isDash));
       btnHist.classList.toggle('active', isHist);
       btnHist.setAttribute('aria-selected', String(isHist));
+      btnGate.classList.toggle('active', isGate);
+      btnGate.setAttribute('aria-selected', String(isGate));
       btnSet.classList.toggle('active', isSet);
       btnSet.setAttribute('aria-selected', String(isSet));
 
       if (isHist && currentState) {
         renderCompanyHistoryTab(currentState);
+      }
+      if (isGate && currentState) {
+        renderGatewayTab(currentState);
+      }
+    }
+
+    function renderGatewayTab(state) {
+      if (!state) return;
+      const base = Number(state.initialCapital || 1000);
+      const trades = Array.isArray(state.trades) ? state.trades : [];
+      const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
+      const compoundProfits = state.compoundProfits !== false;
+      const totalEquity = Number((base + (compoundProfits ? netPnl : 0)).toFixed(2));
+      const openList = getOpenPositionsList(state);
+      const invested = Number(openList.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0).toFixed(2));
+      const available = Number(Math.max(0, totalEquity - invested).toFixed(2));
+
+      document.getElementById('gwTotalEquity').textContent = `${totalEquity.toFixed(2)} €`;
+      document.getElementById('gwBaseCapital').textContent = compoundProfits
+        ? `Base ${base.toFixed(2)} € + PnL ${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`
+        : `Capital base fijo: ${base.toFixed(2)} € (sin reinversión)`;
+      document.getElementById('gwInvested').textContent = `${invested.toFixed(2)} €`;
+      const availEl = document.getElementById('gwAvailable');
+      availEl.textContent = `${available.toFixed(2)} €`;
+      availEl.className = `kpi-value ${available > 0 ? 'pos' : 'neg'}`;
+
+      const moves = Array.isArray(state.gatewayTransactions) ? state.gatewayTransactions : [];
+      const tbody = document.getElementById('gwHistoryTbody');
+      if (!tbody) return;
+      if (!moves.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="small">Aún no se han registrado ingresos ni retiradas ficticias.</td></tr>';
+      } else {
+        tbody.innerHTML = moves.slice().reverse().map(m => {
+          const isDep = m.type === 'DEPOSIT';
+          return `
+            <tr>
+              <td data-label="Fecha / Hora">${formatMadridDateTime(m.ts)}</td>
+              <td data-label="Movimiento"><strong class="${isDep ? 'pos' : 'neg'}">${isDep ? '＋ Ingreso en cuenta' : '－ Retirada de inversión'}</strong></td>
+              <td data-label="Importe"><strong>${isDep ? '+' : '-'}${Number(m.amount || 0).toFixed(2)} €</strong></td>
+              <td data-label="Método / Destino" class="small">${m.method || '--'}</td>
+              <td data-label="Nota" class="small">${m.note || '--'}</td>
+              <td data-label="Estado"><span class="badge badge-warn">FICTICIO · OK</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    async function runGatewayTransaction(txType) {
+      const isDep = txType === 'DEPOSIT';
+      const amtInput = document.getElementById(isDep ? 'gwDepositAmount' : 'gwWithdrawAmount');
+      const methSelect = document.getElementById(isDep ? 'gwDepositMethod' : 'gwWithdrawMethod');
+      const noteInput = document.getElementById(isDep ? 'gwDepositNote' : 'gwWithdrawNote');
+      const fbEl = document.getElementById('gwFeedbackMsg');
+
+      const amount = Number(amtInput.value || 0);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        fbEl.innerHTML = '<span class="neg">Introduce un importe mayor que 0 €.</span>';
+        return;
+      }
+
+      const base = Number(currentState?.initialCapital || 1000);
+      const trades = Array.isArray(currentState?.trades) ? currentState.trades : [];
+      const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
+      const compoundProfits = currentState?.compoundProfits !== false;
+      const totalEquity = Number((base + (compoundProfits ? netPnl : 0)).toFixed(2));
+      const openList = getOpenPositionsList(currentState);
+      const invested = openList.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
+      const available = Math.max(0, totalEquity - invested);
+
+      if (!isDep && amount > available + 1e-9) {
+        fbEl.innerHTML = `<span class="neg">No puedes retirar ${amount.toFixed(2)} €: solo tienes ${available.toFixed(2)} € libres sin invertir.</span>`;
+        return;
+      }
+
+      const txRecord = {
+        id: 'GW-' + Date.now(),
+        ts: new Date().toISOString(),
+        type: txType,
+        amount: Number(amount.toFixed(2)),
+        method: methSelect.value,
+        note: (noteInput.value || '').trim() || (isDep ? 'Ingreso simulado en cuenta' : 'Retirada simulada de inversión'),
+        simulated: true
+      };
+
+      const delta = isDep ? amount : -amount;
+      const nextInitialCapital = Math.max(0, Number((base + delta).toFixed(2)));
+
+      if (!getGhToken()) {
+        // Actualización local inmediata si aún no hay token guardado en la sesión
+        if (currentState) {
+          currentState.initialCapital = nextInitialCapital;
+          currentState.gatewayTransactions = [...(currentState.gatewayTransactions || []), txRecord];
+          renderServerData(currentState, []);
+          renderGatewayTab(currentState);
+        }
+        noteInput.value = '';
+        fbEl.innerHTML = `<span class="warn">Movimiento ficticio aplicado en pantalla (${isDep ? '+' : '-'}${amount.toFixed(2)} €). Guarda tu Token de GitHub en Ajustes para persistirlo en el repo.</span>`;
+        return;
+      }
+
+      try {
+        const ok = await updateStateInRepo(s => {
+          const curCap = Number(s.initialCapital || 1000);
+          const updatedCap = Math.max(0, Number((curCap + delta).toFixed(2)));
+          const prevTx = Array.isArray(s.gatewayTransactions) ? s.gatewayTransactions : [];
+          return {
+            ...s,
+            initialCapital: updatedCap,
+            gatewayTransactions: [...prevTx, txRecord]
+          };
+        }, `chore(pwa): simulated ${isDep ? 'deposit' : 'withdrawal'} ${amount.toFixed(2)} EUR`);
+        if (ok) {
+          noteInput.value = '';
+          fbEl.innerHTML = `<span class="pos">Movimiento ficticio guardado en GitHub: ${isDep ? 'Ingreso' : 'Retirada'} de ${amount.toFixed(2)} €.</span>`;
+          await syncFromServer();
+        }
+      } catch (e) {
+        fbEl.innerHTML = `<span class="neg">Error al guardar en GitHub: ${e.message}</span>`;
       }
     }
 
@@ -1421,13 +1727,22 @@
       const pctEl = document.getElementById('msPctLabel');
       const remEl = document.getElementById('msRemainingLabel');
 
+      const isMarketActive = (!isWeekend && curMinExact >= cfg.openMin && curMinExact <= cfg.closeMin) && (currentState?.enabled !== false);
+      const dashEl = document.getElementById('tabDashboard');
+      barEl.classList.toggle('market-closed-alert', !isMarketActive);
+      dashEl?.classList.toggle('market-closed-alert', !isMarketActive);
+      if (isMarketActive !== lastMarketIsOpen) {
+        lastMarketIsOpen = isMarketActive;
+        if (currentState) renderBmeBoard(currentState, false);
+      }
+
       if (!isWeekend && curMinExact >= cfg.openMin && curMinExact <= cfg.closeMin) {
         const elapsed = curMinExact - cfg.openMin;
         const remaining = cfg.closeMin - curMinExact;
         const pct = Math.min(100, Math.max(0, (elapsed / totalSessionMins) * 100));
 
-        badgeEl.textContent = 'SESIÓN ABIERTA (OPERANDO)';
-        badgeEl.className = 'badge badge-on';
+        badgeEl.textContent = isMarketActive ? 'SESIÓN ABIERTA (OPERANDO)' : 'SESIÓN ABIERTA · WORKER PARADO';
+        badgeEl.className = isMarketActive ? 'badge badge-on' : 'badge badge-off';
         fillEl.style.width = `${pct.toFixed(1)}%`;
         elapEl.innerHTML = `Transcurrido desde apertura: <strong>${formatMinutesDuration(elapsed)}</strong>`;
         pctEl.innerHTML = `<strong>${pct.toFixed(1)}%</strong> de la sesión completada`;
@@ -1699,6 +2014,7 @@
         `<strong>Situación técnica del tramo (${slice12.length || 1} velas):</strong> El precio (${curPrice.toFixed(2)} €) se encuentra en <strong>${zoneDesc}</strong> (${posInSegPct.toFixed(0)}% entre mínimo ${segLow.toFixed(2)} € y máximo ${segHigh.toFixed(2)} €). Respecto a la vela anterior varía <strong>${vsPrevPct >= 0 ? '+' : ''}${vsPrevPct.toFixed(2)}%</strong> y cotiza <strong>${emaDiffPct >= 0 ? 'por encima' : 'por debajo'}</strong> de su media EMA21.`;
 
       // Render gráfico estable con las velas reales de la empresa (sin movimientos inventados)
+      const isMarketActive = Boolean(state?.enabled !== false && (document.getElementById('msStatusBadge')?.textContent || '').includes('ABIERTA'));
       const seriesCandles = candles.slice(-24);
       const gridEl = document.getElementById('bmeChartGrid');
       const lineEl = document.getElementById('liveChartLine');
@@ -1746,7 +2062,7 @@
         const lx = toX(vals.length - 1).toFixed(1);
         const ly = toY(vals.at(-1)).toFixed(1);
         if (dotLayer) {
-          dotLayer.innerHTML = `<circle cx="${lx}" cy="${ly}" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />`;
+          dotLayer.innerHTML = `<circle cx="${lx}" cy="${ly}" r="4.5" fill="${!isMarketActive ? '#ef4444' : '#38bdf8'}" stroke="#ffffff" stroke-width="1.5" />`;
         }
       } else {
         if (gridEl) gridEl.innerHTML = '';
@@ -1912,6 +2228,8 @@
         document.getElementById('cfgTimeframe').value = state.timeframe || '1h';
         document.getElementById('cfgMaxConcurrent').value = state.maxConcurrentPositions || 1;
         document.getElementById('cfgMaxBarsHold').value = state.maxBarsHold || 4;
+        document.getElementById('cfgAllowSingleShare').value = String(state.allowSingleShareIfAffordable !== false);
+        document.getElementById('cfgCompoundProfits').value = String(state.compoundProfits !== false);
         const defaultList = DEFAULT_WATCHLISTS[state.market || 'US_NYSE'] || DEFAULT_WATCHLISTS.US_NYSE;
         const wList = Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : defaultList;
         document.getElementById('cfgWatchlist').value = wList.join(', ');
@@ -1993,11 +2311,14 @@
       const base = Number(state.initialCapital || 1000);
       const trades = Array.isArray(state.trades) ? state.trades : [];
       const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
-      const equity = base + netPnl;
+      const compoundProfits = state.compoundProfits !== false;
+      const equity = compoundProfits ? (base + netPnl) : base;
       const retPct = base > 0 ? (netPnl / base) * 100 : 0;
 
       document.getElementById('kpiEquity').textContent = `${equity.toFixed(2)} €`;
-      document.getElementById('kpiCashAvail').textContent = `Capital base: ${base.toFixed(2)} €`;
+      document.getElementById('kpiCashAvail').textContent = compoundProfits
+        ? `Base ${base.toFixed(2)} € · Beneficios sumados al capital`
+        : `Capital base fijo: ${base.toFixed(2)} €`;
 
       const pnlEl = document.getElementById('kpiNetPnl');
       pnlEl.textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
@@ -2166,7 +2487,10 @@
 
     document.getElementById('tabBtnDashboard').addEventListener('click', () => switchMainTab('dashboard'));
     document.getElementById('tabBtnHistory').addEventListener('click', () => switchMainTab('history'));
+    document.getElementById('tabBtnGateway').addEventListener('click', () => switchMainTab('gateway'));
     document.getElementById('tabBtnSettings').addEventListener('click', () => switchMainTab('settings'));
+    document.getElementById('gwDepositBtn').addEventListener('click', () => runGatewayTransaction('DEPOSIT'));
+    document.getElementById('gwWithdrawBtn').addEventListener('click', () => runGatewayTransaction('WITHDRAW'));
 
     document.getElementById('loginBtn').addEventListener('click', async () => {
       const u = document.getElementById('loginUserSelect').value;
@@ -2281,6 +2605,8 @@
         const timeframe = document.getElementById('cfgTimeframe').value;
         const maxConcurrentPositions = Math.max(1, Math.min(15, Number(document.getElementById('cfgMaxConcurrent').value || 1)));
         const maxBarsHold = Math.max(1, Math.min(24, Number(document.getElementById('cfgMaxBarsHold').value || 4)));
+        const allowSingleShareIfAffordable = document.getElementById('cfgAllowSingleShare').value === 'true';
+        const compoundProfits = document.getElementById('cfgCompoundProfits').value === 'true';
         const rawWatch = document.getElementById('cfgWatchlist').value || '';
         const parsedWatch = [...new Set(rawWatch.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))].slice(0, 15);
         const watchlist = parsedWatch.length > 0 ? parsedWatch : [symbol];
@@ -2296,6 +2622,8 @@
           timeframe,
           maxConcurrentPositions,
           maxBarsHold,
+          allowSingleShareIfAffordable,
+          compoundProfits,
           watchlist
         }), `chore(pwa): update config (${strategyProfile}/${riskMode}/${symbol})`);
 

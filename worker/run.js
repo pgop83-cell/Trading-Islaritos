@@ -338,8 +338,10 @@ function evaluateStrategy(candles, profile) {
 }
 
 function getEquity(state) {
+  const base = Number(state.initialCapital || 1000);
+  if (state.compoundProfits === false) return Number(base.toFixed(2));
   const realized = (state.trades || []).reduce((a, t) => a + Number(t.netPnl || 0), 0);
-  return Number((Number(state.initialCapital || 1000) + realized).toFixed(2));
+  return Number((base + realized).toFixed(2));
 }
 
 function normalizeWatchlist(state) {
@@ -613,6 +615,10 @@ async function run() {
         const allowedNotional = Math.min(remainingPortfolioBudget, maxPortfolioBudget * maxPerPositionPct);
 
         const maxAffordableQty = Math.floor(allowedNotional / Math.max(0.01, pick.price));
+        const allowSingleIfFits = state.allowSingleShareIfAffordable !== false;
+        if (qty < 1 && allowSingleIfFits && maxAffordableQty >= 1) {
+          qty = 1;
+        }
         qty = Math.min(qty, maxAffordableQty);
 
         if (qty < 1) {
@@ -633,7 +639,10 @@ async function run() {
         const expectedGrossReward = tpDist * qty;
         const estimatedRoundTripCost = ((state.commissionPerSide || 1) * 2) + (notional * ((state.spreadPct || 0.05) / 100));
 
-        if (notional >= preset.minNotional && estimatedRoundTripCost <= expectedGrossReward * 0.25) {
+        const effectiveMinNotional = (allowSingleIfFits && qty === 1 && notional <= allowedNotional)
+          ? Math.min(preset.minNotional, notional)
+          : preset.minNotional;
+        if (notional >= effectiveMinNotional && estimatedRoundTripCost <= expectedGrossReward * 0.25) {
           const spreadAdj = pick.price * (((state.spreadPct || 0.05) / 100) / 2);
           const fillPrice = pick.signal === 'BUY' ? pick.price + spreadAdj : pick.price - spreadAdj;
           const stopLoss = pick.signal === 'BUY' ? fillPrice - slDist : fillPrice + slDist;

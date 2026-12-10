@@ -59,5 +59,63 @@
       "currentCommitted": 0,
       "allowedNotional": 1000
     }
+  },
+  {
+    "ts": "2026-12-10T02:47:34.381Z",
+    "source": "GH_WORKER",
+    "category": "CYCLE",
+    "message": "Escáner multi-empresa activo (12 valores) en GitHub Actions",
+    "meta": {
+      "market": "US_NYSE",
+      "watchlist": [
+        "AAPL",
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "TSLA",
+        "JPM",
+        "V",
+        "XOM",
+        "SPY",
+        "QQQ"
+      ],
+      "clock": "21:47 ET",
+      "marketOpen": false
+    }
+  },
+  {
+    "ts": "2026-12-10T02:47:34.761Z",
+    "source": "GH_WORKER",
+    "category": "MARKET_DATA",
+    "message": "Velas cargadas desde Twelve Data (NVDA) (1h)",
+    "meta": {
+      "lastClose": 132.96001
+    }
+  },
+  {
+    "ts": "2026-12-10T02:47:35.866Z",
+    "source": "GH_WORKER",
+    "category": "SCAN_SUMMARY",
+    "message": "Mejor oportunidad: AAPL (BUY · score 1.1)",
+    "meta": {
+      "evaluatedCount": 12,
+      "top3": [
+        "AAPL:BUY(1.1)",
+        "SPY:BUY(1.082)",
+        "QQQ:BUY(1.077)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-10T02:47:35.866Z",
+    "source": "GH_WORKER",
+    "category": "MARKET_CLOSED",
+    "message": "Mercado US_NYSE cerrado (21:47 ET); no se abren nuevas posiciones hasta la apertura",
+    "meta": {
+      "market": "US_NYSE",
+      "clock": "21:47 ET"
+    }
   }
 ]

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.6.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.7.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -137,7 +137,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.6.0) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.7.0) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -226,7 +226,66 @@
     .version-check-box.ok {
       border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
     }
-    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.6.0) === */
+    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.7.0 === */
+    .market-session-bar {
+      background: linear-gradient(180deg, #0b1629 0%, #08101f 100%);
+      border-bottom: 1px solid #1e3a8a;
+      padding: 9px 20px;
+    }
+    .market-session-inner {
+      max-width: 1320px; margin: 0 auto;
+    }
+    .market-session-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.82rem; margin-bottom: 6px;
+    }
+    .market-session-title {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: #e0f2fe;
+    }
+    .market-session-times {
+      color: #93c5fd; font-variant-numeric: tabular-nums;
+    }
+    .market-session-track {
+      width: 100%; height: 11px; background: #0d1b33; border-radius: 999px;
+      overflow: hidden; border: 1px solid #1d4ed8; position: relative;
+    }
+    .market-session-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #0284c7, #22c55e, #f59e0b);
+      transition: width 0.6s ease;
+    }
+    .market-session-sub {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      font-size: 0.75rem; color: var(--muted); margin-top: 5px;
+    }
+
+    /* === PANEL ESTRUCTURADO DE VELA Y TRAMO (SIN RUIDO ALEATORIO) === */
+    .candle-metrics-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px;
+    }
+    .candle-metric-box {
+      background: #040d1c; border: 1px solid #1d3b6e; border-radius: 8px; padding: 7px 9px;
+    }
+    .candle-metric-box .lbl {
+      font-size: 0.68rem; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.03em; display: block;
+    }
+    .candle-metric-box .val {
+      font-size: 0.88rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; margin-top: 2px; display: block;
+    }
+    .candle-metric-box .sub {
+      font-size: 0.7rem; color: #93c5fd; display: block; margin-top: 1px;
+    }
+    .segment-status-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(12, 34, 72, 0.55); border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.79rem; color: #dbeafe; line-height: 1.4;
+    }
+    @media (max-width: 768px) {
+      .market-session-bar { padding: 8px 12px; }
+      .candle-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    }
+
+    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.7.0) === */
     .nav-tabs {
       display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
       overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -322,7 +381,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.6.0)</h2>
+      <h2>Acceso a Cartera y Worker (v1.7.0)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -350,7 +409,7 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.6.0 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.7.0 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -360,6 +419,29 @@
       <button id="logoutBtn" style="flex:0 0 auto;">Cambiar usuario</button>
     </div>
   </header>
+
+  <!-- Barra superior permanente de Mercado, Horario de Apertura/Cierre y Progreso de Sesión -->
+  <section id="marketSessionBar" class="market-session-bar hidden" aria-label="Estado de sesión del mercado">
+    <div class="market-session-inner">
+      <div class="market-session-top">
+        <div class="market-session-title">
+          <span id="msMarketName">MERCADO: --</span>
+          <span id="msStatusBadge" class="badge badge-info">COMPROBANDO...</span>
+        </div>
+        <div class="market-session-times" id="msScheduleLabel">
+          Horario sesión: --:-- a --:--
+        </div>
+      </div>
+      <div class="market-session-track">
+        <div id="msProgressFill" class="market-session-fill"></div>
+      </div>
+      <div class="market-session-sub">
+        <span id="msElapsedLabel">Transcurrido: --</span>
+        <span id="msPctLabel"><strong>0%</strong> de la sesión</span>
+        <span id="msRemainingLabel">Restante: --</span>
+      </div>
+    </div>
+  </section>
 
   <div id="appBody" class="container hidden">
     <!-- Navegación por pestañas independientes -->
@@ -407,29 +489,29 @@
       </div>
     </div>
 
-    <!-- Ventana de Cotización estilo Palacio de la Bolsa (BME) -->
+    <!-- Ventana de Situación de Vela y Tramo por Empresa (Datos Reales de Vela, sin ruido aleatorio) -->
     <div class="card">
       <h2>
-        <span>Ventana de Cotización — Panel Multi-Empresa estilo Bolsa (BME)</span>
-        <span class="small">Haz clic en cualquier empresa de la cinta o activa la rotación automática</span>
+        <span>Situación de Vela y Tramo por Empresa (Datos Reales de Mercado)</span>
+        <span class="small">Selecciona una empresa de la cinta para analizar su vela actual y el tramo reciente</span>
       </h2>
 
-      <!-- Cinta superior tipo parqué de la Bolsa con todas las empresas evaluadas -->
-      <div id="bmeTickerStrip" class="bme-ticker-strip" title="Haz clic en una empresa para inspeccionar su vela y gráfico"></div>
+      <!-- Cinta superior con todas las empresas evaluadas -->
+      <div id="bmeTickerStrip" class="bme-ticker-strip" title="Haz clic en una empresa para inspeccionar su vela y tramo"></div>
 
       <div class="opt2-layout">
         <div class="bme-board">
           <div class="bme-controls-bar">
-            <span class="badge badge-info" id="bmeMarketTag">ES_BME</span>
+            <span class="badge badge-info" id="bmeMarketTag">US_NYSE</span>
             <select id="bmeSymbolSelect" aria-label="Seleccionar empresa evaluada"></select>
-            <button id="bmeAutoCycleBtn" type="button" class="bme-btn-active">Rotación Auto: ON (6s)</button>
+            <button id="bmeAutoCycleBtn" type="button">Rotación Auto: OFF (Fijo)</button>
             <button id="bmeBestSignalBtn" type="button">Ver Mejor Oportunidad</button>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">
             <div>
-              <strong id="liveSymbolLabel" style="font-size:1.05rem; color:#e0f2fe;">SAN (Banco Santander · ES_BME)</strong>
-              <span id="livePriceText" class="kpi-value" style="margin-left:10px; font-size:1.45rem; color:#ffffff;">4.85 €</span>
+              <strong id="liveSymbolLabel" style="font-size:1.05rem; color:#e0f2fe;">NVDA (NVIDIA · US_NYSE)</strong>
+              <span id="livePriceText" class="kpi-value" style="margin-left:10px; font-size:1.42rem; color:#ffffff;">-- €</span>
               <span id="liveDeltaPctBadge" class="bme-t-pct bme-pct-flat" style="margin-left:6px;">0.00%</span>
               <span id="liveDirectionText" style="margin-left:6px; font-weight:700;">--</span>
             </div>
@@ -437,28 +519,49 @@
           </div>
 
           <div id="assetContextBanner" class="small" style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:#040f21; border:1px solid #1d3b6e; color:#dbeafe;">
-            Evaluando empresa: <strong>SAN</strong> · Señal: <strong>HOLD</strong> · Puntuación: <strong>0.00</strong>.
+            Evaluando empresa: <strong>NVDA</strong> · Señal: <strong>HOLD</strong> · Puntuación: <strong>0.00</strong>.
           </div>
 
           <svg id="liveChartSvg" viewBox="0 0 600 165" width="100%" height="165">
             <defs>
               <linearGradient id="bmeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30" />
                 <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
               </linearGradient>
             </defs>
-            <line x1="10" y1="42" x2="590" y2="42" stroke="#163059" stroke-dasharray="3 3" />
-            <line x1="10" y1="84" x2="590" y2="84" stroke="#1e3f73" stroke-dasharray="4 4" />
-            <line x1="10" y1="126" x2="590" y2="126" stroke="#163059" stroke-dasharray="3 3" />
+            <g id="bmeChartGrid"></g>
             <polygon id="liveChartArea" fill="url(#bmeAreaGrad)" points="" />
+            <polyline id="bmeEmaLine" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" points="" />
             <polyline id="liveChartLine" fill="none" stroke="#38bdf8" stroke-width="2.5" points="" />
+            <g id="bmeLastDotLayer"></g>
           </svg>
 
-          <!-- Máximo, Mínimo y Señal estilo display inferior BME -->
-          <div class="bme-minmax-row">
-            <div class="bme-minmax-box"><span>MÁXIMO VELA/TRAMO</span><strong id="bmeHighVal">-- €</strong></div>
-            <div class="bme-minmax-box"><span>MÍNIMO VELA/TRAMO</span><strong id="bmeLowVal">-- €</strong></div>
-            <div class="bme-minmax-box"><span>SEÑAL / SCORE</span><strong id="bmeSignalScoreVal">--</strong></div>
+          <!-- Desglose técnico estable de la vela y del tramo -->
+          <div class="candle-metrics-grid">
+            <div class="candle-metric-box">
+              <span class="lbl">Vela Actual (O → C)</span>
+              <span class="val" id="bmeCandleOC">-- → --</span>
+              <span class="sub" id="bmeCandleBodyType">Cuerpo: --</span>
+            </div>
+            <div class="candle-metric-box">
+              <span class="lbl">Rango Vela (Mín / Máx)</span>
+              <span class="val" id="bmeCandleHL">-- / --</span>
+              <span class="sub" id="bmeCandlePosInRange">Posición en vela: --%</span>
+            </div>
+            <div class="candle-metric-box">
+              <span class="lbl">Tramo Analizado (12v)</span>
+              <span class="val" id="bmeSegmentRange">-- / --</span>
+              <span class="sub" id="bmeSegmentPosPct">Altura en tramo: --%</span>
+            </div>
+            <div class="candle-metric-box">
+              <span class="lbl">Señal / Score Motor</span>
+              <span class="val" id="bmeSignalScoreVal">--</span>
+              <span class="sub" id="bmeEmaDiffSub">Vs EMA21: --</span>
+            </div>
+          </div>
+
+          <div id="segmentDiagnosticBox" class="segment-status-box">
+            Analizando estructura de la vela y posición dentro del tramo...
           </div>
 
           <!-- Barra verde de progreso de la vela actual -->
@@ -485,7 +588,7 @@
             </div>
           </div>
           <div class="small" style="border-top:1px solid var(--border); padding-top:8px;">
-            <strong>Panel estilo Bolsa:</strong> la cinta superior muestra todas las empresas escaneadas con su variación de vela y puntuación. Puedes fijar cualquiera o dejar que rote cada 6 segundos.
+            <strong>Lectura estable sin ruido:</strong> el gráfico refleja exclusivamente los cierres reales de las últimas velas (línea azul) y su media móvil EMA (ámbar), indicando si el precio está en zona alta, media o baja del tramo.
           </div>
         </div>
       </div>
@@ -817,7 +920,7 @@
     let prevLivePrice = 4.85;
     let formInitialized = false;
     let selectedBoardSymbol = null;
-    let autoCycleBoard = true;
+    let autoCycleBoard = false;
     let lastBoardSwitchMs = Date.now();
     let priceSeries = [4.85, 4.86, 4.84, 4.87, 4.88, 4.86, 4.89, 4.87, 4.90, 4.88, 4.89, 4.85];
 
@@ -1266,6 +1369,95 @@
       }
     }
 
+    function formatMinutesDuration(totalMins) {
+      const m = Math.max(0, Math.round(totalMins));
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      if (h > 0 && rem > 0) return `${h}h ${rem}min`;
+      if (h > 0) return `${h}h`;
+      return `${rem} min`;
+    }
+
+    function updateMarketSessionBar() {
+      const barEl = document.getElementById('marketSessionBar');
+      if (!barEl || !activeUser) return;
+      barEl.classList.remove('hidden');
+
+      const mkt = currentState?.market || 'US_NYSE';
+      const now = new Date();
+
+      const mktConfigs = {
+        US_NYSE: {
+          title: 'BOLSA EE.UU. (NYSE / NASDAQ · US_NYSE)',
+          tz: 'America/New_York',
+          openMin: 9 * 60 + 30,   // 09:30 ET
+          closeMin: 16 * 60,      // 16:00 ET
+          scheduleText: '09:30 – 16:00 ET (15:30 – 22:00 hora España)'
+        },
+        ES_BME: {
+          title: 'BOLSA ESPAÑOLA (BME · IBEX · ES_BME)',
+          tz: 'Europe/Madrid',
+          openMin: 9 * 60,        // 09:00 ES
+          closeMin: 17 * 60 + 30, // 17:30 ES
+          scheduleText: '09:00 – 17:30 hora España (CET)'
+        }
+      };
+
+      const cfg = mktConfigs[mkt] || mktConfigs.US_NYSE;
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: cfg.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+      const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+      const curMinExact = Number(parts.hour) * 60 + Number(parts.minute) + Number(parts.second) / 60;
+      const isWeekend = ['Sat', 'Sun'].includes(parts.weekday);
+      const totalSessionMins = cfg.closeMin - cfg.openMin;
+
+      document.getElementById('msMarketName').textContent = cfg.title;
+      document.getElementById('msScheduleLabel').textContent = `Horario: ${cfg.scheduleText} · Ahora: ${parts.hour}:${parts.minute}`;
+
+      const badgeEl = document.getElementById('msStatusBadge');
+      const fillEl = document.getElementById('msProgressFill');
+      const elapEl = document.getElementById('msElapsedLabel');
+      const pctEl = document.getElementById('msPctLabel');
+      const remEl = document.getElementById('msRemainingLabel');
+
+      if (!isWeekend && curMinExact >= cfg.openMin && curMinExact <= cfg.closeMin) {
+        const elapsed = curMinExact - cfg.openMin;
+        const remaining = cfg.closeMin - curMinExact;
+        const pct = Math.min(100, Math.max(0, (elapsed / totalSessionMins) * 100));
+
+        badgeEl.textContent = 'SESIÓN ABIERTA (OPERANDO)';
+        badgeEl.className = 'badge badge-on';
+        fillEl.style.width = `${pct.toFixed(1)}%`;
+        elapEl.innerHTML = `Transcurrido desde apertura: <strong>${formatMinutesDuration(elapsed)}</strong>`;
+        pctEl.innerHTML = `<strong>${pct.toFixed(1)}%</strong> de la sesión completada`;
+        remEl.innerHTML = `Quedan para el cierre: <strong>${formatMinutesDuration(remaining)}</strong>`;
+      } else {
+        badgeEl.textContent = isWeekend ? 'CERRADO (FIN DE SEMANA)' : 'MERCADO CERRADO';
+        badgeEl.className = 'badge badge-off';
+
+        let minsUntilOpen = 0;
+        if (!isWeekend && curMinExact < cfg.openMin) {
+          minsUntilOpen = cfg.openMin - curMinExact;
+          fillEl.style.width = '0%';
+          elapEl.textContent = 'Pre-apertura · Aún no ha abierto la sesión';
+          pctEl.innerHTML = '<strong>0%</strong> de la sesión';
+          remEl.innerHTML = `Abre en: <strong>${formatMinutesDuration(minsUntilOpen)}</strong>`;
+        } else {
+          // Post-close or weekend
+          fillEl.style.width = '100%';
+          elapEl.textContent = 'Sesión finalizada (100% completada)';
+          pctEl.innerHTML = '<strong>100%</strong> · Esperando próxima apertura';
+          if (!isWeekend && parts.weekday !== 'Fri') {
+            minsUntilOpen = (24 * 60 - curMinExact) + cfg.openMin;
+            remEl.innerHTML = `Próxima apertura en: <strong>${formatMinutesDuration(minsUntilOpen)}</strong>`;
+          } else {
+            remEl.textContent = 'Próxima apertura: Lunes';
+          }
+        }
+      }
+    }
+
     function getCandleProgressInfo() {
       const tf = currentState?.timeframe || '1h';
       const periodHours = tf === '2h' ? 2 : 1;
@@ -1365,14 +1557,13 @@
 
       if (!selectedBoardSymbol || !items.some(i => i.symbol === selectedBoardSymbol)) {
         selectedBoardSymbol = state?.lastSignal?.symbol || items[0].symbol;
-        forceResetSeries = true;
       }
 
       const activeItem = items.find(i => i.symbol === selectedBoardSymbol) || items[0];
       const mktNow = state?.market || 'US_NYSE';
       const tfNow = state?.timeframe || '1h';
 
-      // Cinta ticker estilo Bolsa de Madrid
+      // Cinta ticker superior con todas las empresas evaluadas
       const stripEl = document.getElementById('bmeTickerStrip');
       if (stripEl) {
         stripEl.innerHTML = items.map(it => {
@@ -1425,28 +1616,159 @@
       document.getElementById('bmeMarketTag').textContent = `${mktNow} · ${tfNow}`;
       document.getElementById('liveSymbolLabel').textContent = `${activeItem.symbol} (${activeItem.name} · ${mktNow})`;
 
+      const candles = Array.isArray(activeItem.candles) ? activeItem.candles : [];
+      const lastC = candles.at(-1);
+      const prevC = candles.length >= 2 ? candles[candles.length - 2] : lastC;
+      const curPrice = Number(activeItem.price || lastC?.close || 0);
+
+      const priceEl = document.getElementById('livePriceText');
+      if (priceEl) priceEl.textContent = curPrice > 0 ? `${curPrice.toFixed(2)} €` : '-- €';
+
       const deltaBadge = document.getElementById('liveDeltaPctBadge');
       if (deltaBadge) {
         deltaBadge.textContent = `${activeItem.pct >= 0 ? '+' : ''}${activeItem.pct.toFixed(2)}%`;
         deltaBadge.className = `bme-t-pct ${activeItem.pct > 0.02 ? 'bme-pct-up' : (activeItem.pct < -0.02 ? 'bme-pct-down' : 'bme-pct-flat')}`;
       }
 
+      // Análisis de la vela actual y del tramo de últimas 12 velas
+      const cOpen = Number(lastC?.open ?? curPrice);
+      const cHigh = Number(lastC?.high ?? curPrice);
+      const cLow = Number(lastC?.low ?? curPrice);
+      const cClose = Number(lastC?.close ?? curPrice);
+      const candleSpan = Math.max(0.0001, cHigh - cLow);
+      const candleBody = Math.abs(cClose - cOpen);
+      const bodyRatio = (candleBody / candleSpan) * 100;
+      const posInCandlePct = ((cClose - cLow) / candleSpan) * 100;
+
+      let candleStateLabel = '• VELA LATERAL / DOJI';
+      let candleStateClass = 'warn';
+      if (cClose > cOpen && bodyRatio >= 45) {
+        candleStateLabel = '▲ VELA ALCISTA SÓLIDA';
+        candleStateClass = 'pos';
+      } else if (cClose > cOpen) {
+        candleStateLabel = '↗ VELA ALCISTA MODERADA';
+        candleStateClass = 'pos';
+      } else if (cClose < cOpen && bodyRatio >= 45) {
+        candleStateLabel = '▼ VELA BAJISTA SÓLIDA';
+        candleStateClass = 'neg';
+      } else if (cClose < cOpen) {
+        candleStateLabel = '↘ VELA BAJISTA MODERADA';
+        candleStateClass = 'neg';
+      }
+
+      const dirEl = document.getElementById('liveDirectionText');
+      if (dirEl) {
+        dirEl.textContent = candleStateLabel;
+        dirEl.className = candleStateClass;
+      }
+
       const sigBadgeColor = activeItem.signal === 'BUY' ? '#4ade80' : (activeItem.signal === 'SELL' ? '#f87171' : '#fbbf24');
       document.getElementById('assetContextBanner').innerHTML =
-        `Empresa en pantalla: <strong>${activeItem.symbol}</strong> (${activeItem.name}) · Estado vela: <strong style="color:${sigBadgeColor};">${activeItem.signal}</strong> · Score: <strong>${activeItem.score.toFixed(2)}</strong> · <em>${activeItem.reason}</em>`;
+        `Empresa: <strong>${activeItem.symbol}</strong> (${activeItem.name}) · Lectura motor: <strong style="color:${sigBadgeColor};">${activeItem.signal}</strong> (Score <strong>${activeItem.score.toFixed(2)}</strong>) · <em>${activeItem.reason}</em>`;
 
-      document.getElementById('bmeHighVal').textContent = activeItem.high > 0 ? `${activeItem.high.toFixed(2)} €` : '-- €';
-      document.getElementById('bmeLowVal').textContent = activeItem.low > 0 ? `${activeItem.low.toFixed(2)} €` : '-- €';
+      // Rellenar las 4 cajas de situación de vela y tramo
+      const slice12 = candles.slice(-12);
+      const segHigh = slice12.length ? Math.max(...slice12.map(c => Number(c.high || c.close))) : curPrice;
+      const segLow = slice12.length ? Math.min(...slice12.map(c => Number(c.low || c.close))) : curPrice;
+      const segSpan = Math.max(0.0001, segHigh - segLow);
+      const posInSegPct = Math.min(100, Math.max(0, ((curPrice - segLow) / segSpan) * 100));
+
+      // EMA-21 sobre velas disponibles
+      const closesAll = candles.map(c => Number(c.close)).filter(v => v > 0);
+      let ema21 = closesAll.length ? closesAll[0] : curPrice;
+      const k21 = 2 / (21 + 1);
+      for (let i = 1; i < closesAll.length; i++) ema21 = closesAll[i] * k21 + ema21 * (1 - k21);
+      const emaDiffPct = ema21 > 0 ? ((curPrice - ema21) / ema21) * 100 : 0;
+
+      document.getElementById('bmeCandleOC').textContent = `${cOpen.toFixed(2)} → ${cClose.toFixed(2)} €`;
+      document.getElementById('bmeCandleBodyType').textContent = `Cuerpo: ${bodyRatio.toFixed(0)}% del rango`;
+      document.getElementById('bmeCandleHL').textContent = `${cLow.toFixed(2)} / ${cHigh.toFixed(2)} €`;
+      document.getElementById('bmeCandlePosInRange').textContent = `Cierre al ${posInCandlePct.toFixed(0)}% de la vela`;
+      document.getElementById('bmeSegmentRange').textContent = `${segLow.toFixed(2)} / ${segHigh.toFixed(2)} €`;
+      document.getElementById('bmeSegmentPosPct').textContent = `Situado al ${posInSegPct.toFixed(0)}% del tramo`;
       document.getElementById('bmeSignalScoreVal').innerHTML = `<span style="color:${sigBadgeColor};">${activeItem.signal}</span> · ${activeItem.score.toFixed(2)}`;
+      document.getElementById('bmeEmaDiffSub').textContent = `EMA21: ${ema21.toFixed(2)} € (${emaDiffPct >= 0 ? '+' : ''}${emaDiffPct.toFixed(2)}%)`;
 
-      if (forceResetSeries) {
-        if (activeItem.candles && activeItem.candles.length >= 4) {
-          priceSeries = activeItem.candles.slice(-24).map(c => Number(c.close));
-          livePrice = priceSeries.at(-1);
-        } else if (activeItem.price > 0) {
-          livePrice = activeItem.price;
-          priceSeries = Array.from({ length: 16 }, (_, k) => Number((activeItem.price * (1 + Math.sin(k / 2) * 0.002)).toFixed(2)));
+      let zoneDesc = 'zona media/neutral';
+      if (posInSegPct >= 75) zoneDesc = 'zona alta (cerca de resistencia del tramo)';
+      else if (posInSegPct <= 25) zoneDesc = 'zona baja (cerca de soporte del tramo)';
+
+      const prevClose = Number(prevC?.close ?? cOpen);
+      const vsPrevPct = prevClose > 0 ? ((cClose - prevClose) / prevClose) * 100 : 0;
+      document.getElementById('segmentDiagnosticBox').innerHTML =
+        `<strong>Situación técnica del tramo (${slice12.length || 1} velas):</strong> El precio (${curPrice.toFixed(2)} €) se encuentra en <strong>${zoneDesc}</strong> (${posInSegPct.toFixed(0)}% entre mínimo ${segLow.toFixed(2)} € y máximo ${segHigh.toFixed(2)} €). Respecto a la vela anterior varía <strong>${vsPrevPct >= 0 ? '+' : ''}${vsPrevPct.toFixed(2)}%</strong> y cotiza <strong>${emaDiffPct >= 0 ? 'por encima' : 'por debajo'}</strong> de su media EMA21.`;
+
+      // Render gráfico estable con las velas reales de la empresa (sin movimientos inventados)
+      const seriesCandles = candles.slice(-24);
+      const gridEl = document.getElementById('bmeChartGrid');
+      const lineEl = document.getElementById('liveChartLine');
+      const emaLineEl = document.getElementById('bmeEmaLine');
+      const areaEl = document.getElementById('liveChartArea');
+      const dotLayer = document.getElementById('bmeLastDotLayer');
+
+      if (seriesCandles.length >= 2) {
+        const vals = seriesCandles.map(c => Number(c.close));
+        const minV = Math.min(...vals) * 0.9985;
+        const maxV = Math.max(...vals) * 1.0015;
+        const span = Math.max(0.01, maxV - minV);
+        const padL = 44, padR = 14, padT = 14, padB = 22;
+        const plotW = 600 - padL - padR;
+        const plotH = 165 - padT - padB;
+
+        const toX = (i) => padL + (i / (vals.length - 1)) * plotW;
+        const toY = (v) => padT + plotH - ((v - minV) / span) * plotH;
+
+        let gHtml = '';
+        for (let s = 0; s <= 3; s++) {
+          const gv = minV + (span * s) / 3;
+          const gy = toY(gv).toFixed(1);
+          gHtml += `<line x1="${padL}" y1="${gy}" x2="${600 - padR}" y2="${gy}" stroke="#163059" stroke-dasharray="3 3" />`;
+          gHtml += `<text x="${padL - 5}" y="${Number(gy) + 3}" fill="#7dd3fc" font-size="9.5" text-anchor="end">${gv.toFixed(2)}</text>`;
         }
+        const t0 = (seriesCandles[0].timestamp || '').slice(11, 16);
+        const t1 = (seriesCandles.at(-1).timestamp || '').slice(11, 16);
+        gHtml += `<text x="${padL}" y="159" fill="#93c5fd" font-size="9.5">${t0}</text>`;
+        gHtml += `<text x="${600 - padR}" y="159" fill="#93c5fd" font-size="9.5" text-anchor="end">${t1} (última vela)</text>`;
+        if (gridEl) gridEl.innerHTML = gHtml;
+
+        const pts = vals.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`);
+        if (lineEl) lineEl.setAttribute('points', pts.join(' '));
+        if (areaEl) areaEl.setAttribute('points', `${padL},${padT + plotH} ${pts.join(' ')} ${600 - padR},${padT + plotH}`);
+
+        let emaLocal = vals[0];
+        const k9 = 2 / (9 + 1);
+        const emaPts = vals.map((v, i) => {
+          emaLocal = v * k9 + emaLocal * (1 - k9);
+          return `${toX(i).toFixed(1)},${toY(emaLocal).toFixed(1)}`;
+        });
+        if (emaLineEl) emaLineEl.setAttribute('points', emaPts.join(' '));
+
+        const lx = toX(vals.length - 1).toFixed(1);
+        const ly = toY(vals.at(-1)).toFixed(1);
+        if (dotLayer) {
+          dotLayer.innerHTML = `<circle cx="${lx}" cy="${ly}" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />`;
+        }
+      } else {
+        if (gridEl) gridEl.innerHTML = '';
+        if (lineEl) lineEl.setAttribute('points', '');
+        if (emaLineEl) emaLineEl.setAttribute('points', '');
+        if (areaEl) areaEl.setAttribute('points', '');
+        if (dotLayer) dotLayer.innerHTML = '';
+      }
+
+      // Actualizar tarjeta superior #2 con datos reales de la vela seleccionada
+      const moveWaitEl = document.getElementById('answerMoveWait');
+      const moveWaitDet = document.getElementById('answerMoveWaitDetail');
+      const enabled = state?.enabled !== false;
+      const info = getCandleProgressInfo();
+      if (moveWaitEl) {
+        moveWaitEl.textContent = `${candleStateLabel} · ${info.remLabel}`;
+        moveWaitEl.className = `kpi-value ${candleStateClass}`;
+      }
+      if (moveWaitDet) {
+        moveWaitDet.textContent = enabled
+          ? `${activeItem.symbol}: tramo al ${posInSegPct.toFixed(0)}% · Vela ${info.tf} al ${info.pct.toFixed(0)}%.`
+          : 'Worker en pausa (enabled = false); no abrirá ni cerrará órdenes.';
       }
     }
 
@@ -1455,74 +1777,18 @@
       const pEl = document.getElementById('pulseCounter');
       if (pEl) pEl.textContent = String(pulseCount);
       updateCountdownAndProgressBar();
+      updateMarketSessionBar();
 
-      // Rotación automática estilo panel de Bolsa cada 6 segundos si está activa
-      if (autoCycleBoard && currentState && (Date.now() - lastBoardSwitchMs) >= 6000) {
+      // Rotación automática solo si el usuario la activa explícitamente
+      if (autoCycleBoard && currentState && (Date.now() - lastBoardSwitchMs) >= 8000) {
         const items = getEvaluatedBoardItems(currentState);
         if (items.length > 1) {
           const curIdx = items.findIndex(i => i.symbol === selectedBoardSymbol);
           const nextItem = items[(curIdx + 1) % items.length];
           selectedBoardSymbol = nextItem.symbol;
           lastBoardSwitchMs = Date.now();
-          renderBmeBoard(currentState, true);
+          renderBmeBoard(currentState, false);
         }
-      }
-
-      const items = currentState ? getEvaluatedBoardItems(currentState) : [];
-      const activeItem = items.find(i => i.symbol === selectedBoardSymbol) || items[0];
-      const openList = getOpenPositionsList(currentState);
-      const anchor = Number(activeItem?.price || currentState?.lastSignal?.price || openList[0]?.entryPrice || 4.85);
-
-      if (anchor > 0 && Math.abs(livePrice - anchor) > anchor * 0.03) {
-        livePrice = anchor;
-      }
-      prevLivePrice = livePrice;
-      const deltaStep = (Math.random() - 0.49) * Math.max(0.01, livePrice * 0.0025);
-      livePrice = Math.max(0.1, Number((livePrice + deltaStep).toFixed(2)));
-      priceSeries.push(livePrice);
-      if (priceSeries.length > 26) priceSeries.shift();
-
-      const goingUp = livePrice > prevLivePrice;
-      const goingDown = livePrice < prevLivePrice;
-      const dirLabel = goingUp ? '▲ SUBIENDO' : (goingDown ? '▼ BAJANDO' : '• ESTABLE');
-      const dirClass = goingUp ? 'pos' : (goingDown ? 'neg' : 'warn');
-
-      const priceEl = document.getElementById('livePriceText');
-      const dirEl = document.getElementById('liveDirectionText');
-      if (priceEl) priceEl.textContent = `${livePrice.toFixed(2)} €`;
-      if (dirEl) {
-        dirEl.textContent = dirLabel;
-        dirEl.className = dirClass;
-      }
-
-      const minV = Math.min(...priceSeries) * 0.999;
-      const maxV = Math.max(...priceSeries) * 1.001;
-      const span = Math.max(0.01, maxV - minV);
-      const coords = priceSeries.map((v, i) => {
-        const x = (i / (priceSeries.length - 1)) * 580 + 10;
-        const y = 148 - ((v - minV) / span) * 128;
-        return { x: x.toFixed(1), y: y.toFixed(1) };
-      });
-      const pts = coords.map(c => `${c.x},${c.y}`).join(' ');
-      const lineEl = document.getElementById('liveChartLine');
-      if (lineEl) lineEl.setAttribute('points', pts);
-      const areaEl = document.getElementById('liveChartArea');
-      if (areaEl && coords.length) {
-        areaEl.setAttribute('points', `10,152 ${pts} 590,152`);
-      }
-
-      const moveWaitEl = document.getElementById('answerMoveWait');
-      const moveWaitDet = document.getElementById('answerMoveWaitDetail');
-      const enabled = currentState?.enabled !== false;
-      const info = getCandleProgressInfo();
-      if (moveWaitEl) {
-        moveWaitEl.textContent = `${dirLabel} · Quedan ${info.remLabel}`;
-        moveWaitEl.className = `kpi-value ${dirClass}`;
-      }
-      if (moveWaitDet) {
-        moveWaitDet.textContent = enabled
-          ? `Vela ${info.tf} al ${info.pct.toFixed(0)}% · Escaneando ${items.length || 12} empresas.`
-          : 'Worker en pausa (enabled = false); no abrirá ni cerrará órdenes.';
       }
     }
 
@@ -1928,6 +2194,7 @@
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('marketSessionBar')?.classList.add('hidden');
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
       activeUser = null;
@@ -2064,7 +2331,7 @@
     document.getElementById('triggerGhBtn').addEventListener('click', triggerWorkflowDispatch);
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.6.0';
+    const LOCAL_APP_VERSION = 'v1.7.0';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

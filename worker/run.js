@@ -4,6 +4,8 @@ const path = require('path');
 const DATA_DIR = path.join(__dirname, 'data');
 const STATE_PATH = path.join(DATA_DIR, 'state.json');
 const LOGS_PATH = path.join(DATA_DIR, 'logs.json');
+const COMPANY_HISTORY_PATH = path.join(DATA_DIR, 'company_history.json');
+const USER_LEDGER_PATH = path.join(DATA_DIR, 'user_ledger.json');
 
 const TWELVE_DATA_KEY = process.env.TWELVE_DATA_KEY || '';
 const ALPACA_KEY = process.env.ALPACA_API_KEY || '';
@@ -33,6 +35,7 @@ function readJson(filePath, fallback) {
 }
 
 function writeJson(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
 }
 
@@ -180,7 +183,7 @@ async function fetchYahooCandles(symbol, timeframe, market) {
 
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.6.0)',
+      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.8.0)',
       'Accept': 'application/json'
     }
   });
@@ -337,10 +340,11 @@ function evaluateStrategy(candles, profile) {
   return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Sin señal clara en cierre de vela' };
 }
 
-function getEquity(state) {
+function getEquity(state, ledger) {
   const base = Number(state.initialCapital || 1000);
   if (state.compoundProfits === false) return Number(base.toFixed(2));
-  const realized = (state.trades || []).reduce((a, t) => a + Number(t.netPnl || 0), 0);
+  const trades = Array.isArray(ledger?.trades) && ledger.trades.length ? ledger.trades : (state.trades || []);
+  const realized = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
   return Number((base + realized).toFixed(2));
 }
 
@@ -359,19 +363,41 @@ function normalizeWatchlist(state) {
   return unique.slice(0, 15);
 }
 
+// =========================================================================
+// PERSISTENT STORAGE HELPERS (company_history.json & user_ledger.json)
+// =========================================================================
 
-function ensureSymbolHistory(state, sym) {
-  if (!state.historyBySymbol || typeof state.historyBySymbol !== 'object') {
-    state.historyBySymbol = {};
+function loadCompanyHistory(state) {
+  const raw = readJson(COMPANY_HISTORY_PATH, null);
+  const doc = (raw && typeof raw === 'object') ? raw : { schemaVersion: '1.8.0', updatedAt: null, symbols: {} };
+  if (!doc.symbols || typeof doc.symbols !== 'object') doc.symbols = {};
+
+  // Auto-migration from legacy state.historyBySymbol if present
+  if (state.historyBySymbol && typeof state.historyBySymbol === 'object') {
+    for (const [sym, entry] of Object.entries(state.historyBySymbol)) {
+      const upper = sym.toUpperCase();
+      if (!doc.symbols[upper]) {
+        doc.symbols[upper] = {
+          points: Array.isArray(entry.points) ? entry.points : [],
+          events: Array.isArray(entry.events) ? entry.events : [],
+          stats: entry.stats || { wins: 0, losses: 0, totalNetPnl: 0, avgMarginPct: 0, dynamicScoreBoost: 0 }
+        };
+      }
+    }
   }
-  if (!state.historyBySymbol[sym] || typeof state.historyBySymbol[sym] !== 'object') {
-    state.historyBySymbol[sym] = {
+  return doc;
+}
+
+function ensureSymbolHistory(historyDoc, sym) {
+  const upper = sym.toUpperCase();
+  if (!historyDoc.symbols[upper] || typeof historyDoc.symbols[upper] !== 'object') {
+    historyDoc.symbols[upper] = {
       points: [],
       events: [],
       stats: { wins: 0, losses: 0, totalNetPnl: 0, avgMarginPct: 0, dynamicScoreBoost: 0 }
     };
   }
-  const h = state.historyBySymbol[sym];
+  const h = historyDoc.symbols[upper];
   if (!Array.isArray(h.points)) h.points = [];
   if (!Array.isArray(h.events)) h.events = [];
   if (!h.stats || typeof h.stats !== 'object') {
@@ -380,9 +406,9 @@ function ensureSymbolHistory(state, sym) {
   return h;
 }
 
-function recordSymbolCandlePoint(state, sym, candle, evalObj) {
+function recordSymbolCandlePoint(historyDoc, sym, candle, evalObj) {
   if (!candle) return;
-  const h = ensureSymbolHistory(state, sym);
+  const h = ensureSymbolHistory(historyDoc, sym);
   const ts = candle.timestamp || new Date().toISOString();
   const entry = {
     ts,
@@ -393,22 +419,23 @@ function recordSymbolCandlePoint(state, sym, candle, evalObj) {
     signal: evalObj?.signal || 'HOLD',
     score: Number(evalObj?.score || 0)
   };
-  const last = h.points.at(-1);
-  if (last && last.ts === ts) {
-    h.points[h.points.length - 1] = entry;
+  const idx = h.points.findIndex(p => p.ts === ts);
+  if (idx >= 0) {
+    h.points[idx] = entry;
   } else {
     h.points.push(entry);
   }
-  if (h.points.length > 160) {
-    h.points.splice(0, h.points.length - 160);
+  // Keep up to 2,500 historical points per company (~1 year of trading hours)
+  if (h.points.length > 2500) {
+    h.points.splice(0, h.points.length - 2500);
   }
 }
 
-function recordSymbolTradeEvent(state, sym, eventObj) {
-  const h = ensureSymbolHistory(state, sym);
+function recordSymbolTradeEvent(historyDoc, sym, eventObj) {
+  const h = ensureSymbolHistory(historyDoc, sym);
   h.events.push(eventObj);
-  if (h.events.length > 120) {
-    h.events.splice(0, h.events.length - 120);
+  if (h.events.length > 1000) {
+    h.events.splice(0, h.events.length - 1000);
   }
   const sellEvents = h.events.filter(e => e.type === 'SELL_CLOSE');
   const wins = sellEvents.filter(e => Number(e.netPnl || 0) > 0).length;
@@ -417,7 +444,6 @@ function recordSymbolTradeEvent(state, sym, eventObj) {
   const avgMarginPct = sellEvents.length
     ? Number((sellEvents.reduce((acc, e) => acc + Number(e.marginPct || 0), 0) / sellEvents.length).toFixed(2))
     : 0;
-  // Dynamic calibration boost: rewards consistent positive margins on this symbol, penalizes repeated losses
   let boost = 0;
   if (sellEvents.length >= 1) {
     const winRate = wins / sellEvents.length;
@@ -426,23 +452,65 @@ function recordSymbolTradeEvent(state, sym, eventObj) {
   h.stats = { wins, losses, totalNetPnl, avgMarginPct, dynamicScoreBoost: boost };
 }
 
+function loadUserLedger(state) {
+  const raw = readJson(USER_LEDGER_PATH, null);
+  const doc = (raw && typeof raw === 'object') ? raw : {
+    schemaVersion: '1.8.0',
+    updatedAt: null,
+    trades: [],
+    openPositions: [],
+    gatewayTransactions: [],
+    userActions: []
+  };
+  if (!Array.isArray(doc.trades)) doc.trades = [];
+  if (!Array.isArray(doc.openPositions)) doc.openPositions = [];
+  if (!Array.isArray(doc.gatewayTransactions)) doc.gatewayTransactions = [];
+  if (!Array.isArray(doc.userActions)) doc.userActions = [];
+
+  // Auto-merge legacy trades or gatewayTransactions from state.json so nothing is ever lost
+  const existingTradeIds = new Set(doc.trades.map(t => t.id));
+  if (Array.isArray(state.trades)) {
+    for (const t of state.trades) {
+      if (t && t.id && !existingTradeIds.has(t.id)) {
+        doc.trades.push(t);
+        existingTradeIds.add(t.id);
+      }
+    }
+  }
+  const existingTxIds = new Set(doc.gatewayTransactions.map(tx => tx.id));
+  if (Array.isArray(state.gatewayTransactions)) {
+    for (const tx of state.gatewayTransactions) {
+      if (tx && tx.id && !existingTxIds.has(tx.id)) {
+        doc.gatewayTransactions.push(tx);
+        existingTxIds.add(tx.id);
+      }
+    }
+  }
+  return doc;
+}
+
 async function run() {
   const state = readJson(STATE_PATH, {});
   const logs = readJson(LOGS_PATH, []);
+  const companyHistory = loadCompanyHistory(state);
+  const userLedger = loadUserLedger(state);
   const today = new Date().toISOString().slice(0, 10);
 
   if (!state.daily || state.daily.date !== today) {
     state.daily = { date: today, tradesCount: 0, pnl: 0, killTripped: false };
   }
 
-  let openPositions = Array.isArray(state.openPositions)
+  let openPositions = Array.isArray(state.openPositions) && state.openPositions.length
     ? state.openPositions.slice()
-    : (state.openPosition ? [state.openPosition] : []);
+    : (Array.isArray(userLedger.openPositions) && userLedger.openPositions.length
+        ? userLedger.openPositions.slice()
+        : (state.openPosition ? [state.openPosition] : []));
 
   const market = state.market || 'ES_BME';
   const timeframe = state.timeframe || '1h';
   const watchlist = normalizeWatchlist(state);
   const clock = getMarketClockInfo(market);
+  const activeOperator = state.lastModifiedBy || 'GH_WORKER_AUTO';
 
   if (state.enabled === false) {
     appendLog(logs, 'WORKER_PAUSED', 'Worker detenido desde la PWA (enabled = false); no se abren ni cierran operaciones', {
@@ -451,8 +519,13 @@ async function run() {
     state.openPositions = openPositions;
     state.openPosition = openPositions[0] || null;
     state.lastRun = new Date().toISOString();
+    userLedger.openPositions = openPositions;
+    userLedger.updatedAt = state.lastRun;
+    companyHistory.updatedAt = state.lastRun;
     writeJson(STATE_PATH, state);
     writeJson(LOGS_PATH, logs);
+    writeJson(COMPANY_HISTORY_PATH, companyHistory);
+    writeJson(USER_LEDGER_PATH, userLedger);
     return;
   }
 
@@ -469,6 +542,10 @@ async function run() {
   for (const sym of symbolsToFetch) {
     const prev = state.candlesBySymbol?.[sym] || (state.lastCandles?.at(-1)?.symbol === sym ? state.lastCandles : []);
     candlesBySymbol[sym] = await loadSymbolCandles(sym, timeframe, market, prev, logs, sym === (state.symbol || watchlist[0]));
+    // Seed all fetched candles into permanent company_history.json so full evolution is preserved
+    for (const c of candlesBySymbol[sym]) {
+      recordSymbolCandlePoint(companyHistory, sym, c, null);
+    }
   }
   state.candlesBySymbol = candlesBySymbol;
 
@@ -503,17 +580,30 @@ async function run() {
       const grossPnl = isBuy ? (exitPrice - pos.entryPrice) * pos.qty : (pos.entryPrice - exitPrice) * pos.qty;
       const totalCost = Number(((state.commissionPerSide || 1) * 2).toFixed(2));
       const netPnl = Number((grossPnl - totalCost).toFixed(2));
-      const closed = {
-        id: pos.id, closedAt: new Date().toISOString(), symbol: sym, side: pos.side,
-        qty: pos.qty, entryPrice: pos.entryPrice, exitPrice: Number(exitPrice.toFixed(2)),
-        reason: exitReason, cost: totalCost, netPnl
-      };
       const investedBase = Math.max(0.01, Number(pos.entryPrice) * Number(pos.qty));
       const marginPct = Number(((netPnl / investedBase) * 100).toFixed(2));
-      closed.marginPct = marginPct;
+      const closed = {
+        id: pos.id,
+        openedAt: pos.openedAt || null,
+        closedAt: new Date().toISOString(),
+        symbol: sym,
+        side: pos.side,
+        qty: pos.qty,
+        entryPrice: pos.entryPrice,
+        exitPrice: Number(exitPrice.toFixed(2)),
+        reason: exitReason,
+        cost: totalCost,
+        netPnl,
+        marginPct,
+        initiatedBy: pos.initiatedBy || activeOperator
+      };
+
+      userLedger.trades.push(closed);
+      if (!Array.isArray(state.trades)) state.trades = [];
       state.trades.push(closed);
       state.daily.pnl = Number((state.daily.pnl + netPnl).toFixed(2));
-      recordSymbolTradeEvent(state, sym, {
+
+      recordSymbolTradeEvent(companyHistory, sym, {
         type: 'SELL_CLOSE',
         ts: closed.closedAt,
         side: pos.side,
@@ -524,7 +614,8 @@ async function run() {
         marginPct,
         reason: exitReason,
         stopLoss: pos.stopLoss,
-        takeProfit: pos.takeProfit
+        takeProfit: pos.takeProfit,
+        initiatedBy: closed.initiatedBy
       });
       appendLog(logs, 'TRADE_CLOSE', `Venta/Cierre (${exitReason}) en ${closed.symbol}`, closed);
       await sendTelegram(`*Cierre (${exitReason})* — ${closed.symbol} PnL Neto: *${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €*`);
@@ -537,7 +628,7 @@ async function run() {
   const evaluations = watchlist.map(sym => {
     const cList = candlesBySymbol[sym] || [];
     const ev = evaluateStrategy(cList, state.strategyProfile || 'conservative');
-    const symHist = ensureSymbolHistory(state, sym);
+    const symHist = ensureSymbolHistory(companyHistory, sym);
     const boost = Number(symHist.stats?.dynamicScoreBoost || 0);
     const calibratedScore = ev.signal !== 'HOLD'
       ? Number(Math.max(0, (ev.score || 0) + boost).toFixed(3))
@@ -554,7 +645,7 @@ async function run() {
         ? `${ev.reason} [Ajuste hist. ${boost >= 0 ? '+' : ''}${boost.toFixed(2)}]`
         : ev.reason
     };
-    recordSymbolCandlePoint(state, sym, cList.at(-1), out);
+    recordSymbolCandlePoint(companyHistory, sym, cList.at(-1), out);
     return out;
   }).sort((a, b) => b.score - a.score);
 
@@ -589,7 +680,7 @@ async function run() {
 
   if (clock.isOpen && openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
     const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
-    const equity = getEquity(state);
+    const equity = getEquity(state, userLedger);
     const maxLossDay = equity * preset.maxDailyLossPct;
 
     if (state.daily.pnl <= -maxLossDay || state.daily.tradesCount >= preset.maxTradesPerDay) {
@@ -607,7 +698,6 @@ async function run() {
         const riskEur = equity * preset.riskPct;
         let qty = Math.floor(riskEur / slDist);
 
-        // Regla estricta: el importe total (nocional) de las posiciones abiertas NUNCA puede superar el valor actual de la cartera (equity)
         const currentCommitted = openPositions.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
         const maxPortfolioBudget = Math.max(0, equity);
         const remainingPortfolioBudget = Math.max(0, maxPortfolioBudget - currentCommitted);
@@ -659,7 +749,8 @@ async function run() {
             takeProfit: Number(takeProfit.toFixed(2)),
             score: pick.score,
             barsHeld: 0,
-            maxBarsHold
+            maxBarsHold,
+            initiatedBy: activeOperator
           };
           const alpacaRes = await submitAlpacaBracketOrder(newPos);
           if (alpacaRes) {
@@ -672,7 +763,7 @@ async function run() {
           openPositions.push(newPos);
           state.daily.tradesCount += 1;
           const expectedMarginPct = Number((((Math.abs(takeProfit - fillPrice)) / Math.max(0.01, fillPrice)) * 100).toFixed(2));
-          recordSymbolTradeEvent(state, pick.symbol, {
+          recordSymbolTradeEvent(companyHistory, pick.symbol, {
             type: 'BUY_OPEN',
             ts: newPos.openedAt,
             side: newPos.side,
@@ -681,7 +772,8 @@ async function run() {
             stopLoss: newPos.stopLoss,
             takeProfit: newPos.takeProfit,
             targetMarginPct: expectedMarginPct,
-            score: pick.score
+            score: pick.score,
+            initiatedBy: activeOperator
           });
           appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${pick.signal}) en mejor empresa ${pick.symbol}`, newPos);
           await sendTelegram(`*Orden ${pick.signal}* — ${qty} ${pick.symbol} @ ${fillPrice.toFixed(2)} € (Score ${pick.score}, SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
@@ -694,11 +786,22 @@ async function run() {
     }
   }
 
+  const nowIso = new Date().toISOString();
   state.openPositions = openPositions;
   state.openPosition = openPositions[0] || null;
-  state.lastRun = new Date().toISOString();
+  state.lastRun = nowIso;
+
+  // Keep state.json compact while persisting full datasets in dedicated files
+  delete state.historyBySymbol;
+
+  userLedger.openPositions = openPositions;
+  userLedger.updatedAt = nowIso;
+  companyHistory.updatedAt = nowIso;
+
   writeJson(STATE_PATH, state);
   writeJson(LOGS_PATH, logs);
+  writeJson(COMPANY_HISTORY_PATH, companyHistory);
+  writeJson(USER_LEDGER_PATH, userLedger);
 }
 
 run().catch(err => {

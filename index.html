@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.7.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.8.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -479,7 +479,7 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.7.0 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.8.0 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -937,6 +937,7 @@
             <thead>
               <tr>
                 <th>Fecha / Hora</th>
+                <th>Usuario</th>
                 <th>Tipo Movimiento</th>
                 <th>Importe</th>
                 <th>Método / Destino</th>
@@ -945,6 +946,29 @@
               </tr>
             </thead>
             <tbody id="gwHistoryTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Auditoría Permanente por Usuario y Respaldo en GitHub (<code>user_ledger.json</code>)</span>
+          <button id="exportBackupBtn" type="button" class="primary" style="font-size:0.78rem; padding:6px 10px;">⬇️ Descargar Copia JSON</button>
+        </h2>
+        <p class="small" style="margin-top:0;">
+          Todo lo que hace cada usuario (<strong>Giggo</strong>, <strong>Fertxu</strong>, <strong>Socio 3</strong>) y todas las compras/ventas quedan grabadas en <code>worker/data/user_ledger.json</code> y <code>worker/data/company_history.json</code>, separados del código de la app para que <strong>nunca se pierdan al actualizar</strong>.
+        </p>
+        <div class="table-scroll-wrap">
+          <table class="mobile-cards-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Usuario</th>
+                <th>Acción Realizada</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="userActionsTbody"></tbody>
           </table>
         </div>
       </div>
@@ -1080,6 +1104,8 @@
     const BRANCH = 'main';
     const STATE_PATH = 'worker/data/state.json';
     const LOGS_PATH = 'worker/data/logs.json';
+    const COMPANY_HISTORY_PATH = 'worker/data/company_history.json';
+    const USER_LEDGER_PATH = 'worker/data/user_ledger.json';
     const WORKFLOW_FILE = 'hourly-worker.yml';
 
     const ASSET_NAMES = {
@@ -1094,6 +1120,8 @@
     let activeUser = null;
     let activeDecryptedToken = '';
     let currentState = null;
+    let currentCompanyHistory = { schemaVersion: '1.8.0', updatedAt: null, symbols: {} };
+    let currentUserLedger = { schemaVersion: '1.8.0', updatedAt: null, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] };
     let pollTimer = null;
     let tickTimer = null;
     let pulseCount = 0;
@@ -1269,25 +1297,46 @@
       availEl.textContent = `${available.toFixed(2)} €`;
       availEl.className = `kpi-value ${available > 0 ? 'pos' : 'neg'}`;
 
-      const moves = Array.isArray(state.gatewayTransactions) ? state.gatewayTransactions : [];
+      const moves = Array.isArray(currentUserLedger?.gatewayTransactions) && currentUserLedger.gatewayTransactions.length
+        ? currentUserLedger.gatewayTransactions
+        : (Array.isArray(state.gatewayTransactions) ? state.gatewayTransactions : []);
       const tbody = document.getElementById('gwHistoryTbody');
-      if (!tbody) return;
-      if (!moves.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="small">Aún no se han registrado ingresos ni retiradas ficticias.</td></tr>';
-      } else {
-        tbody.innerHTML = moves.slice().reverse().map(m => {
-          const isDep = m.type === 'DEPOSIT';
-          return `
+      if (tbody) {
+        if (!moves.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="small">Aún no se han registrado ingresos ni retiradas ficticias.</td></tr>';
+        } else {
+          tbody.innerHTML = moves.slice().reverse().map(m => {
+            const isDep = m.type === 'DEPOSIT';
+            return `
+              <tr>
+                <td data-label="Fecha / Hora">${formatMadridDateTime(m.ts)}</td>
+                <td data-label="Usuario"><strong>${m.user || 'Sistema'}</strong></td>
+                <td data-label="Movimiento"><strong class="${isDep ? 'pos' : 'neg'}">${isDep ? '＋ Ingreso en cuenta' : '－ Retirada de inversión'}</strong></td>
+                <td data-label="Importe"><strong>${isDep ? '+' : '-'}${Number(m.amount || 0).toFixed(2)} €</strong></td>
+                <td data-label="Método / Destino" class="small">${m.method || '--'}</td>
+                <td data-label="Nota" class="small">${m.note || '--'}</td>
+                <td data-label="Estado"><span class="badge badge-warn">FICTICIO · OK</span></td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      const actionsTbody = document.getElementById('userActionsTbody');
+      const actions = Array.isArray(currentUserLedger?.userActions) ? currentUserLedger.userActions : [];
+      if (actionsTbody) {
+        if (!actions.length) {
+          actionsTbody.innerHTML = '<tr><td colspan="4" class="small">Aún no hay acciones de usuario registradas en <code>user_ledger.json</code>.</td></tr>';
+        } else {
+          actionsTbody.innerHTML = actions.slice().reverse().slice(0, 60).map(a => `
             <tr>
-              <td data-label="Fecha / Hora">${formatMadridDateTime(m.ts)}</td>
-              <td data-label="Movimiento"><strong class="${isDep ? 'pos' : 'neg'}">${isDep ? '＋ Ingreso en cuenta' : '－ Retirada de inversión'}</strong></td>
-              <td data-label="Importe"><strong>${isDep ? '+' : '-'}${Number(m.amount || 0).toFixed(2)} €</strong></td>
-              <td data-label="Método / Destino" class="small">${m.method || '--'}</td>
-              <td data-label="Nota" class="small">${m.note || '--'}</td>
-              <td data-label="Estado"><span class="badge badge-warn">FICTICIO · OK</span></td>
+              <td data-label="Fecha / Hora">${formatMadridDateTime(a.ts)}</td>
+              <td data-label="Usuario"><strong>${a.user || '--'}</strong></td>
+              <td data-label="Acción"><strong>${a.action || '--'}</strong></td>
+              <td data-label="Detalle" class="small">${a.detail || '--'}</td>
             </tr>
-          `;
-        }).join('');
+          `).join('');
+        }
       }
     }
 
@@ -1318,9 +1367,11 @@
         return;
       }
 
+      const operator = activeUser || 'Desconocido';
       const txRecord = {
         id: 'GW-' + Date.now(),
         ts: new Date().toISOString(),
+        user: operator,
         type: txType,
         amount: Number(amount.toFixed(2)),
         method: methSelect.value,
@@ -1332,15 +1383,15 @@
       const nextInitialCapital = Math.max(0, Number((base + delta).toFixed(2)));
 
       if (!getGhToken()) {
-        // Actualización local inmediata si aún no hay token guardado en la sesión
         if (currentState) {
           currentState.initialCapital = nextInitialCapital;
           currentState.gatewayTransactions = [...(currentState.gatewayTransactions || []), txRecord];
+          currentUserLedger.gatewayTransactions = [...(currentUserLedger.gatewayTransactions || []), txRecord];
           renderServerData(currentState, []);
           renderGatewayTab(currentState);
         }
         noteInput.value = '';
-        fbEl.innerHTML = `<span class="warn">Movimiento ficticio aplicado en pantalla (${isDep ? '+' : '-'}${amount.toFixed(2)} €). Guarda tu Token de GitHub en Ajustes para persistirlo en el repo.</span>`;
+        fbEl.innerHTML = `<span class="warn">Movimiento ficticio aplicado en pantalla (${isDep ? '+' : '-'}${amount.toFixed(2)} €) por ${operator}. Guarda tu Token de GitHub en Ajustes para persistirlo en el repo.</span>`;
         return;
       }
 
@@ -1352,12 +1403,18 @@
           return {
             ...s,
             initialCapital: updatedCap,
+            lastModifiedBy: operator,
             gatewayTransactions: [...prevTx, txRecord]
           };
-        }, `chore(pwa): simulated ${isDep ? 'deposit' : 'withdrawal'} ${amount.toFixed(2)} EUR`);
+        }, `chore(pwa): simulated ${isDep ? 'deposit' : 'withdrawal'} ${amount.toFixed(2)} EUR by ${operator}`);
         if (ok) {
+          await appendUserLedgerEntry({
+            gatewayTx: txRecord,
+            action: isDep ? 'INGRESO_SIMULADO' : 'RETIRADA_SIMULADA',
+            detail: `${isDep ? '+' : '-'}${amount.toFixed(2)} € · ${txRecord.method} (${txRecord.note})`
+          });
           noteInput.value = '';
-          fbEl.innerHTML = `<span class="pos">Movimiento ficticio guardado en GitHub: ${isDep ? 'Ingreso' : 'Retirada'} de ${amount.toFixed(2)} €.</span>`;
+          fbEl.innerHTML = `<span class="pos">Movimiento guardado en GitHub (<code>user_ledger.json</code>) por <strong>${operator}</strong>: ${isDep ? 'Ingreso' : 'Retirada'} de ${amount.toFixed(2)} €.</span>`;
           await syncFromServer();
         }
       } catch (e) {
@@ -1366,7 +1423,7 @@
     }
 
     function getCompanyHistoryBundle(state, sym) {
-      const histEntry = state?.historyBySymbol?.[sym] || {};
+      const histEntry = currentCompanyHistory?.symbols?.[sym] || state?.historyBySymbol?.[sym] || {};
       const candles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
       const points = Array.isArray(histEntry.points) && histEntry.points.length
         ? histEntry.points
@@ -1444,7 +1501,7 @@
       const wl = Array.isArray(state.watchlist) && state.watchlist.length
         ? state.watchlist
         : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.ES_BME);
-      const allSyms = [...new Set([...wl, ...Object.keys(state.historyBySymbol || {})])];
+      const allSyms = [...new Set([...wl, ...Object.keys(currentCompanyHistory?.symbols || {}), ...Object.keys(state.historyBySymbol || {})])];
       if (!allSyms.length) return;
 
       if (!selectedHistorySymbol || !allSyms.includes(selectedHistorySymbol)) {
@@ -2148,6 +2205,69 @@
       return true;
     }
 
+    async function appendUserLedgerEntry({ gatewayTx = null, action = '', detail = '' }) {
+      const token = getGhToken();
+      if (!token) return false;
+      const operator = activeUser || 'Desconocido';
+      const nowIso = new Date().toISOString();
+      const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${USER_LEDGER_PATH}?ref=${BRANCH}`;
+      let ledger = { schemaVersion: '1.8.0', updatedAt: nowIso, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] };
+      let sha = null;
+      try {
+        const res = await fetch(apiUrl, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (res.ok) {
+          const info = await res.json();
+          sha = info.sha;
+          ledger = JSON.parse(decodeURIComponent(escape(atob(info.content.replace(/\n/g, '')))));
+        }
+      } catch (e) {
+        console.warn('Creando user_ledger.json inicial:', e.message);
+      }
+      if (!Array.isArray(ledger.trades)) ledger.trades = [];
+      if (!Array.isArray(ledger.openPositions)) ledger.openPositions = [];
+      if (!Array.isArray(ledger.gatewayTransactions)) ledger.gatewayTransactions = [];
+      if (!Array.isArray(ledger.userActions)) ledger.userActions = [];
+
+      if (gatewayTx) {
+        ledger.gatewayTransactions.push(gatewayTx);
+      }
+      if (action) {
+        ledger.userActions.push({
+          id: 'ACT-' + Date.now(),
+          ts: nowIso,
+          user: operator,
+          action,
+          detail
+        });
+        if (ledger.userActions.length > 500) {
+          ledger.userActions.splice(0, ledger.userActions.length - 500);
+        }
+      }
+      ledger.updatedAt = nowIso;
+      currentUserLedger = ledger;
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(ledger, null, 2) + '\n')));
+      const body = {
+        message: `chore(ledger): ${action || 'update'} by ${operator}`,
+        content: encoded,
+        branch: BRANCH
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${USER_LEDGER_PATH}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      return putRes.ok;
+    }
+
     async function triggerWorkflowDispatch() {
       const token = getGhToken();
       if (!token) {
@@ -2177,15 +2297,46 @@
       const syncBadge = document.getElementById('syncBadge');
       try {
         const ts = Date.now();
-        const [sRes, lRes] = await Promise.all([
+        const [sRes, lRes, hRes, uRes] = await Promise.all([
           fetch(`./${STATE_PATH}?t=${ts}`, { cache: 'no-store' }),
-          fetch(`./${LOGS_PATH}?t=${ts}`, { cache: 'no-store' })
+          fetch(`./${LOGS_PATH}?t=${ts}`, { cache: 'no-store' }),
+          fetch(`./${COMPANY_HISTORY_PATH}?t=${ts}`, { cache: 'no-store' }),
+          fetch(`./${USER_LEDGER_PATH}?t=${ts}`, { cache: 'no-store' })
         ]);
         if (!sRes.ok) throw new Error(`HTTP ${sRes.status}`);
         const state = await sRes.json();
         const logs = lRes.ok ? await lRes.json() : [];
+        const compHist = hRes.ok ? await hRes.json() : { schemaVersion: '1.8.0', updatedAt: null, symbols: {} };
+        const userLedg = uRes.ok ? await uRes.json() : { schemaVersion: '1.8.0', updatedAt: null, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] };
+
+        currentCompanyHistory = compHist;
+        currentUserLedger = userLedg;
+
+        // Merge permanent ledger trades & openPositions into runtime state view so nothing is ever lost
+        if (Array.isArray(userLedg.trades) && userLedg.trades.length > 0) {
+          const mapById = new Map();
+          for (const t of (Array.isArray(state.trades) ? state.trades : [])) { if (t?.id) mapById.set(t.id, t); }
+          for (const t of userLedg.trades) { if (t?.id) mapById.set(t.id, t); }
+          state.trades = Array.from(mapById.values());
+        }
+        if ((!Array.isArray(state.openPositions) || !state.openPositions.length) && Array.isArray(userLedg.openPositions) && userLedg.openPositions.length) {
+          state.openPositions = userLedg.openPositions;
+        }
+        if (Array.isArray(userLedg.gatewayTransactions) && userLedg.gatewayTransactions.length > 0) {
+          const txMap = new Map();
+          for (const tx of (Array.isArray(state.gatewayTransactions) ? state.gatewayTransactions : [])) { if (tx?.id) txMap.set(tx.id, tx); }
+          for (const tx of userLedg.gatewayTransactions) { if (tx?.id) txMap.set(tx.id, tx); }
+          state.gatewayTransactions = Array.from(txMap.values());
+        }
+
         currentState = state;
         renderServerData(state, logs);
+        if (!document.getElementById('tabHistory').classList.contains('hidden')) {
+          renderCompanyHistoryTab(state);
+        }
+        if (!document.getElementById('tabGateway').classList.contains('hidden')) {
+          renderGatewayTab(state);
+        }
         syncBadge.innerHTML = `<span class="pulse-dot"></span> EN VIVO · ${new Date().toLocaleTimeString('es-ES')}`;
         syncBadge.className = 'badge badge-on';
       } catch (err) {
@@ -2612,6 +2763,7 @@
         const watchlist = parsedWatch.length > 0 ? parsedWatch : [symbol];
 
 
+        const operator = activeUser || 'Desconocido';
         const ok = await updateStateInRepo(s => ({
           ...s,
           strategyProfile,
@@ -2624,11 +2776,16 @@
           maxBarsHold,
           allowSingleShareIfAffordable,
           compoundProfits,
-          watchlist
-        }), `chore(pwa): update config (${strategyProfile}/${riskMode}/${symbol})`);
+          watchlist,
+          lastModifiedBy: operator
+        }), `chore(pwa): update config (${strategyProfile}/${riskMode}/${symbol}) by ${operator}`);
 
         if (ok) {
-          alert(`Configuración guardada en GitHub: perfil ${strategyProfile}, riesgo ${riskMode}, activo ${symbol}, máx. ${maxConcurrentPositions} pos.`);
+          await appendUserLedgerEntry({
+            action: 'CAMBIO_CONFIGURACION',
+            detail: `Perfil=${strategyProfile}, Riesgo=${riskMode}, Mercado=${market}, Activo=${symbol}, PosMax=${maxConcurrentPositions}, Lista=[${watchlist.join(',')}]`
+          });
+          alert(`Configuración guardada en GitHub por ${operator}: perfil ${strategyProfile}, riesgo ${riskMode}, activo ${symbol}, máx. ${maxConcurrentPositions} pos.`);
           await syncFromServer();
         }
       } catch (e) {
@@ -2638,9 +2795,11 @@
 
     document.getElementById('enableWorkerBtn').addEventListener('click', async () => {
       try {
-        const ok = await updateStateInRepo(s => ({ ...s, enabled: true }), 'chore(pwa): enable worker');
+        const operator = activeUser || 'Desconocido';
+        const ok = await updateStateInRepo(s => ({ ...s, enabled: true, lastModifiedBy: operator }), `chore(pwa): enable worker by ${operator}`);
         if (ok) {
-          alert('Worker marcado como ARRANCADO (enabled: true).');
+          await appendUserLedgerEntry({ action: 'ARRANCAR_WORKER', detail: 'Worker activado (enabled = true)' });
+          alert(`Worker marcado como ARRANCADO por ${operator}.`);
           await syncFromServer();
         }
       } catch (e) { alert(e.message); }
@@ -2648,18 +2807,45 @@
 
     document.getElementById('disableWorkerBtn').addEventListener('click', async () => {
       try {
-        const ok = await updateStateInRepo(s => ({ ...s, enabled: false }), 'chore(pwa): pause worker');
+        const operator = activeUser || 'Desconocido';
+        const ok = await updateStateInRepo(s => ({ ...s, enabled: false, lastModifiedBy: operator }), `chore(pwa): pause worker by ${operator}`);
         if (ok) {
-          alert('Worker marcado como PARADO (enabled: false).');
+          await appendUserLedgerEntry({ action: 'PARAR_WORKER', detail: 'Worker pausado (enabled = false)' });
+          alert(`Worker marcado como PARADO por ${operator}.`);
           await syncFromServer();
         }
       } catch (e) { alert(e.message); }
     });
 
-    document.getElementById('triggerGhBtn').addEventListener('click', triggerWorkflowDispatch);
+    document.getElementById('triggerGhBtn').addEventListener('click', async () => {
+      if (getGhToken()) {
+        appendUserLedgerEntry({ action: 'EJECUCION_MANUAL_WORKER', detail: 'Disparo manual de GitHub Actions desde la PWA' }).catch(() => {});
+      }
+      await triggerWorkflowDispatch();
+    });
+
+    document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        exportedBy: activeUser || 'Desconocido',
+        version: LOCAL_APP_VERSION,
+        state: currentState,
+        companyHistory: currentCompanyHistory,
+        userLedger: currentUserLedger
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IslaritosFinantials-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.7.0';
+    const LOCAL_APP_VERSION = 'v1.8.0';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

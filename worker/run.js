@@ -197,7 +197,7 @@ async function fetchYahooCandles(symbol, timeframe, market) {
 
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.9.0)',
+      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.9.1)',
       'Accept': 'application/json'
     }
   });
@@ -946,6 +946,7 @@ async function run() {
             stopLoss: Number(stopLoss.toFixed(2)),
             takeProfit: Number(takeProfit.toFixed(2)),
             score: pick.score,
+            reason: pick.reason,
             barsHeld: 0,
             maxBarsHold,
             initiatedBy: activeOperator

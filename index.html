@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.9.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.9.1 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -137,7 +137,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.0) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.1) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -226,7 +226,7 @@
     .version-check-box.ok {
       border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
     }
-    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.0 === */
+    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.1 === */
     .market-session-bar {
       background: linear-gradient(180deg, #0b1629 0%, #08101f 100%);
       border-bottom: 1px solid #1e3a8a;
@@ -285,7 +285,7 @@
       .candle-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     }
 
-    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.0) === */
+    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.1) === */
     .nav-tabs {
       display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
       overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -451,7 +451,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.9.0)</h2>
+      <h2>Acceso a Cartera y Worker (v1.9.1)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -479,7 +479,7 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.9.0 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.9.1 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -697,10 +697,10 @@
               <th>Tipo</th>
               <th>Cant.</th>
               <th>Precio Compra</th>
-              <th>Cotización / PnL Latente</th>
-              <th>Stop Loss / Take Profit</th>
-              <th>Previsión Venta / Fin Vela</th>
-              <th>Cuenta Atrás</th>
+              <th>Estado Actual (Base 100%)</th>
+              <th>Perspectiva Ganancia / Pérdida</th>
+              <th>Motivo de la Operación</th>
+              <th>Previsión / Cuenta Atrás</th>
             </tr>
           </thead>
           <tbody id="openPositionsTbody"></tbody>
@@ -2565,12 +2565,32 @@
             const candlePrice = Array.isArray(symCandles) && symCandles.length ? Number(symCandles.at(-1).close) : null;
             const evalMatch = Array.isArray(state.lastEvaluations) ? state.lastEvaluations.find(e => e.symbol === p.symbol) : null;
             const refPrice = candlePrice ?? (evalMatch ? Number(evalMatch.price) : (p.symbol === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice)));
-            const latentPnl = p.side === 'BUY'
-              ? (refPrice - Number(p.entryPrice)) * Number(p.qty)
-              : (Number(p.entryPrice) - refPrice) * Number(p.qty);
+            const entryP = Number(p.entryPrice || 0);
+            const qtyNum = Number(p.qty || 0);
+            const totalCostBase = Math.max(0.01, entryP * qtyNum);
+            const isBuySide = p.side === 'BUY';
+            const latentPnl = isBuySide
+              ? (refPrice - entryP) * qtyNum
+              : (entryP - refPrice) * qtyNum;
+            const currentBase100Pct = 100 + ((latentPnl / totalCostBase) * 100);
+
+            const tpPrice = Number(p.takeProfit || entryP);
+            const slPrice = Number(p.stopLoss || entryP);
+            const expectedGainEur = isBuySide ? (tpPrice - entryP) * qtyNum : (entryP - tpPrice) * qtyNum;
+            const expectedLossEur = isBuySide ? (slPrice - entryP) * qtyNum : (entryP - slPrice) * qtyNum;
+            const tpBase100Pct = 100 + ((expectedGainEur / totalCostBase) * 100);
+            const slBase100Pct = 100 + ((expectedLossEur / totalCostBase) * 100);
+
+            const logOpenMatch = Array.isArray(logs)
+              ? logs.slice().reverse().find(l => l.category === 'EVAL_SIGNAL' && l.meta?.symbol === p.symbol && l.meta?.reason)
+              : null;
+            const entryReasonText = p.reason
+              || evalMatch?.reason
+              || logOpenMatch?.meta?.reason
+              || `Señal ${p.side} con puntuación ${Number(p.score || 0).toFixed(2)} en cierre de vela.`;
+
             const barsHeld = Number(p.barsHeld || 0);
             const maxBars = Number(p.maxBarsHold || state.maxBarsHold || 4);
-            const remBars = Math.max(0, maxBars - barsHeld);
             const openedDate = p.openedAt ? new Date(p.openedAt) : new Date();
             const estMaxClose = new Date(openedDate.getTime() + maxBars * stepHours * 3600 * 1000);
             const estCloseStr = estMaxClose.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }) + ' ES';
@@ -2579,12 +2599,18 @@
                 <td data-label="Compra">${formatMadridDateTime(p.openedAt)}</td>
                 <td data-label="Activo"><strong>${p.symbol}</strong></td>
                 <td data-label="Tipo">${p.side}</td>
-                <td data-label="Cant."><strong>${p.qty}</strong></td>
-                <td data-label="Entrada">${Number(p.entryPrice).toFixed(2)} €</td>
-                <td data-label="Cotiz. / PnL" class="${latentPnl >= 0 ? 'pos' : 'neg'}">${refPrice.toFixed(2)} € (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)</td>
-                <td data-label="SL / TP">SL: <span class="neg">${Number(p.stopLoss).toFixed(2)} €</span> · TP: <span class="pos">${Number(p.takeProfit).toFixed(2)} €</span></td>
-                <td data-label="Previsión">Vela ${barsHeld}/${maxBars} · ~<strong>${estCloseStr}</strong></td>
-                <td data-label="Cierre vela"><strong class="live-row-countdown">${candleInfo.remLabel}</strong></td>
+                <td data-label="Cant."><strong>${qtyNum}</strong></td>
+                <td data-label="Precio Compra"><strong>${entryP.toFixed(2)} €</strong><br/><span class="small">Total: ${(entryP * qtyNum).toFixed(2)} €</span></td>
+                <td data-label="Estado (Base 100%)" class="${latentPnl >= 0 ? 'pos' : 'neg'}">
+                  ${refPrice.toFixed(2)} € (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)<br/>
+                  <span class="${currentBase100Pct >= 100 ? 'margin-badge-pos' : 'margin-badge-neg'}">${currentBase100Pct.toFixed(2)}%</span>
+                </td>
+                <td data-label="Perspectiva € / %">
+                  <span class="pos">Ganancia TP: <strong>+${Math.max(0, expectedGainEur).toFixed(2)} €</strong> (${tpBase100Pct.toFixed(2)}%)</span> · <span class="small">Obj. ${tpPrice.toFixed(2)} €</span><br/>
+                  <span class="neg">Pérdida SL: <strong>${expectedLossEur.toFixed(2)} €</strong> (${slBase100Pct.toFixed(2)}%)</span> · <span class="small">Stop ${slPrice.toFixed(2)} €</span>
+                </td>
+                <td data-label="Motivo Entrada" class="small" style="max-width:260px; white-space:normal; color:#dbeafe;">${entryReasonText}</td>
+                <td data-label="Previsión / Cierre">Vela ${barsHeld}/${maxBars} · ~<strong>${estCloseStr}</strong><br/><span class="small">Cierre vela: </span><strong class="live-row-countdown">${candleInfo.remLabel}</strong></td>
               </tr>
             `;
           }).join('')
@@ -2885,7 +2911,7 @@
     });
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.9.0';
+    const LOCAL_APP_VERSION = 'v1.9.1';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

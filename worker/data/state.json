@@ -11,344 +11,372 @@
   "timeframe": "1h",
   "allowSingleShareIfAffordable": true,
   "compoundProfits": true,
-  "openPosition": null,
-  "openPositions": [],
+  "openPosition": {
+    "id": "GH-1796917322903-GOOGL",
+    "openedAt": "2026-12-10T15:42:02.903Z",
+    "symbol": "GOOGL",
+    "side": "SELL",
+    "qty": 2,
+    "entryPrice": 275.94,
+    "stopLoss": 279.63,
+    "takeProfit": 269.29,
+    "score": 10.651,
+    "barsHeld": 0,
+    "maxBarsHold": 4,
+    "initiatedBy": "Giggo"
+  },
+  "openPositions": [
+    {
+      "id": "GH-1796917322903-GOOGL",
+      "openedAt": "2026-12-10T15:42:02.903Z",
+      "symbol": "GOOGL",
+      "side": "SELL",
+      "qty": 2,
+      "entryPrice": 275.94,
+      "stopLoss": 279.63,
+      "takeProfit": 269.29,
+      "score": 10.651,
+      "barsHeld": 0,
+      "maxBarsHold": 4,
+      "initiatedBy": "Giggo"
+    }
+  ],
   "trades": [],
   "gatewayTransactions": [],
   "daily": {
     "date": "2026-12-10",
-    "tradesCount": 0,
+    "tradesCount": 1,
     "pnl": 0,
     "killTripped": false
   },
-  "lastRun": "2026-12-10T11:46:42.344Z",
+  "lastRun": "2026-12-10T15:42:02.903Z",
   "lastSignal": {
-    "signal": "BUY",
-    "symbol": "AAPL",
-    "score": 1.1,
-    "reason": "AAPL: Ruptura alcista de rango (Equilibrado)",
-    "price": 352.39999
+    "signal": "SELL",
+    "symbol": "GOOGL",
+    "score": 10.651,
+    "reason": "GOOGL: Ruptura bajista de rango 4v (cierre -0.24% vs mín 276.63, vela -0.37%)",
+    "price": 275.98
   },
   "lastCandles": [
     {
-      "symbol": "AAPL",
-      "timeframe": "1h",
-      "market": "US_NYSE",
-      "timestamp": "2026-12-03T12:30:00.000Z",
-      "open": 345.76999,
-      "high": 346.42499,
-      "low": 345.23999,
-      "close": 345.84
-    },
-    {
-      "symbol": "AAPL",
-      "timeframe": "1h",
-      "market": "US_NYSE",
-      "timestamp": "2026-12-03T13:30:00.000Z",
-      "open": 345.845,
-      "high": 346.289,
-      "low": 345.16,
-      "close": 346.14999
-    },
-    {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-03T14:30:00.000Z",
-      "open": 346.17001,
-      "high": 346.64001,
-      "low": 345.73001,
-      "close": 345.97501
+      "open": 290.60001,
+      "high": 291.45999,
+      "low": 290.5,
+      "close": 291.079987
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-03T15:30:00.000Z",
-      "open": 345.95999,
-      "high": 346.98001,
-      "low": 345.29999,
-      "close": 346.76501
+      "open": 291.070007,
+      "high": 291.75,
+      "low": 290.91,
+      "close": 291.6178
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T09:30:00.000Z",
-      "open": 349.67999,
-      "high": 350.91989,
-      "low": 346.825,
-      "close": 347.57361
+      "open": 289.54001,
+      "high": 294.42001,
+      "low": 285.39999,
+      "close": 286.54001
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T10:30:00.000Z",
-      "open": 347.62,
-      "high": 348.38,
-      "low": 346.7,
-      "close": 347.47009
+      "open": 286.5,
+      "high": 288.28,
+      "low": 285.70999,
+      "close": 287.57999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T11:30:00.000Z",
-      "open": 347.46011,
-      "high": 348.82501,
-      "low": 346.95001,
-      "close": 347.8746
+      "open": 287.53,
+      "high": 288.89001,
+      "low": 286.63,
+      "close": 287.85999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T12:30:00.000Z",
-      "open": 347.85001,
-      "high": 347.91,
-      "low": 346.17999,
-      "close": 346.28421
+      "open": 287.85501,
+      "high": 287.86719,
+      "low": 284.48001,
+      "close": 284.92831
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T13:30:00.000Z",
-      "open": 346.26001,
-      "high": 346.57,
-      "low": 345.60001,
-      "close": 345.76999
+      "open": 284.91501,
+      "high": 286.45001,
+      "low": 284.82999,
+      "close": 286.029999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T14:30:00.000Z",
-      "open": 345.76501,
-      "high": 346.14001,
-      "low": 344.26999,
-      "close": 344.58011
+      "open": 286.019989,
+      "high": 286.25,
+      "low": 283.34052,
+      "close": 283.70001
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-04T15:30:00.000Z",
-      "open": 344.595,
-      "high": 346.75,
-      "low": 344.48999,
-      "close": 345.69
+      "open": 284.155,
+      "high": 285.94,
+      "low": 283.69,
+      "close": 285.29001
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T09:30:00.000Z",
-      "open": 348,
-      "high": 352.16,
-      "low": 347.44501,
-      "close": 348.78
+      "open": 290.375,
+      "high": 291.76001,
+      "low": 287.37,
+      "close": 289.82001
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T10:30:00.000Z",
-      "open": 348.80499,
-      "high": 349,
-      "low": 346.77499,
-      "close": 347.030304
+      "open": 289.76999,
+      "high": 290.60001,
+      "low": 288.53,
+      "close": 288.7894
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T11:30:00.000Z",
-      "open": 347.059998,
-      "high": 347.10999,
-      "low": 345.32999,
-      "close": 346.19501
+      "open": 288.815,
+      "high": 289.88,
+      "low": 288.34,
+      "close": 288.68381
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T12:30:00.000Z",
-      "open": 346.17999,
-      "high": 347.67001,
-      "low": 346.0044861,
-      "close": 347.48999
+      "open": 288.66,
+      "high": 289.70001,
+      "low": 288.22,
+      "close": 288.99991
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T13:30:00.000Z",
-      "open": 347.48999,
-      "high": 348.59,
-      "low": 347.32,
-      "close": 348.0401
+      "open": 289,
+      "high": 289.8,
+      "low": 288.26001,
+      "close": 288.26501
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T14:30:00.000Z",
-      "open": 348.01001,
-      "high": 348.54001,
-      "low": 347.98001,
-      "close": 348.26999
+      "open": 288.25,
+      "high": 288.82001,
+      "low": 287.67999,
+      "close": 287.83499
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-07T15:30:00.000Z",
-      "open": 348.26999,
-      "high": 349.60999,
-      "low": 348,
-      "close": 349.45999
+      "open": 287.84,
+      "high": 288.54001,
+      "low": 286.79999,
+      "close": 287.76999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T09:30:00.000Z",
-      "open": 350.63,
-      "high": 353.38,
-      "low": 348.16,
-      "close": 352.32999
+      "open": 288.91,
+      "high": 290.39001,
+      "low": 285.86011,
+      "close": 285.905
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T10:30:00.000Z",
-      "open": 352.29999,
-      "high": 352.37,
-      "low": 350.010315,
-      "close": 350.35001
+      "open": 285.905,
+      "high": 286.39001,
+      "low": 283.87,
+      "close": 284.62
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T11:30:00.000Z",
-      "open": 350.35999,
-      "high": 352.34,
-      "low": 350.059998,
-      "close": 351.92001
+      "open": 284.64001,
+      "high": 286.57999,
+      "low": 284.35,
+      "close": 286.38501
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T12:30:00.000Z",
-      "open": 351.66,
-      "high": 352.72,
-      "low": 351.63809,
-      "close": 352.16
+      "open": 286.37,
+      "high": 287.28,
+      "low": 286.079987,
+      "close": 286.20001
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T13:30:00.000Z",
-      "open": 352.17001,
-      "high": 352.89001,
-      "low": 352.054993,
-      "close": 352.33801
+      "open": 286.22,
+      "high": 287.040009,
+      "low": 286.2,
+      "close": 286.62
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T14:30:00.000Z",
-      "open": 352.35001,
-      "high": 353.8299,
-      "low": 352.25,
-      "close": 352.97
+      "open": 286.62701,
+      "high": 286.81,
+      "low": 285.29999,
+      "close": 285.76001
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-08T15:30:00.000Z",
-      "open": 352.97,
-      "high": 354.70001,
-      "low": 352.29001,
-      "close": 354.029999
+      "open": 285.79999,
+      "high": 285.98001,
+      "low": 284.17001,
+      "close": 284.51501
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T09:30:00.000Z",
-      "open": 353.56,
-      "high": 353.8446,
-      "low": 351.16,
-      "close": 351.80179
+      "open": 284.70001,
+      "high": 285.12,
+      "low": 282.705,
+      "close": 282.95999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T10:30:00.000Z",
-      "open": 351.82999,
-      "high": 352.82999,
-      "low": 351.51001,
-      "close": 352.027496
+      "open": 282.29999,
+      "high": 283.74,
+      "low": 281.45499,
+      "close": 282.12
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T11:30:00.000Z",
-      "open": 352.015015,
-      "high": 352.39999,
-      "low": 350.70999,
-      "close": 351.70999
+      "open": 282.12,
+      "high": 282.21,
+      "low": 280.98,
+      "close": 281.28
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T12:30:00.000Z",
-      "open": 351.72,
-      "high": 351.84271,
-      "low": 350.79001,
-      "close": 351.17001
+      "open": 281.23999,
+      "high": 281.89001,
+      "low": 279.89999,
+      "close": 281.79999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T13:30:00.000Z",
-      "open": 351.17999,
-      "high": 351.67001,
-      "low": 348.14,
-      "close": 348.31
+      "open": 281.81,
+      "high": 282.85001,
+      "low": 278.97,
+      "close": 279.51999
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T14:30:00.000Z",
-      "open": 348.23999,
-      "high": 350.39999,
-      "low": 348.20001,
-      "close": 348.57001
+      "open": 279.5,
+      "high": 281.94989,
+      "low": 278.35999,
+      "close": 279.019989
     },
     {
-      "symbol": "AAPL",
+      "symbol": "GOOGL",
       "timeframe": "1h",
       "market": "US_NYSE",
       "timestamp": "2026-12-09T15:30:00.000Z",
-      "open": 348.59,
-      "high": 352.73001,
-      "low": 348.57001,
-      "close": 352.39999
+      "open": 279.070007,
+      "high": 282.98499,
+      "low": 279.065,
+      "close": 282.64001
+    },
+    {
+      "symbol": "GOOGL",
+      "timeframe": "1h",
+      "market": "US_NYSE",
+      "timestamp": "2026-12-10T09:30:00.000Z",
+      "open": 279.61,
+      "high": 282.275,
+      "low": 276.635,
+      "close": 277
+    },
+    {
+      "symbol": "GOOGL",
+      "timeframe": "1h",
+      "market": "US_NYSE",
+      "timestamp": "2026-12-10T10:30:00.000Z",
+      "open": 276.94,
+      "high": 277.005,
+      "low": 275.495,
+      "close": 275.98
     }
   ],
   "maxTotalExposurePct": 1,
@@ -371,26 +399,6 @@
   "maxBarsHold": 4,
   "candlesBySymbol": {
     "AAPL": [
-      {
-        "symbol": "AAPL",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 345.76999,
-        "high": 346.42499,
-        "low": 345.23999,
-        "close": 345.84
-      },
-      {
-        "symbol": "AAPL",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 345.845,
-        "high": 346.289,
-        "low": 345.16,
-        "close": 346.14999
-      },
       {
         "symbol": "AAPL",
         "timeframe": "1h",
@@ -690,29 +698,29 @@
         "high": 352.73001,
         "low": 348.57001,
         "close": 352.39999
+      },
+      {
+        "symbol": "AAPL",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 348,
+        "high": 351.77,
+        "low": 346.91,
+        "close": 348.355
+      },
+      {
+        "symbol": "AAPL",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 348.195,
+        "high": 348.195,
+        "low": 347.29,
+        "close": 348.16
       }
     ],
     "MSFT": [
-      {
-        "symbol": "MSFT",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 469.089996,
-        "high": 469.1499,
-        "low": 467.079987,
-        "close": 467.64001
-      },
-      {
-        "symbol": "MSFT",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 467.70001,
-        "high": 468.45001,
-        "low": 466.82999,
-        "close": 466.97501
-      },
       {
         "symbol": "MSFT",
         "timeframe": "1h",
@@ -1012,29 +1020,29 @@
         "high": 458.29001,
         "low": 454.39001,
         "close": 457.85001
+      },
+      {
+        "symbol": "MSFT",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 453.245,
+        "high": 463.33,
+        "low": 453.245,
+        "close": 455.01
+      },
+      {
+        "symbol": "MSFT",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 454.88,
+        "high": 454.88,
+        "low": 453.12,
+        "close": 454.615
       }
     ],
     "NVDA": [
-      {
-        "symbol": "NVDA",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 150.96001,
-        "high": 152.33,
-        "low": 149.14999,
-        "close": 149.57291
-      },
-      {
-        "symbol": "NVDA",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 149.60001,
-        "high": 150.2999,
-        "low": 149.14,
-        "close": 149.25
-      },
       {
         "symbol": "NVDA",
         "timeframe": "1h",
@@ -1334,29 +1342,29 @@
         "high": 133.78,
         "low": 129.14999,
         "close": 132.96001
+      },
+      {
+        "symbol": "NVDA",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 130.75,
+        "high": 132.88,
+        "low": 127.76,
+        "close": 128.3
+      },
+      {
+        "symbol": "NVDA",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 128.25,
+        "high": 128.265,
+        "low": 127.31,
+        "close": 127.94
       }
     ],
     "AMZN": [
-      {
-        "symbol": "AMZN",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 260.079987,
-        "high": 260.95999,
-        "low": 259.089996,
-        "close": 259.29001
-      },
-      {
-        "symbol": "AMZN",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 259.50079,
-        "high": 259.58051,
-        "low": 258.29,
-        "close": 258.29999
-      },
       {
         "symbol": "AMZN",
         "timeframe": "1h",
@@ -1656,29 +1664,29 @@
         "high": 257.83,
         "low": 254.53999,
         "close": 257.67001
+      },
+      {
+        "symbol": "AMZN",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 254.78,
+        "high": 258.52,
+        "low": 253.75,
+        "close": 254.315
+      },
+      {
+        "symbol": "AMZN",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 254.225,
+        "high": 254.26,
+        "low": 252.86,
+        "close": 253.32
       }
     ],
     "GOOGL": [
-      {
-        "symbol": "GOOGL",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 291.42001,
-        "high": 291.88,
-        "low": 290.595,
-        "close": 290.80499
-      },
-      {
-        "symbol": "GOOGL",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 290.80499,
-        "high": 291.46,
-        "low": 290.25,
-        "close": 290.625
-      },
       {
         "symbol": "GOOGL",
         "timeframe": "1h",
@@ -1978,29 +1986,29 @@
         "high": 282.98499,
         "low": 279.065,
         "close": 282.64001
+      },
+      {
+        "symbol": "GOOGL",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 279.61,
+        "high": 282.275,
+        "low": 276.635,
+        "close": 277
+      },
+      {
+        "symbol": "GOOGL",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 276.94,
+        "high": 277.005,
+        "low": 275.495,
+        "close": 275.98
       }
     ],
     "META": [
-      {
-        "symbol": "META",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 632.16498,
-        "high": 632.47,
-        "low": 629.70001,
-        "close": 629.71997
-      },
-      {
-        "symbol": "META",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 629.745,
-        "high": 630.69,
-        "low": 627.90002,
-        "close": 628.015015
-      },
       {
         "symbol": "META",
         "timeframe": "1h",
@@ -2300,29 +2308,29 @@
         "high": 651.78003,
         "low": 643.44,
         "close": 651.26001
+      },
+      {
+        "symbol": "META",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 656.94,
+        "high": 673.31,
+        "low": 654.62,
+        "close": 659.04
+      },
+      {
+        "symbol": "META",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 659,
+        "high": 659.03,
+        "low": 654.08,
+        "close": 654.445
       }
     ],
     "TSLA": [
-      {
-        "symbol": "TSLA",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 427.42999,
-        "high": 428.42999,
-        "low": 426.53,
-        "close": 427.92999
-      },
-      {
-        "symbol": "TSLA",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 427.98999,
-        "high": 428.79001,
-        "low": 424.9054,
-        "close": 425.059998
-      },
       {
         "symbol": "TSLA",
         "timeframe": "1h",
@@ -2622,29 +2630,29 @@
         "high": 352.35001,
         "low": 348.17001,
         "close": 349
+      },
+      {
+        "symbol": "TSLA",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 349.4,
+        "high": 362.42,
+        "low": 348.885,
+        "close": 354.69
+      },
+      {
+        "symbol": "TSLA",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 354.57,
+        "high": 354.615,
+        "low": 352.22,
+        "close": 353.21
       }
     ],
     "JPM": [
-      {
-        "symbol": "JPM",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T12:30:00.000Z",
-        "open": 321.595,
-        "high": 321.9325,
-        "low": 320.70999,
-        "close": 321.185
-      },
-      {
-        "symbol": "JPM",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T13:30:00.000Z",
-        "open": 321.25,
-        "high": 322.20001,
-        "low": 320.95001,
-        "close": 321.8475
-      },
       {
         "symbol": "JPM",
         "timeframe": "1h",
@@ -2944,29 +2952,29 @@
         "high": 313.505,
         "low": 309.20001,
         "close": 312.67001
+      },
+      {
+        "symbol": "JPM",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T09:30:00.000Z",
+        "open": 310.43,
+        "high": 315.18,
+        "low": 308.03,
+        "close": 308.65
+      },
+      {
+        "symbol": "JPM",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T10:30:00.000Z",
+        "open": 308.6,
+        "high": 308.635,
+        "low": 307.5,
+        "close": 308.635
       }
     ],
     "V": [
-      {
-        "symbol": "V",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T18:30:00.000Z",
-        "open": 428.8,
-        "high": 429.14,
-        "low": 428.375,
-        "close": 428.81
-      },
-      {
-        "symbol": "V",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T19:30:00.000Z",
-        "open": 428.805,
-        "high": 429.3552,
-        "low": 428.27,
-        "close": 428.645
-      },
       {
         "symbol": "V",
         "timeframe": "1h",
@@ -3261,34 +3269,34 @@
         "symbol": "V",
         "timeframe": "1h",
         "market": "US_NYSE",
-        "timestamp": "2026-12-09T21:00:00.000Z",
-        "open": 439.72,
-        "high": 439.72,
-        "low": 439.72,
-        "close": 439.72
+        "timestamp": "2026-12-10T14:30:00.000Z",
+        "open": 436.29,
+        "high": 438.1226,
+        "low": 432.03,
+        "close": 432.6925
+      },
+      {
+        "symbol": "V",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:30:00.000Z",
+        "open": 432.69,
+        "high": 433.41,
+        "low": 432.31,
+        "close": 433.33
+      },
+      {
+        "symbol": "V",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:42:00.000Z",
+        "open": 433.27,
+        "high": 433.27,
+        "low": 433.27,
+        "close": 433.27
       }
     ],
     "XOM": [
-      {
-        "symbol": "XOM",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T18:30:00.000Z",
-        "open": 162.325,
-        "high": 162.6599,
-        "low": 162.21,
-        "close": 162.23
-      },
-      {
-        "symbol": "XOM",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T19:30:00.000Z",
-        "open": 162.25,
-        "high": 162.315,
-        "low": 161.3005,
-        "close": 161.48
-      },
       {
         "symbol": "XOM",
         "timeframe": "1h",
@@ -3583,34 +3591,34 @@
         "symbol": "XOM",
         "timeframe": "1h",
         "market": "US_NYSE",
-        "timestamp": "2026-12-09T21:00:00.000Z",
-        "open": 163.31,
-        "high": 163.31,
-        "low": 163.31,
-        "close": 163.31
+        "timestamp": "2026-12-10T14:30:00.000Z",
+        "open": 162.77,
+        "high": 163.64,
+        "low": 161.29,
+        "close": 161.62
+      },
+      {
+        "symbol": "XOM",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:30:00.000Z",
+        "open": 161.63,
+        "high": 162.02,
+        "low": 161.48,
+        "close": 161.805
+      },
+      {
+        "symbol": "XOM",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:41:59.000Z",
+        "open": 161.805,
+        "high": 161.805,
+        "low": 161.805,
+        "close": 161.805
       }
     ],
     "SPY": [
-      {
-        "symbol": "SPY",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T18:30:00.000Z",
-        "open": 738.46,
-        "high": 738.94,
-        "low": 737.38,
-        "close": 737.78
-      },
-      {
-        "symbol": "SPY",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T19:30:00.000Z",
-        "open": 737.7899,
-        "high": 739.09,
-        "low": 737.01,
-        "close": 738.43
-      },
       {
         "symbol": "SPY",
         "timeframe": "1h",
@@ -3905,34 +3913,34 @@
         "symbol": "SPY",
         "timeframe": "1h",
         "market": "US_NYSE",
-        "timestamp": "2026-12-09T21:00:00.000Z",
-        "open": 724.75,
-        "high": 724.75,
-        "low": 724.75,
-        "close": 724.75
+        "timestamp": "2026-12-10T14:30:00.000Z",
+        "open": 719.88,
+        "high": 725.58,
+        "low": 713.4,
+        "close": 714.57
+      },
+      {
+        "symbol": "SPY",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:30:00.000Z",
+        "open": 714.56,
+        "high": 714.93,
+        "low": 712.76,
+        "close": 714.76
+      },
+      {
+        "symbol": "SPY",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:42:01.000Z",
+        "open": 714.725,
+        "high": 714.725,
+        "low": 714.725,
+        "close": 714.725
       }
     ],
     "QQQ": [
-      {
-        "symbol": "QQQ",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T18:30:00.000Z",
-        "open": 671.72,
-        "high": 672.32,
-        "low": 669.8955,
-        "close": 670.07
-      },
-      {
-        "symbol": "QQQ",
-        "timeframe": "1h",
-        "market": "US_NYSE",
-        "timestamp": "2026-12-03T19:30:00.000Z",
-        "open": 670.13,
-        "high": 672.8,
-        "low": 669.41,
-        "close": 671.7354
-      },
       {
         "symbol": "QQQ",
         "timeframe": "1h",
@@ -4227,134 +4235,322 @@
         "symbol": "QQQ",
         "timeframe": "1h",
         "market": "US_NYSE",
-        "timestamp": "2026-12-09T21:00:00.000Z",
-        "open": 653.69,
-        "high": 653.69,
-        "low": 653.69,
-        "close": 653.69
+        "timestamp": "2026-12-10T14:30:00.000Z",
+        "open": 646.866,
+        "high": 657.43,
+        "low": 643.2,
+        "close": 644.75
+      },
+      {
+        "symbol": "QQQ",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:30:00.000Z",
+        "open": 644.77,
+        "high": 645.24,
+        "low": 642.39,
+        "close": 644.9
+      },
+      {
+        "symbol": "QQQ",
+        "timeframe": "1h",
+        "market": "US_NYSE",
+        "timestamp": "2026-12-10T15:42:01.000Z",
+        "open": 644.925,
+        "high": 644.925,
+        "low": 644.925,
+        "close": 644.925
       }
     ]
   },
   "lastEvaluations": [
     {
-      "symbol": "AAPL",
-      "price": 352.39999,
-      "signal": "BUY",
-      "score": 1.1,
-      "baseScore": 1.1,
-      "dynamicBoost": 0,
-      "atr": 2.3277987857142812,
-      "reason": "Ruptura alcista de rango (Equilibrado)"
-    },
-    {
-      "symbol": "SPY",
-      "price": 724.75,
-      "signal": "BUY",
-      "score": 1.082,
-      "baseScore": 1.082,
-      "dynamicBoost": 0,
-      "atr": 3.5743499999999977,
-      "reason": "Ruptura alcista de rango (Equilibrado)"
-    },
-    {
-      "symbol": "QQQ",
-      "price": 653.69,
-      "signal": "BUY",
-      "score": 1.077,
-      "baseScore": 1.077,
-      "dynamicBoost": 0,
-      "atr": 4.511392857142864,
-      "reason": "Ruptura alcista de rango (Equilibrado)"
-    },
-    {
       "symbol": "GOOGL",
-      "price": 282.64001,
-      "signal": "BUY",
-      "score": 1.074,
-      "baseScore": 1.074,
+      "price": 275.98,
+      "signal": "SELL",
+      "score": 10.651,
+      "baseScore": 10.651,
       "dynamicBoost": 0,
-      "atr": 2.428205214285709,
-      "reason": "Ruptura alcista de rango (Equilibrado)"
-    },
-    {
-      "symbol": "MSFT",
-      "price": 457.85001,
-      "signal": "HOLD",
-      "score": 0,
-      "baseScore": 0,
-      "dynamicBoost": 0,
-      "atr": 5.0657874285714355,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
-    },
-    {
-      "symbol": "NVDA",
-      "price": 132.96001,
-      "signal": "HOLD",
-      "score": 0,
-      "baseScore": 0,
-      "dynamicBoost": 0,
-      "atr": 2.387499999999999,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 2.461426642857138,
+      "changePct": -0.37,
+      "metrics": {
+        "candleChangePct": -0.37,
+        "bodyChangePct": -0.35,
+        "emaFast": 280.1011,
+        "emaSlow": 282.543,
+        "emaSpreadPct": -0.86,
+        "priceVsEmaPct": -2.32,
+        "atrPct": 0.89,
+        "high4": 282.985,
+        "low4": 276.635,
+        "vsHigh4Pct": -2.48,
+        "vsLow4Pct": -0.24
+      },
+      "reason": "Ruptura bajista de rango 4v (cierre -0.24% vs mín 276.63, vela -0.37%)"
     },
     {
       "symbol": "AMZN",
-      "price": 257.67001,
+      "price": 253.32,
+      "signal": "SELL",
+      "score": 7.938,
+      "baseScore": 7.938,
+      "dynamicBoost": 0,
+      "atr": 2.175615999999993,
+      "changePct": -0.39,
+      "metrics": {
+        "candleChangePct": -0.39,
+        "bodyChangePct": -0.36,
+        "emaFast": 256.1395,
+        "emaSlow": 256.4728,
+        "emaSpreadPct": -0.13,
+        "priceVsEmaPct": -1.23,
+        "atrPct": 0.86,
+        "high4": 258.72,
+        "low4": 253.75,
+        "vsHigh4Pct": -2.09,
+        "vsLow4Pct": -0.17
+      },
+      "reason": "Ruptura bajista de rango 4v (cierre -0.17% vs mín 253.75, vela -0.39%)"
+    },
+    {
+      "symbol": "AAPL",
+      "price": 348.16,
       "signal": "HOLD",
       "score": 0,
       "baseScore": 0,
       "dynamicBoost": 0,
-      "atr": 2.3274802857142833,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 2.2546062857142806,
+      "changePct": -0.06,
+      "metrics": {
+        "candleChangePct": -0.06,
+        "bodyChangePct": -0.01,
+        "emaFast": 350.0757,
+        "emaSlow": 349.8114,
+        "emaSpreadPct": 0.08,
+        "priceVsEmaPct": -0.47,
+        "atrPct": 0.65,
+        "high4": 352.73,
+        "low4": 346.91,
+        "vsHigh4Pct": -1.3,
+        "vsLow4Pct": 0.36
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [346.91..352.73] (a -1.3% de romper techo y +0.36% de romper suelo; vela -0.06%)"
+    },
+    {
+      "symbol": "MSFT",
+      "price": 454.615,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 4.593288357142861,
+      "changePct": -0.09,
+      "metrics": {
+        "candleChangePct": -0.09,
+        "bodyChangePct": -0.06,
+        "emaFast": 458.796,
+        "emaSlow": 459.1198,
+        "emaSpreadPct": -0.07,
+        "priceVsEmaPct": -0.98,
+        "atrPct": 1.01,
+        "high4": 463.33,
+        "low4": 453.245,
+        "vsHigh4Pct": -1.88,
+        "vsLow4Pct": 0.3
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [453.25..463.33] (a -1.88% de romper techo y +0.3% de romper suelo; vela -0.09%)"
+    },
+    {
+      "symbol": "NVDA",
+      "price": 127.94,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 2.4303578571428566,
+      "changePct": -0.28,
+      "metrics": {
+        "candleChangePct": -0.28,
+        "bodyChangePct": -0.24,
+        "emaFast": 130.2848,
+        "emaSlow": 131.4178,
+        "emaSpreadPct": -0.86,
+        "priceVsEmaPct": -2.65,
+        "atrPct": 1.9,
+        "high4": 133.78,
+        "low4": 127.76,
+        "vsHigh4Pct": -4.37,
+        "vsLow4Pct": 0.14
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [127.76..133.78] (a -4.37% de romper techo y +0.14% de romper suelo; vela -0.28%)"
     },
     {
       "symbol": "META",
-      "price": 651.26001,
+      "price": 654.445,
       "signal": "HOLD",
       "score": 0,
       "baseScore": 0,
       "dynamicBoost": 0,
-      "atr": 7.9509415714285705,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 8.072373714285707,
+      "changePct": -0.7,
+      "metrics": {
+        "candleChangePct": -0.7,
+        "bodyChangePct": -0.69,
+        "emaFast": 652.6782,
+        "emaSlow": 650.3093,
+        "emaSpreadPct": 0.36,
+        "priceVsEmaPct": 0.64,
+        "atrPct": 1.23,
+        "high4": 673.31,
+        "low4": 639.7514,
+        "vsHigh4Pct": -2.8,
+        "vsLow4Pct": 2.3
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [639.75..673.31] (a -2.8% de romper techo y +2.3% de romper suelo; vela -0.7%)"
     },
     {
       "symbol": "TSLA",
-      "price": 349,
+      "price": 353.21,
       "signal": "HOLD",
       "score": 0,
       "baseScore": 0,
       "dynamicBoost": 0,
-      "atr": 5.070022214285716,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 4.69169992857143,
+      "changePct": -0.42,
+      "metrics": {
+        "candleChangePct": -0.42,
+        "bodyChangePct": -0.38,
+        "emaFast": 354.1426,
+        "emaSlow": 362.6333,
+        "emaSpreadPct": -2.34,
+        "priceVsEmaPct": -2.6,
+        "atrPct": 1.33,
+        "high4": 362.42,
+        "low4": 348.17,
+        "vsHigh4Pct": -2.54,
+        "vsLow4Pct": 1.45
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [348.17..362.42] (a -2.54% de romper techo y +1.45% de romper suelo; vela -0.42%)"
     },
     {
       "symbol": "JPM",
-      "price": 312.67001,
+      "price": 308.635,
       "signal": "HOLD",
       "score": 0,
       "baseScore": 0,
       "dynamicBoost": 0,
-      "atr": 3.075188928571419,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 2.8866169285714216,
+      "changePct": 0,
+      "metrics": {
+        "candleChangePct": 0,
+        "bodyChangePct": 0.01,
+        "emaFast": 310.3324,
+        "emaSlow": 311.9073,
+        "emaSpreadPct": -0.5,
+        "priceVsEmaPct": -1.05,
+        "atrPct": 0.94,
+        "high4": 315.18,
+        "low4": 308.03,
+        "vsHigh4Pct": -2.08,
+        "vsLow4Pct": 0.2
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [308.03..315.18] (a -2.08% de romper techo y +0.2% de romper suelo; vela +0%)"
     },
     {
       "symbol": "V",
-      "price": 439.72,
+      "price": 433.27,
       "signal": "HOLD",
       "score": 0,
       "baseScore": 0,
       "dynamicBoost": 0,
-      "atr": 1.8787999999999963,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 2.2271357142857164,
+      "changePct": -0.01,
+      "metrics": {
+        "candleChangePct": -0.01,
+        "bodyChangePct": 0,
+        "emaFast": 436.0529,
+        "emaSlow": 436.5484,
+        "emaSpreadPct": -0.11,
+        "priceVsEmaPct": -0.75,
+        "atrPct": 0.51,
+        "high4": 440.59,
+        "low4": 432.03,
+        "vsHigh4Pct": -1.66,
+        "vsLow4Pct": 0.29
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [432.03..440.59] (a -1.66% de romper techo y +0.29% de romper suelo; vela -0.01%)"
     },
     {
       "symbol": "XOM",
-      "price": 163.31,
+      "price": 161.805,
       "signal": "HOLD",
       "score": 0,
       "baseScore": 0,
       "dynamicBoost": 0,
-      "atr": 0.8484142857142862,
-      "reason": "Dentro del rango de las últimas 4 velas (Equilibrado)"
+      "atr": 0.9503142857142868,
+      "changePct": 0,
+      "metrics": {
+        "candleChangePct": 0,
+        "bodyChangePct": 0,
+        "emaFast": 162.3599,
+        "emaSlow": 162.7308,
+        "emaSpreadPct": -0.23,
+        "priceVsEmaPct": -0.57,
+        "atrPct": 0.59,
+        "high4": 163.64,
+        "low4": 161.29,
+        "vsHigh4Pct": -1.12,
+        "vsLow4Pct": 0.32
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [161.29..163.64] (a -1.12% de romper techo y +0.32% de romper suelo; vela +0%)"
+    },
+    {
+      "symbol": "SPY",
+      "price": 714.725,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 4.129707142857147,
+      "changePct": 0,
+      "metrics": {
+        "candleChangePct": 0,
+        "bodyChangePct": 0,
+        "emaFast": 718.4808,
+        "emaSlow": 720.3534,
+        "emaSpreadPct": -0.26,
+        "priceVsEmaPct": -0.78,
+        "atrPct": 0.58,
+        "high4": 725.58,
+        "low4": 712.76,
+        "vsHigh4Pct": -1.5,
+        "vsLow4Pct": 0.28
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [712.76..725.58] (a -1.5% de romper techo y +0.28% de romper suelo; vela +0%)"
+    },
+    {
+      "symbol": "QQQ",
+      "price": 644.925,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 5.226142857142861,
+      "changePct": 0,
+      "metrics": {
+        "candleChangePct": 0,
+        "bodyChangePct": 0,
+        "emaFast": 647.3073,
+        "emaSlow": 647.326,
+        "emaSpreadPct": 0,
+        "priceVsEmaPct": -0.37,
+        "atrPct": 0.81,
+        "high4": 657.43,
+        "low4": 641.4,
+        "vsHigh4Pct": -1.9,
+        "vsLow4Pct": 0.55
+      },
+      "reason": "NO OPERAR · Dentro del rango 4v [641.40..657.43] (a -1.9% de romper techo y +0.55% de romper suelo; vela +0%)"
     }
   ],
   "lastModifiedBy": "Giggo"

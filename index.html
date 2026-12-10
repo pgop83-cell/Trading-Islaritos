@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.8.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.9.0 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -137,7 +137,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.7.0) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.0) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -226,7 +226,7 @@
     .version-check-box.ok {
       border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
     }
-    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.7.0 === */
+    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.0 === */
     .market-session-bar {
       background: linear-gradient(180deg, #0b1629 0%, #08101f 100%);
       border-bottom: 1px solid #1e3a8a;
@@ -285,7 +285,7 @@
       .candle-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     }
 
-    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.7.0) === */
+    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.0) === */
     .nav-tabs {
       display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
       overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -451,7 +451,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.7.0)</h2>
+      <h2>Acceso a Cartera y Worker (v1.9.0)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -479,7 +479,7 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.8.0 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.9.0 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
@@ -761,7 +761,19 @@
     </div>
 
     <div class="card">
-      <h2>Registro de Actividad del Worker</h2>
+      <h2>
+        <span>Registro Detallado de Actividad y Diagnóstico del Worker</span>
+        <span class="small" id="logsSummaryCount">0 entradas</span>
+      </h2>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="logFilterSelect" aria-label="Filtrar registro de actividad">
+          <option value="ALL">Todas las categorías (completo)</option>
+          <option value="EVAL">Evaluación de empresas y porcentajes (EVAL_SIGNAL / EVAL_HOLD / SCAN_SUMMARY)</option>
+          <option value="DECISION">Decisiones SÍ / NO y filtros (TRADE_OPEN / TRADE_CLOSE / DECISION_NO_TRADE / CAPITAL_SKIP / COST_SKIP / KILL_SWITCH)</option>
+          <option value="ALERTS">Avisos, errores y respaldos (WARN / ERROR / FALLBACK / FILE_HEALTH)</option>
+        </select>
+        <input id="logSearchInput" type="text" placeholder="Filtrar por ticker (AAPL, NVDA...) o texto..." />
+      </div>
       <pre id="logsPre"></pre>
     </div>
     </div><!-- /#tabDashboard -->
@@ -2630,11 +2642,39 @@
         renderCompanyHistoryTab(state);
       }
 
-      document.getElementById('logsPre').textContent = (Array.isArray(logs) ? logs : [])
+      window.__latestWorkerLogs = Array.isArray(logs) ? logs : [];
+      renderFilteredLogs();
+    }
+
+    function renderFilteredLogs() {
+      const preEl = document.getElementById('logsPre');
+      const countEl = document.getElementById('logsSummaryCount');
+      if (!preEl) return;
+      const allLogs = Array.isArray(window.__latestWorkerLogs) ? window.__latestWorkerLogs : [];
+      const catFilter = document.getElementById('logFilterSelect')?.value || 'ALL';
+      const q = (document.getElementById('logSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = allLogs.filter(e => {
+        const cat = String(e.category || '');
+        if (catFilter === 'EVAL' && !['EVAL_SIGNAL', 'EVAL_HOLD', 'SCAN_SUMMARY', 'CANDLES_LOADED'].includes(cat)) return false;
+        if (catFilter === 'DECISION' && !['TRADE_OPEN', 'TRADE_CLOSE', 'POSITION_HOLD', 'DECISION_NO_TRADE', 'CAPITAL_SKIP', 'COST_SKIP', 'KILL_SWITCH', 'CANDIDATES_SELECTED', 'TRADE_SKIP_LIMIT'].includes(cat)) return false;
+        if (catFilter === 'ALERTS' && !cat.includes('WARN') && !cat.includes('ERROR') && !cat.includes('FALLBACK') && !cat.includes('FILE_HEALTH_WARN')) return false;
+        if (q) {
+          const hay = `${e.ts || ''} ${cat} ${e.message || ''} ${e.meta ? JSON.stringify(e.meta) : ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) countEl.textContent = `${filtered.length} / ${allLogs.length} entradas`;
+      preEl.textContent = filtered
         .slice().reverse()
         .map(e => `[${e.ts}] [${e.category}] ${e.message}${e.meta ? ' | ' + JSON.stringify(e.meta) : ''}`)
         .join('\n');
     }
+
+    document.getElementById('logFilterSelect')?.addEventListener('change', renderFilteredLogs);
+    document.getElementById('logSearchInput')?.addEventListener('input', renderFilteredLogs);
 
     document.getElementById('tabBtnDashboard').addEventListener('click', () => switchMainTab('dashboard'));
     document.getElementById('tabBtnHistory').addEventListener('click', () => switchMainTab('history'));
@@ -2845,7 +2885,7 @@
     });
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.8.0';
+    const LOCAL_APP_VERSION = 'v1.9.0';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

@@ -1,0 +1,35 @@
+name: Backtest motor
+
+on:
+  workflow_dispatch:
+    inputs:
+      download:
+        description: "Descargar 730d de velas 1h de Yahoo en vez de usar worker/data/company_history.json"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Descargar velas 1h (opcional)
+        if: ${{ inputs.download }}
+        run: |
+          node tools/backtest.js --download
+          # con hist.json y sin company_history.json el backtest usa las velas horarias
+          mv worker/data/company_history.json /tmp/company_history.json.bak
+      - name: Ejecutar backtest
+        run: node tools/backtest.js | tee backtest-console.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-report
+          path: |
+            tools/backtest-report.md
+            backtest-console.txt

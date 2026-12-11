@@ -1,5 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+// [1] ARRIBA DEL TODO: guarda de franja horaria y deduplicación para ejecuciones automáticas
+const {
+  getNewYorkClock,
+  shouldSkipDuplicateSlot,
+  markSlotEvaluated
+} = require('./schedule-guard');
 
 const DATA_DIR = path.join(__dirname, 'data');
 const STATE_PATH = path.join(DATA_DIR, 'state.json');
@@ -669,6 +675,16 @@ async function run() {
   const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
   const equity = getEquity(state, userLedger);
 
+  // [2] AL INICIO DEL CICLO: evita repetir apertura/señal en la misma franja o fuera de hora US_NYSE
+  const nyClock = getNewYorkClock();
+  const forceManual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  const scheduleGuard = shouldSkipDuplicateSlot(state, nyClock, forceManual);
+  if (market === 'US_NYSE' && scheduleGuard.skip && openPositions.length === 0) {
+    appendLog(logs, 'SKIP_SLOT', scheduleGuard.reason, { nyClock, slotKey: nyClock.slotKey });
+    writeJson(LOGS_PATH, logs);
+    return;
+  }
+
   appendLog(logs, 'CYCLE_START', `Inicio de ciclo · Mercado ${market} (${clock.label}, ${clock.sessionWindow}) · Abierta=${clock.isOpen} · Modo=${state.actionMode || 'autopilot'} · Perfil=${state.strategyProfile || 'conservative'}/${state.riskMode || 'prudent'} · Capital=${equity.toFixed(2)}€ · Posiciones=${openPositions.length}/${maxConcurrent}`, {
     market, timeframe, clock, actionMode: state.actionMode || 'autopilot',
     strategyProfile: state.strategyProfile || 'conservative', riskMode: state.riskMode || 'prudent',
@@ -1040,6 +1056,8 @@ async function run() {
   state.openPositions = openPositions;
   state.openPosition = openPositions[0] || null;
   state.lastRun = nowIso;
+  // [3] AL FINAL DEL CICLO: registra la franja evaluada para no duplicar en el cron de respaldo
+  Object.assign(state, markSlotEvaluated(state, nyClock));
   delete state.historyBySymbol;
 
   userLedger.openPositions = openPositions;
@@ -1066,3 +1084,4 @@ run().catch(err => {
   console.error('Error fatal en worker:', err);
   process.exit(1);
 });
+```[cite: 24]

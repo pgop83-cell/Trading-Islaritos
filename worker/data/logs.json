@@ -1376,5 +1376,670 @@
       "totalClosedTrades": 1,
       "finishedAt": "2026-12-11T01:23:24.796Z"
     }
+  },
+  {
+    "ts": "2026-12-11T16:49:11.936Z",
+    "source": "GH_WORKER",
+    "category": "FILE_HEALTH_OK",
+    "message": "Todos los ficheros persistentes (state, logs, company_history, user_ledger) leídos correctamente",
+    "meta": {
+      "envSecrets": {
+        "hasTwelveDataKey": true,
+        "hasAlpacaCredentials": false,
+        "hasTelegramConfig": false
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:11.945Z",
+    "source": "GH_WORKER",
+    "category": "CYCLE_START",
+    "message": "Inicio de ciclo · Mercado US_NYSE (11:49 ET, 09:30 - 16:00 ET (15:30 - 22:00 ES)) · Abierta=true · Modo=autopilot · Perfil=balanced/standard · Capital=1008.16€ · Posiciones=0/5",
+    "meta": {
+      "market": "US_NYSE",
+      "timeframe": "1h",
+      "clock": {
+        "label": "11:49 ET",
+        "weekday": "Fri",
+        "isOpen": true,
+        "minsToClose": 251,
+        "sessionWindow": "09:30 - 16:00 ET (15:30 - 22:00 ES)"
+      },
+      "actionMode": "autopilot",
+      "strategyProfile": "balanced",
+      "riskMode": "standard",
+      "equity": 1008.16,
+      "maxConcurrent": 5,
+      "maxBarsHold": 7,
+      "allowSingleShareIfAffordable": true,
+      "compoundProfits": true,
+      "watchlist": [
+        "AAPL",
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "TSLA",
+        "JPM",
+        "V",
+        "XOM",
+        "SPY",
+        "QQQ"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.085Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "AAPL: 32 velas (1h) desde Twelve Data (AAPL · inc.) · Último cierre=340.27 (-0.12% vs vela ant.)",
+    "meta": {
+      "symbol": "AAPL",
+      "source": "Twelve Data (AAPL · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 340.27,
+      "changePct": -0.12,
+      "attempts": [
+        "Twelve Data (AAPL · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.108Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "MSFT: 32 velas (1h) desde Twelve Data (MSFT · inc.) · Último cierre=439.98 (-0.66% vs vela ant.)",
+    "meta": {
+      "symbol": "MSFT",
+      "source": "Twelve Data (MSFT · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 439.975,
+      "changePct": -0.66,
+      "attempts": [
+        "Twelve Data (MSFT · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.141Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "NVDA: 32 velas (1h) desde Twelve Data (NVDA · inc.) · Último cierre=125.73 (-1.03% vs vela ant.)",
+    "meta": {
+      "symbol": "NVDA",
+      "source": "Twelve Data (NVDA · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 125.73,
+      "changePct": -1.03,
+      "attempts": [
+        "Twelve Data (NVDA · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.165Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "AMZN: 32 velas (1h) desde Twelve Data (AMZN · inc.) · Último cierre=253.67 (-0.57% vs vela ant.)",
+    "meta": {
+      "symbol": "AMZN",
+      "source": "Twelve Data (AMZN · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 253.67,
+      "changePct": -0.57,
+      "attempts": [
+        "Twelve Data (AMZN · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.182Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "GOOGL: 32 velas (1h) desde Twelve Data (GOOGL · inc.) · Último cierre=267.30 (-0.43% vs vela ant.)",
+    "meta": {
+      "symbol": "GOOGL",
+      "source": "Twelve Data (GOOGL · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 267.295,
+      "changePct": -0.43,
+      "attempts": [
+        "Twelve Data (GOOGL · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.201Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "META: 32 velas (1h) desde Twelve Data (META · inc.) · Último cierre=681.73 (-0.34% vs vela ant.)",
+    "meta": {
+      "symbol": "META",
+      "source": "Twelve Data (META · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 681.73,
+      "changePct": -0.34,
+      "attempts": [
+        "Twelve Data (META · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.220Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "TSLA: 32 velas (1h) desde Twelve Data (TSLA · inc.) · Último cierre=344.04 (-1.03% vs vela ant.)",
+    "meta": {
+      "symbol": "TSLA",
+      "source": "Twelve Data (TSLA · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 344.04,
+      "changePct": -1.03,
+      "attempts": [
+        "Twelve Data (TSLA · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:49:12.220Z",
+    "source": "GH_WORKER",
+    "category": "TD_RATE_PACING",
+    "message": "Pausa inteligente Twelve Data (65s) tras 7 consultas para respetar límite gratuito de 8/min antes de JPM",
+    "meta": null
+  },
+  {
+    "ts": "2026-12-11T16:50:17.032Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "JPM: 32 velas (1h) desde Twelve Data (JPM · inc.) · Último cierre=305.12 (-0.33% vs vela ant.)",
+    "meta": {
+      "symbol": "JPM",
+      "source": "Twelve Data (JPM · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 305.12,
+      "changePct": -0.33,
+      "attempts": [
+        "Twelve Data (JPM · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.081Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "V: 32 velas (1h) desde Twelve Data (V · inc.) · Último cierre=432.40 (+0.14% vs vela ant.)",
+    "meta": {
+      "symbol": "V",
+      "source": "Twelve Data (V · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 432.4,
+      "changePct": 0.14,
+      "attempts": [
+        "Twelve Data (V · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.101Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "XOM: 32 velas (1h) desde Twelve Data (XOM · inc.) · Último cierre=152.86 (+0.21% vs vela ant.)",
+    "meta": {
+      "symbol": "XOM",
+      "source": "Twelve Data (XOM · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 152.86,
+      "changePct": 0.21,
+      "attempts": [
+        "Twelve Data (XOM · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.121Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "SPY: 32 velas (1h) desde Twelve Data (SPY · inc.) · Último cierre=708.55 (-0.21% vs vela ant.)",
+    "meta": {
+      "symbol": "SPY",
+      "source": "Twelve Data (SPY · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 708.55,
+      "changePct": -0.21,
+      "attempts": [
+        "Twelve Data (SPY · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "CANDLES_LOADED",
+    "message": "QQQ: 32 velas (1h) desde Twelve Data (QQQ · inc.) · Último cierre=641.14 (-0.38% vs vela ant.)",
+    "meta": {
+      "symbol": "QQQ",
+      "source": "Twelve Data (QQQ · inc.)",
+      "fallbackUsed": false,
+      "lastClose": 641.14,
+      "changePct": -0.38,
+      "attempts": [
+        "Twelve Data (QQQ · inc.): OK (32 velas)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[AAPL] Precio=340.27 (-0.12%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [338.23..344.10] (a -1.11% de romper techo y +0.6% de romper suelo; vela -0.12%)",
+    "meta": {
+      "symbol": "AAPL",
+      "price": 340.27,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 2.7248297857142796,
+      "metrics": {
+        "candleChangePct": -0.12,
+        "bodyChangePct": -0.1,
+        "emaFast": 342.2551,
+        "emaSlow": 345.7518,
+        "emaSpreadPct": -1.01,
+        "priceVsEmaPct": -1.59,
+        "atrPct": 0.8,
+        "high4": 344.1,
+        "low4": 338.23,
+        "vsHigh4Pct": -1.11,
+        "vsLow4Pct": 0.6
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[MSFT] Precio=439.98 (-0.66%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [435.75..444.65] (a -1.05% de romper techo y +0.97% de romper suelo; vela -0.66%)",
+    "meta": {
+      "symbol": "MSFT",
+      "price": 439.975,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 4.215299928571434,
+      "metrics": {
+        "candleChangePct": -0.66,
+        "bodyChangePct": -0.63,
+        "emaFast": 443.8312,
+        "emaSlow": 451.613,
+        "emaSpreadPct": -1.72,
+        "priceVsEmaPct": -2.58,
+        "atrPct": 0.96,
+        "high4": 444.65,
+        "low4": 435.75,
+        "vsHigh4Pct": -1.05,
+        "vsLow4Pct": 0.97
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[NVDA] Precio=125.73 (-1.03%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [123.88..127.24] (a -1.19% de romper techo y +1.49% de romper suelo; vela -1.03%)",
+    "meta": {
+      "symbol": "NVDA",
+      "price": 125.73,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 2.2703880714285734,
+      "metrics": {
+        "candleChangePct": -1.03,
+        "bodyChangePct": -1.01,
+        "emaFast": 126.618,
+        "emaSlow": 128.2347,
+        "emaSpreadPct": -1.26,
+        "priceVsEmaPct": -1.95,
+        "atrPct": 1.81,
+        "high4": 127.24,
+        "low4": 123.88,
+        "vsHigh4Pct": -1.19,
+        "vsLow4Pct": 1.49
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[AMZN] Precio=253.67 (-0.57%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [249.19..255.89] (a -0.87% de romper techo y +1.8% de romper suelo; vela -0.57%)",
+    "meta": {
+      "symbol": "AMZN",
+      "price": 253.67,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 2.593994571428567,
+      "metrics": {
+        "candleChangePct": -0.57,
+        "bodyChangePct": -0.54,
+        "emaFast": 252.8178,
+        "emaSlow": 254.3807,
+        "emaSpreadPct": -0.61,
+        "priceVsEmaPct": -0.28,
+        "atrPct": 1.02,
+        "high4": 255.89,
+        "low4": 249.185,
+        "vsHigh4Pct": -0.87,
+        "vsLow4Pct": 1.8
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[GOOGL] Precio=267.30 (-0.43%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [262.13..272.80] (a -2.02% de romper techo y +1.97% de romper suelo; vela -0.43%)",
+    "meta": {
+      "symbol": "GOOGL",
+      "price": 267.295,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 3.404913999999995,
+      "metrics": {
+        "candleChangePct": -0.43,
+        "bodyChangePct": -0.37,
+        "emaFast": 270.6725,
+        "emaSlow": 275.5667,
+        "emaSpreadPct": -1.78,
+        "priceVsEmaPct": -3,
+        "atrPct": 1.27,
+        "high4": 272.8,
+        "low4": 262.135,
+        "vsHigh4Pct": -2.02,
+        "vsLow4Pct": 1.97
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[META] Precio=681.73 (-0.34%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [643.85..684.76] (a -0.44% de romper techo y +5.88% de romper suelo; vela -0.34%)",
+    "meta": {
+      "symbol": "META",
+      "price": 681.73,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 9.860323142857144,
+      "metrics": {
+        "candleChangePct": -0.34,
+        "bodyChangePct": -0.31,
+        "emaFast": 663.7942,
+        "emaSlow": 659.2604,
+        "emaSpreadPct": 0.69,
+        "priceVsEmaPct": 3.41,
+        "atrPct": 1.45,
+        "high4": 684.76,
+        "low4": 643.85,
+        "vsHigh4Pct": -0.44,
+        "vsLow4Pct": 5.88
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_SIGNAL",
+    "message": "[TSLA] Precio=344.04 (-1.03%) · Señal=SELL · Score=2.969 · Ruptura bajista de rango 4v (cierre -0.05% vs mín 344.20, vela -1.03%)",
+    "meta": {
+      "symbol": "TSLA",
+      "price": 344.04,
+      "signal": "SELL",
+      "score": 2.969,
+      "baseScore": 2.969,
+      "dynamicBoost": 0,
+      "atr": 4.773844000000005,
+      "metrics": {
+        "candleChangePct": -1.03,
+        "bodyChangePct": -1.02,
+        "emaFast": 347.1814,
+        "emaSlow": 350.9663,
+        "emaSpreadPct": -1.08,
+        "priceVsEmaPct": -1.97,
+        "atrPct": 1.39,
+        "high4": 352.795,
+        "low4": 344.2,
+        "vsHigh4Pct": -2.48,
+        "vsLow4Pct": -0.05
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[JPM] Precio=305.12 (-0.33%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [301.12..307.10] (a -0.64% de romper techo y +1.33% de romper suelo; vela -0.33%)",
+    "meta": {
+      "symbol": "JPM",
+      "price": 305.12,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 3.074329071428565,
+      "metrics": {
+        "candleChangePct": -0.33,
+        "bodyChangePct": -0.35,
+        "emaFast": 305.7931,
+        "emaSlow": 307.7055,
+        "emaSpreadPct": -0.62,
+        "priceVsEmaPct": -0.84,
+        "atrPct": 1.01,
+        "high4": 307.095,
+        "low4": 301.115,
+        "vsHigh4Pct": -0.64,
+        "vsLow4Pct": 1.33
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.141Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[V] Precio=432.40 (+0.14%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [425.42..434.01] (a -0.37% de romper techo y +1.64% de romper suelo; vela +0.14%)",
+    "meta": {
+      "symbol": "V",
+      "price": 432.4,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 2.904457142857138,
+      "metrics": {
+        "candleChangePct": 0.14,
+        "bodyChangePct": 0.15,
+        "emaFast": 432.134,
+        "emaSlow": 433.2774,
+        "emaSpreadPct": -0.26,
+        "priceVsEmaPct": -0.2,
+        "atrPct": 0.67,
+        "high4": 434.01,
+        "low4": 425.42,
+        "vsHigh4Pct": -0.37,
+        "vsLow4Pct": 1.64
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.142Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[XOM] Precio=152.86 (+0.21%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [152.27..161.44] (a -5.32% de romper techo y +0.39% de romper suelo; vela +0.21%)",
+    "meta": {
+      "symbol": "XOM",
+      "price": 152.86,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 1.5307221428571418,
+      "metrics": {
+        "candleChangePct": 0.21,
+        "bodyChangePct": 0.26,
+        "emaFast": 157.1445,
+        "emaSlow": 159.5791,
+        "emaSpreadPct": -1.53,
+        "priceVsEmaPct": -4.21,
+        "atrPct": 1,
+        "high4": 161.445,
+        "low4": 152.27,
+        "vsHigh4Pct": -5.32,
+        "vsLow4Pct": 0.39
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.142Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[SPY] Precio=708.55 (-0.21%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [701.80..710.31] (a -0.25% de romper techo y +0.96% de romper suelo; vela -0.21%)",
+    "meta": {
+      "symbol": "SPY",
+      "price": 708.55,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 5.974787142857159,
+      "metrics": {
+        "candleChangePct": -0.21,
+        "bodyChangePct": -0.19,
+        "emaFast": 708.3686,
+        "emaSlow": 711.9593,
+        "emaSpreadPct": -0.5,
+        "priceVsEmaPct": -0.48,
+        "atrPct": 0.84,
+        "high4": 710.31,
+        "low4": 701.8,
+        "vsHigh4Pct": -0.25,
+        "vsLow4Pct": 0.96
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.142Z",
+    "source": "GH_WORKER",
+    "category": "EVAL_HOLD",
+    "message": "[QQQ] Precio=641.14 (-0.38%) · Señal=HOLD · Score=0.000 · NO OPERAR · Dentro del rango 4v [631.67..643.96] (a -0.44% de romper techo y +1.5% de romper suelo; vela -0.38%)",
+    "meta": {
+      "symbol": "QQQ",
+      "price": 641.14,
+      "signal": "HOLD",
+      "score": 0,
+      "baseScore": 0,
+      "dynamicBoost": 0,
+      "atr": 7.128572857142866,
+      "metrics": {
+        "candleChangePct": -0.38,
+        "bodyChangePct": -0.37,
+        "emaFast": 639.2897,
+        "emaSlow": 641.0931,
+        "emaSpreadPct": -0.28,
+        "priceVsEmaPct": 0.01,
+        "atrPct": 1.11,
+        "high4": 643.96,
+        "low4": 631.67,
+        "vsHigh4Pct": -0.44,
+        "vsLow4Pct": 1.5
+      }
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.142Z",
+    "source": "GH_WORKER",
+    "category": "SCAN_SUMMARY",
+    "message": "Resumen escaneo (12 valores): 0 BUY, 1 SELL, 11 HOLD · Ganadora: TSLA (SELL · score 2.969)",
+    "meta": {
+      "evaluatedCount": 12,
+      "buyCount": 0,
+      "sellCount": 1,
+      "holdCount": 11,
+      "ranking": [
+        "#1 TSLA:SELL(2.969, -1.03%)",
+        "#2 AAPL:HOLD(0, -0.12%)",
+        "#3 MSFT:HOLD(0, -0.66%)",
+        "#4 NVDA:HOLD(0, -1.03%)",
+        "#5 AMZN:HOLD(0, -0.57%)",
+        "#6 GOOGL:HOLD(0, -0.43%)",
+        "#7 META:HOLD(0, -0.34%)",
+        "#8 JPM:HOLD(0, -0.33%)",
+        "#9 V:HOLD(0, +0.14%)",
+        "#10 XOM:HOLD(0, +0.21%)",
+        "#11 SPY:HOLD(0, -0.21%)",
+        "#12 QQQ:HOLD(0, -0.38%)"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.142Z",
+    "source": "GH_WORKER",
+    "category": "CANDIDATES_SELECTED",
+    "message": "Evaluando 1 candidato(s) para 5 hueco(s) libre(s): TSLA (SELL, score 2.969, precio 344.04)",
+    "meta": {
+      "slotsAvailable": 5,
+      "riskMode": "standard",
+      "preset": {
+        "riskPct": 0.01,
+        "maxDailyLossPct": 0.025,
+        "maxTradesPerDay": 5,
+        "slMult": 1.5,
+        "tpMult": 1.8,
+        "minNotional": 100
+      },
+      "equity": 1008.16
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.142Z",
+    "source": "GH_WORKER",
+    "category": "TRADE_OPEN",
+    "message": "APERTURA APROBADA (SELL) en TSLA: 1 acc. @ 343.99€ (nocional 344.04€, riesgo teórico 10.08€) · SL 351.15€ (-2.08%) / TP 331.10€ (+3.75%) · Score 2.969 · Coste est. 0.20€ (1.6% del TP bruto)",
+    "meta": {
+      "id": "GH-1797007817142-TSLA",
+      "openedAt": "2026-12-11T16:50:17.142Z",
+      "symbol": "TSLA",
+      "side": "SELL",
+      "qty": 1,
+      "entryPrice": 343.99,
+      "stopLoss": 351.15,
+      "takeProfit": 331.1,
+      "score": 2.969,
+      "reason": "Ruptura bajista de rango 4v (cierre -0.05% vs mín 344.20, vela -1.03%)",
+      "barsHeld": 0,
+      "maxBarsHold": 7,
+      "initiatedBy": "Giggo"
+    }
+  },
+  {
+    "ts": "2026-12-11T16:50:17.145Z",
+    "source": "GH_WORKER",
+    "category": "CYCLE_END",
+    "message": "Fin de ciclo OK · Posiciones abiertas al cerrar: 1/5 · Trades cerrados acumulados: 1",
+    "meta": {
+      "openCount": 1,
+      "maxConcurrent": 5,
+      "totalClosedTrades": 1,
+      "finishedAt": "2026-12-11T16:50:17.142Z"
+    }
   }
 ]

@@ -3,22 +3,23 @@ name: IslaritosFinantials Smart US Schedule Worker
 on:
   workflow_dispatch:
   schedule:
-    # === PLAN INTELIGENTE 800 CONSULTAS/DÍA TWELVE DATA (L-V SESIÓN US_NYSE) ===
-    # Horario invierno (CET = UTC+1): sesión US 15:30 - 22:00 CET (14:30 - 21:00 UTC)
-    # 1) Pre-market tardío (14:00 y 14:15 UTC = 15:00 y 15:15 CET) -> 2 pasadas
+    # === PLAN AUTOMÁTICO APERTURA WALL STREET + SESIÓN US_NYSE ===
+    # Apertura exacta Wall Street (09:30 ET) en verano EDT (13:30 UTC) e invierno EST (14:30 UTC) + respaldo +8 min
+    - cron: '30,38 13 * * 1-5'
+    - cron: '30,38 14 * * 1-5'
+    # Pre-market tardío y apertura alta volatilidad (cada 5 min)
     - cron: '0,15 14 * * 1-5'
-    # 2) Apertura Wall Street alta volatilidad (14:30 - 16:30 UTC = 15:30 - 17:30 CET, cada 5 min) -> 24 pasadas
-    - cron: '30,35,40,45,50,55 14 * * 1-5'
+    - cron: '35,40,45,50,55 14 * * 1-5'
     - cron: '*/5 15 * * 1-5'
     - cron: '0,5,10,15,20,25 16 * * 1-5'
-    # 3) Mediodía americano (16:30 - 19:30 UTC = 17:30 - 20:30 CET, cada 15 min) -> 12 pasadas
+    # Mediodía americano (cada 15 min)
     - cron: '30,45 16 * * 1-5'
     - cron: '*/15 17-18 * * 1-5'
     - cron: '0,15 19 * * 1-5'
-    # 4) Cierre Wall Street (19:30 - 21:00 UTC = 20:30 - 22:00 CET, cada 10 min) -> 9 pasadas
+    # Cierre Wall Street (19:30 - 21:02 UTC)
     - cron: '30,40,50 19 * * 1-5'
     - cron: '*/10 20 * * 1-5'
-    # Total = 47 pasadas x 15 empresas = 705 consultas/día (95 de margen bajo el límite de 800/día)
+    - cron: '2 21 * * 1-5'
 
 permissions:
   contents: write

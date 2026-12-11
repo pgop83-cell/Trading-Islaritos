@@ -94,7 +94,21 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); white-space: nowrap; }
-    pre { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; margin: 0; }
+    /* Fix v1.9.5 (UI): panel en columna con orden explícito y títulos de sección */
+.dash-flow { display: flex; flex-direction: column; }
+.dash-kpis { order: 1; }
+.dash-now { order: 20; }
+.dash-open { order: 31; }
+.dash-market { order: 41; }
+.dash-rank { order: 51; }
+.dash-closed { order: 61; }
+.dash-log { order: 71; }
+.sec-title { margin: 8px 2px 10px; font-size: 1.05rem; color: var(--text); border-left: 4px solid var(--accent); padding-left: 10px; }
+.sec-title span { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); }
+.dash-kpis .card:nth-child(-n+4) { border-top: 3px solid var(--accent); }
+.dash-open { border-color: var(--accent); }
+.dash-now { border-left: 4px solid var(--accent); }
+pre { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; margin: 0; }
     .login-overlay { position: fixed; inset: 0; background: rgba(7, 10, 16, 0.96); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .login-card { width: 100%; max-width: 420px; }
     .hidden { display: none !important; }
@@ -574,9 +588,11 @@
       </div>
     </section>
 
-    <div id="tabDashboard">
+    <div id="tabDashboard" class="dash-flow">
+    <!-- Fix v1.9.5 (UI): el panel se reordena con CSS (order) sin tocar IDs/JS: 1) Cartera 2) Qué pasa ahora 3) Posiciones 4) Mercado 5) Ranking 6) Cerradas 7) Registro -->
+    <h3 class="sec-title" style="order:0;">💼 Mi cartera <span>Dinero, resultado y rendimiento</span></h3>
     <!-- Barra inmediata de preguntas clave -->
-    <div class="card">
+    <div class="card dash-now">
       <h2>
         <span>Lectura Rápida: ¿Qué Está Pasando Ahora Mismo?</span>
         <span class="small">Pulso visual: <strong id="pulseCounter">0</strong> · Fin de vela en: <strong id="nextCandleCountdown">--:--</strong></span>
@@ -607,7 +623,8 @@
     </div>
 
     <!-- Ventana de Situación de Vela y Tramo por Empresa (Datos Reales de Vela, sin ruido aleatorio) -->
-    <div class="card">
+    <h3 class="sec-title" style="order:40;">🕯️ Mercado y empresa seleccionada <span>Vela actual y tramo reciente</span></h3>
+    <div class="card dash-market">
       <h2>
         <span>Situación de Vela y Tramo por Empresa (Datos Reales de Mercado)</span>
         <span class="small">Selecciona una empresa de la cinta para analizar su vela actual y el tramo reciente</span>
@@ -711,7 +728,7 @@
       </div>
     </div>
 
-    <div class="grid-4">
+    <div class="grid-4 dash-kpis">
       <div class="card"><div class="kpi-label">Estado Actual Cartera</div><div id="kpiEquity" class="kpi-value">-- €</div><div id="kpiCashAvail" class="small">Capital base: -- €</div></div>
       <div class="card"><div class="kpi-label">Resultado Neto Cerrado</div><div id="kpiNetPnl" class="kpi-value">-- €</div><div id="kpiReturn" class="small">Retorno: -- %</div></div>
       <div class="card"><div class="kpi-label">Posiciones en Juego / Cerradas</div><div id="kpiCounts" class="kpi-value">0 / 0</div><div id="kpiOpenCount" class="small">Capital comprometido: 0.00 €</div></div>
@@ -724,7 +741,8 @@
     </div>
 
     <!-- Tabla de Posiciones Abiertas Actualmente (En Juego: 1 a 15+) -->
-    <div class="card">
+    <h3 class="sec-title" style="order:30;">📌 Posiciones en juego <span>Lo que está abierto ahora</span></h3>
+    <div class="card dash-open">
       <h2>
         <span>Posiciones Abiertas Actualmente (En Juego — 1 a 15 Acciones/Órdenes)</span>
         <span class="small">Cuenta atrás próxima evaluación: <strong id="openTableCountdown">--:--</strong></span>
@@ -753,7 +771,8 @@
     </div>
 
     <!-- Tabla de Evaluación Multi-Empresa (10 a 15 Valores) -->
-    <div class="card">
+    <h3 class="sec-title" style="order:50;">🏆 Ranking de oportunidades <span>Qué ve el motor en cada empresa</span></h3>
+    <div class="card dash-rank">
       <h2>
         <span>Evaluación Multi-Empresa (Ranking de Oportunidades del Último Ciclo)</span>
         <span class="small" id="watchlistCountBadge">0 empresas configuradas</span>
@@ -779,7 +798,8 @@
     </div>
 
     <!-- Historial de Compras y Ventas Realizadas (Cerradas) -->
-    <div class="card">
+    <h3 class="sec-title" style="order:60;">🧾 Operaciones cerradas <span>Resultado de cada compra/venta</span></h3>
+    <div class="card dash-closed">
       <h2>Compras y Ventas Realizadas (Historial Cerrado)</h2>
       <div id="portfolioActionSummary" class="box-status small">
         Cargando historial de operaciones cerradas...
@@ -804,7 +824,8 @@
       </div>
     </div>
 
-    <div class="card">
+    <h3 class="sec-title" style="order:70;">🛠️ Registro técnico <span>Diagnóstico del worker (para revisar fallos)</span></h3>
+    <div class="card dash-log">
       <h2>
         <span>Registro Detallado de Actividad y Diagnóstico del Worker</span>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
@@ -1998,13 +2019,22 @@
       const dayOpen = Number(meta.regularMarketOpen ?? opens[0] ?? prevClose);
       const changePct = prevClose > 0 ? ((liveP - prevClose) / prevClose) * 100 : 0;
 
+      // Fix v1.9.5 (moneda): el worker guarda todo en EUR; la cotización USD de Yahoo se convierte con el tipo de state.fx
+      const fxRate = Number(currentState?.fx?.rate);
+      const fxM = (market === 'US_NYSE' && Number.isFinite(fxRate) && fxRate > 0) ? 1 / fxRate : 1;
+
       return {
         symbol: sym,
-        price: Number(liveP.toFixed(4)),
-        prevClose: Number(prevClose.toFixed(4)),
-        open: Number(dayOpen.toFixed(4)),
-        high: Number(dayHigh.toFixed(4)),
-        low: Number(dayLow.toFixed(4)),
+        // price: Number(liveP.toFixed(4)),
+        // prevClose: Number(prevClose.toFixed(4)),
+        // open: Number(dayOpen.toFixed(4)),
+        // high: Number(dayHigh.toFixed(4)),
+        // low: Number(dayLow.toFixed(4)),
+        price: Number((liveP * fxM).toFixed(4)),
+        prevClose: Number((prevClose * fxM).toFixed(4)),
+        open: Number((dayOpen * fxM).toFixed(4)),
+        high: Number((dayHigh * fxM).toFixed(4)),
+        low: Number((dayLow * fxM).toFixed(4)),
         changePct: Number(changePct.toFixed(2)),
         updatedAt: Date.now(),
         source: 'Yahoo Live'

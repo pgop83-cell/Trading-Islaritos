@@ -1,5 +1,7 @@
 const CACHE_NAME = 'islaritos-finantials-v1.9.5';
-const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
+// const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
+// Fix v1.9.5: se añaden los iconos PNG del manifest
+const ASSETS = ['./', './index.html', './manifest.json', './sw.js', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

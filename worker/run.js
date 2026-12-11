@@ -3,6 +3,9 @@ const path = require('path');
 // [1] ARRIBA DEL TODO: guarda de franja horaria y deduplicación para ejecuciones automáticas
 const {
   getNewYorkClock,
+  // shouldSkipDuplicateSlot,
+  // Fix v1.9.5: se importan ambas guardas; run.js usa shouldSkipOutOfSessionSlot y shouldSkipDuplicateSlot
+  shouldSkipOutOfSessionSlot,
   shouldSkipDuplicateSlot,
   markSlotEvaluated
 } = require('./schedule-guard');
@@ -31,6 +34,42 @@ const RISK_PRESETS = {
   small_capital: { riskPct: 0.010, maxDailyLossPct: 0.020, maxTradesPerDay: 3, slMult: 1.25, tpMult: 2.0, minNotional: 120 }
 };
 
+// Fix v1.9.5 (moneda): el capital está en EUR; las acciones de EE.UU. cotizan en USD, así que se convierten a EUR.
+// fxEurPerUsd = EUR por 1 USD (1 para mercados en EUR). Las velas convertidas llevan ccy:'EUR'.
+const FX_FALLBACK_EURUSD = Number(process.env.EURUSD_FALLBACK || 1.15);
+let fxEurPerUsd = 1;
+
+function fxApply(value, market) {
+  return market === 'US_NYSE' ? Number((Number(value) * fxEurPerUsd).toFixed(4)) : Number(value);
+}
+
+function tagCandlesCcy(candles, market) {
+  if (market !== 'US_NYSE') return candles;
+  return candles.map(c => ({ ...c, ccy: 'EUR' }));
+}
+
+async function getEurUsdRate(state, logs) {
+  try {
+    const url = 'https://query1.finance.yahoo.com/v8/finance/chart/EURUSD%3DX?interval=1h&range=5d';
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.9.5)', 'Accept': 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const result = data?.chart?.result?.[0];
+    const closes = (result?.indicators?.quote?.[0]?.close || []).filter(v => v != null);
+    const rate = Number(result?.meta?.regularMarketPrice ?? closes.at(-1));
+    if (!Number.isFinite(rate) || rate < 0.5 || rate > 2) throw new Error(`tipo fuera de rango (${rate})`);
+    return { rate, source: 'Yahoo Finance (EURUSD=X)' };
+  } catch (err) {
+    const cached = Number(state?.fx?.rate);
+    if (Number.isFinite(cached) && cached >= 0.5 && cached <= 2) {
+      appendLog(logs, 'FX_FALLBACK', `EUR/USD: fallo al consultar Yahoo (${err.message}); se usa el último tipo guardado ${cached}`);
+      return { rate: cached, source: 'último tipo guardado' };
+    }
+    appendLog(logs, 'FX_FALLBACK', `EUR/USD: fallo al consultar Yahoo (${err.message}) y sin tipo guardado; se usa el valor por defecto ${FX_FALLBACK_EURUSD}`);
+    return { rate: FX_FALLBACK_EURUSD, source: 'valor por defecto' };
+  }
+}
+
 function readJson(filePath, fallback) {
   try {
     if (!fs.existsSync(filePath)) return { data: fallback, ok: false, missing: true };
@@ -56,9 +95,10 @@ function appendLog(logs, category, message, meta = null) {
   if (logs.length > 800) logs.splice(0, logs.length - 800);
 }
 
-async function submitAlpacaBracketOrder(pos) {
+async function submitAlpacaBracketOrder(pos, usdPerEur = 1) {
   if (!ALPACA_KEY || !ALPACA_SECRET) return null;
   try {
+    // Fix v1.9.5 (moneda): pos.* está en EUR; Alpaca opera en USD, se convierte de vuelta
     const body = {
       symbol: pos.symbol,
       qty: String(pos.qty),
@@ -66,8 +106,10 @@ async function submitAlpacaBracketOrder(pos) {
       type: 'market',
       time_in_force: 'day',
       order_class: 'bracket',
-      take_profit: { limit_price: Number(pos.takeProfit).toFixed(2) },
-      stop_loss: { stop_price: Number(pos.stopLoss).toFixed(2) }
+      // take_profit: { limit_price: Number(pos.takeProfit).toFixed(2) },
+      // stop_loss: { stop_price: Number(pos.stopLoss).toFixed(2) }
+      take_profit: { limit_price: (Number(pos.takeProfit) * usdPerEur).toFixed(2) },
+      stop_loss: { stop_price: (Number(pos.stopLoss) * usdPerEur).toFixed(2) }
     };
     const res = await fetch(`${ALPACA_BASE_URL}/v2/orders`, {
       method: 'POST',
@@ -150,7 +192,9 @@ function generateSyntheticCandles(prevCandles, symbol, timeframe, market, count 
     : [];
 
   if (!candles.length) {
-    let price = seedPrices[upper] || (market === 'ES_BME' ? 12.50 : 250.0);
+    // let price = seedPrices[upper] || (market === 'ES_BME' ? 12.50 : 250.0);
+    // Fix v1.9.5 (moneda): las semillas de EE.UU. están en USD
+    let price = fxApply(seedPrices[upper] || (market === 'ES_BME' ? 12.50 : 250.0), market);
     const stepMs = timeframe === '2h' ? 2 * 3600 * 1000 : 3600 * 1000;
     const now = Date.now();
     for (let i = count; i > 0; i--) {
@@ -173,7 +217,8 @@ function generateSyntheticCandles(prevCandles, symbol, timeframe, market, count 
     candles.push({ symbol: upper, timeframe, market, timestamp: new Date().toISOString(), open, high, low, close });
     candles = candles.slice(-32);
   }
-  return candles;
+  // return candles;
+  return tagCandlesCcy(candles, market);
 }
 
 function aggregateTo2hCandles(candles1h) {
@@ -232,10 +277,15 @@ async function fetchYahooCandles(symbol, timeframe, market) {
       timeframe: '1h',
       market,
       timestamp: new Date(timestamps[i] * 1000).toISOString(),
-      open: Number(Number(o).toFixed(4)),
-      high: Number(Number(h).toFixed(4)),
-      low: Number(Number(l).toFixed(4)),
-      close: Number(Number(c).toFixed(4))
+      // open: Number(Number(o).toFixed(4)),
+      // high: Number(Number(h).toFixed(4)),
+      // low: Number(Number(l).toFixed(4)),
+      // close: Number(Number(c).toFixed(4))
+      // Fix v1.9.5 (moneda): USD -> EUR en mercados de EE.UU.
+      open: fxApply(o, market),
+      high: fxApply(h, market),
+      low: fxApply(l, market),
+      close: fxApply(c, market)
     });
   }
 
@@ -245,7 +295,8 @@ async function fetchYahooCandles(symbol, timeframe, market) {
   if (parsed.length < 15) {
     throw new Error(`Velas insuficientes (${parsed.length})`);
   }
-  return { candles: parsed.slice(-32), source: `Yahoo Finance (${yahooTicker})` };
+  // return { candles: parsed.slice(-32), source: `Yahoo Finance (${yahooTicker})` };
+  return { candles: tagCandlesCcy(parsed.slice(-32), market), source: `Yahoo Finance (${yahooTicker})` };
 }
 
 function sleepMs(ms) {
@@ -281,12 +332,19 @@ async function fetchTwelveDataCandles(symbol, timeframe, market, prevCandles = [
     timeframe,
     market,
     timestamp: new Date(v.datetime.replace(' ', 'T') + 'Z').toISOString(),
-    open: Number(v.open),
-    high: Number(v.high),
-    low: Number(v.low),
-    close: Number(v.close)
+    // open: Number(v.open),
+    // high: Number(v.high),
+    // low: Number(v.low),
+    // close: Number(v.close)
+    // Fix v1.9.5 (moneda): USD -> EUR en mercados de EE.UU.
+    open: fxApply(v.open, market),
+    high: fxApply(v.high, market),
+    low: fxApply(v.low, market),
+    close: fxApply(v.close, market)
   }));
-  const merged = hasWarmCache ? mergeCandlesSeries(prevCandles, sliced, 32) : sliced;
+  const slicedEur = tagCandlesCcy(sliced, market);
+  // const merged = hasWarmCache ? mergeCandlesSeries(prevCandles, sliced, 32) : sliced;
+  const merged = hasWarmCache ? mergeCandlesSeries(prevCandles, slicedEur, 32) : slicedEur;
   return { candles: merged, source: `Twelve Data (${querySymbol}${hasWarmCache ? ' · inc.' : ''})` };
 }
 
@@ -695,8 +753,9 @@ async function run() {
   writeJson(STATE_PATH, state);
 
   // [2] AL INICIO DEL CICLO: evita repetir apertura/señal en la misma franja o fuera de hora US_NYSE
-  const nyClock = getNewYorkClock();
-  const forceManual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  // const nyClock = getNewYorkClock();
+  // const forceManual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  // Fix v1.9.5: nyClock y forceManual ya están declarados arriba (redeclaración = SyntaxError)
   const scheduleGuard = shouldSkipDuplicateSlot(state, nyClock, forceManual);
   if (market === 'US_NYSE' && scheduleGuard.skip && openPositions.length === 0) {
     appendLog(logs, 'SKIP_SLOT', scheduleGuard.reason, { nyClock, slotKey: nyClock.slotKey });
@@ -731,6 +790,26 @@ async function run() {
   }
 
   // 2. Carga de velas con trazabilidad de fuente y posibles errores
+  // Fix v1.9.5 (moneda): tipo EUR/USD para convertir precios de EE.UU. a EUR (capital en EUR)
+  if (market === 'US_NYSE') {
+    const fx = await getEurUsdRate(state, logs);
+    fxEurPerUsd = 1 / fx.rate;
+    state.fx = { pair: 'EURUSD', rate: Number(fx.rate.toFixed(5)), updatedAt: new Date().toISOString(), source: fx.source };
+    appendLog(logs, 'FX_RATE', `Tipo EUR/USD = ${fx.rate.toFixed(4)} (${fx.source}); precios de EE.UU. convertidos a EUR`);
+    // Posiciones abiertas heredadas (guardadas en USD): se convierten una sola vez a EUR
+    for (const p of openPositions) {
+      if (p.ccy !== 'EUR') {
+        p.entryPrice = Number((Number(p.entryPrice) * fxEurPerUsd).toFixed(2));
+        p.stopLoss = Number((Number(p.stopLoss) * fxEurPerUsd).toFixed(2));
+        p.takeProfit = Number((Number(p.takeProfit) * fxEurPerUsd).toFixed(2));
+        p.ccy = 'EUR';
+        p.fxMigratedAt = new Date().toISOString();
+        appendLog(logs, 'FX_MIGRATE_POSITION', `${p.symbol}: posición abierta heredada convertida de USD a EUR (tipo ${fx.rate.toFixed(4)}): entrada ${p.entryPrice}€ · SL ${p.stopLoss}€ · TP ${p.takeProfit}€`);
+      }
+    }
+  } else {
+    fxEurPerUsd = 1;
+  }
   const candlesBySymbol = {};
   const symbolsToFetch = [...new Set([
     ...watchlist,
@@ -738,7 +817,10 @@ async function run() {
   ])];
 
   for (const sym of symbolsToFetch) {
-    const prev = state.candlesBySymbol?.[sym] || (state.lastCandles?.at(-1)?.symbol === sym ? state.lastCandles : []);
+    // const prev = state.candlesBySymbol?.[sym] || (state.lastCandles?.at(-1)?.symbol === sym ? state.lastCandles : []);
+    let prev = state.candlesBySymbol?.[sym] || (state.lastCandles?.at(-1)?.symbol === sym ? state.lastCandles : []);
+    // Caché antigua en USD (sin ccy:'EUR'): se descarta para no mezclar monedas
+    if (market === 'US_NYSE' && Array.isArray(prev) && prev.length && prev.at(-1)?.ccy !== 'EUR') prev = [];
     const fetchInfo = await loadSymbolCandles(sym, timeframe, market, prev, logs);
     candlesBySymbol[sym] = fetchInfo.candles;
     for (const c of candlesBySymbol[sym]) {
@@ -772,18 +854,47 @@ async function run() {
     let exitPrice = null;
     let exitReason = null;
 
-    if (lastCandle) {
+    // Fix v1.9.5 (rentabilidad): SL/TP solo con precio posterior a la entrada. Las velas con inicio posterior a la apertura
+    // usan su rango completo; la vela que contiene la apertura (incluye precio anterior a entrar) solo se evalúa con su cierre actual.
+    const openedMs = Date.parse(pos.openedAt) || 0;
+    const checkTouch = (hi, lo) => {
       if (isBuy) {
-        if (lastCandle.low <= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
-        else if (lastCandle.high >= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
+        if (lo <= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
+        else if (hi >= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
       } else {
-        if (lastCandle.high >= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
-        else if (lastCandle.low <= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
+        if (hi >= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
+        else if (lo <= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
       }
+    };
+    for (const c of symCandles) {
+      if (!(Date.parse(c.timestamp) > openedMs)) continue;
+      checkTouch(Number(c.high), Number(c.low));
+      if (exitPrice !== null) break;
     }
+    if (exitPrice === null && lastCandle && !(Date.parse(lastCandle.timestamp) > openedMs)) {
+      checkTouch(Number(lastCandle.close), Number(lastCandle.close));
+    }
+    // if (lastCandle) {
+    //   if (isBuy) {
+    //     if (lastCandle.low <= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
+    //     else if (lastCandle.high >= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
+    //   } else {
+    //     if (lastCandle.high >= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
+    //     else if (lastCandle.low <= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
+    //   }
+    // }
 
-    const nextBarsHeld = (pos.barsHeld || 0) + 1;
-    pos.barsHeld = nextBarsHeld;
+    // const nextBarsHeld = (pos.barsHeld || 0) + 1;
+    // pos.barsHeld = nextBarsHeld;
+    // Fix v1.9.5 (rentabilidad): barsHeld contaba ejecuciones del worker (cada 5 min) y no velas; ahora solo suma velas nuevas
+    const lastBarTs = lastCandle ? String(lastCandle.timestamp) : null;
+    if (pos.lastBarTs === undefined) {
+      pos.lastBarTs = lastBarTs; // posición heredada: se toma la vela actual como referencia sin sumar
+    } else if (lastBarTs && lastBarTs !== pos.lastBarTs) {
+      pos.barsHeld = (pos.barsHeld || 0) + 1;
+      pos.lastBarTs = lastBarTs;
+    }
+    pos.barsHeld = pos.barsHeld || 0;
     if (!exitPrice && (pos.barsHeld >= maxBarsHold || clock.minsToClose <= 10)) {
       exitPrice = lastCandle ? lastCandle.close : pos.entryPrice;
       exitReason = pos.barsHeld >= maxBarsHold ? 'MAX_BARS_HOLD' : 'INTRADAY_CLOSE';
@@ -974,7 +1085,10 @@ async function run() {
         if (qty < 1) {
           appendLog(logs, 'CAPITAL_SKIP', `${pick.symbol}: DESCARTADA · Saldo disponible insuficiente (${allowedNotional.toFixed(2)}€ libres de ${maxPortfolioBudget.toFixed(2)}€) para comprar al menos 1 acción a ${Number(pick.price).toFixed(2)}€ (qtyPorRiesgo=${rawQtyByRisk}, allowSingleShare=${allowSingleIfFits})`, {
             symbol: pick.symbol, price: pick.price, equity: maxPortfolioBudget, currentCommitted: Number(currentCommitted.toFixed(2)),
-            allowedNotional: Number(allowedNotional.toFixed(2)), rawQtyByRisk, allowSingleShareIfFits
+            allowedNotional: Number(allowedNotional.toFixed(2)), rawQtyByRisk,
+            // allowSingleShareIfFits
+            // Fix v1.9.5: la variable se llama allowSingleIfFits; la forma abreviada lanzaba ReferenceError y abortaba el worker
+            allowSingleShareIfFits: allowSingleIfFits
           });
           continue;
         }
@@ -1016,12 +1130,15 @@ async function run() {
             score: pick.score,
             reason: pick.reason,
             barsHeld: 0,
+            lastBarTs: (candlesBySymbol[pick.symbol] || []).at(-1)?.timestamp ? String(candlesBySymbol[pick.symbol].at(-1).timestamp) : null,
             maxBarsHold,
-            initiatedBy: activeOperator
+            initiatedBy: activeOperator,
+            ccy: 'EUR'
           };
 
           if (ALPACA_KEY && ALPACA_SECRET) {
-            const alpacaRes = await submitAlpacaBracketOrder(newPos);
+            // const alpacaRes = await submitAlpacaBracketOrder(newPos);
+            const alpacaRes = await submitAlpacaBracketOrder(newPos, market === 'US_NYSE' ? 1 / fxEurPerUsd : 1);
             if (alpacaRes) {
               newPos.brokerOrder = alpacaRes;
               appendLog(logs, alpacaRes.ok ? 'ALPACA_ORDER' : 'ALPACA_ERROR',
@@ -1099,7 +1216,7 @@ async function run() {
     actionSummary: resolvedActionLabel,
     openPositionsCount: openPositions.length
   };
-  Object.assign(state, markSlotEvaluated(state, nyClock));
+  // Object.assign(state, markSlotEvaluated(state, nyClock)); // Fix v1.9.5: llamada duplicada (idempotente), se mantiene la de [3]
   // [3] AL FINAL DEL CICLO: registra la franja evaluada para no duplicar en el cron de respaldo
   Object.assign(state, markSlotEvaluated(state, nyClock));
   delete state.historyBySymbol;
@@ -1124,7 +1241,16 @@ async function run() {
   }
 }
 
-run().catch(err => {
-  console.error('Error fatal en worker:', err);
-  process.exit(1);
-});
+// run().catch(err => {
+//   console.error('Error fatal en worker:', err);
+//   process.exit(1);
+// });
+// Fix v1.9.5: permite reutilizar el motor desde tools/backtest.js sin ejecutar el worker al importarlo
+if (require.main === module) {
+  run().catch(err => {
+    console.error('Error fatal en worker:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = { evaluateStrategy, calcEMA, calcATR, RISK_PRESETS };

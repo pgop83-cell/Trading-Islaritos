@@ -67,6 +67,17 @@ function shouldSkipOutOfSessionSlot(state, clock, forceManual = false) {
   return { skip: false, isOpeningAlreadyDone: false, reason: 'OK' };
 }
 
+// Fix v1.9.5: función que run.js importaba pero no existía; evita repetir la misma franja (p. ej. cron de respaldo de apertura)
+function shouldSkipDuplicateSlot(state, clock, forceManual = false) {
+  if (forceManual) {
+    return { skip: false, reason: 'Ejecución manual forzada (workflow_dispatch)' };
+  }
+  if (state && state.lastEvaluatedSlotKey && state.lastEvaluatedSlotKey === clock.slotKey) {
+    return { skip: true, reason: `Franja ${clock.slotKey} ya evaluada; ejecución duplicada omitida para ahorrar cuota API` };
+  }
+  return { skip: false, reason: 'OK' };
+}
+
 function markSlotEvaluated(state, clock) {
   const next = {
     ...state,
@@ -84,5 +95,6 @@ function markSlotEvaluated(state, clock) {
 module.exports = {
   getNewYorkClock,
   shouldSkipOutOfSessionSlot,
+  shouldSkipDuplicateSlot,
   markSlotEvaluated
 };

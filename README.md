@@ -1,11 +1,15 @@
-# IslaritosFinantials v1.9.1 — Desglose Completo en Posiciones Abiertas (Base 100%, Perspectiva en Euros y Motivo de Entrada)
+# IslaritosFinantials v1.9.4 — Plan Inteligente 800 Consultas/Día + Control Anti-Límite 8/min
 
-## Novedades de la versión v1.9.1 (Solo Código — Persistencia Intacta)
+## Novedades de la versión v1.9.4 (Solo Código — Persistencia Intacta)
 
-Siguiendo la regla de persistencia blindada desde v1.8.0, este ZIP **no incluye `worker/data/`**, por lo que tus posiciones actuales (como `GOOGL`), tu histórico por empresa (`company_history.json`) y el libro mayor (`user_ledger.json`) permanecen intactos al subir los archivos.
-
-### Qué se añade en la tabla *Posiciones Abiertas Actualmente*:
-1. **Precio Compra / Entrada:** Muestra el precio unitario de compra/entrada y el importe total comprometido en la posición.
-2. **Estado Actual con Porcentaje Base 100%:** Indica la cotización vigente, la ganancia o pérdida latente en euros y el índice porcentual sobre base `100%` (por encima de `100.00%` si va en positivo, por debajo de `100.00%` si va en negativo).
-3. **Perspectiva de Ganancia / Pérdida en Euros y Base 100%:** Calcula automáticamente cuántos euros ganarías al alcanzar el *Take Profit* (`+XX.XX €` y su porcentaje `>100%`) y cuántos euros perderías si toca el *Stop Loss* (`-XX.XX €` y su porcentaje `<100%`).
-4. **Motivo Descriptivo de la Operación:** Guarda en `worker/run.js` y muestra en la tabla la explicación técnica exacta del porqué se abrió la orden (con respaldo automático desde el escaneo/logs para posiciones que ya estaban abiertas antes de actualizar).
+1. **Plan Programado Inteligente en Sesión EE.UU. (`.github/workflows/hourly-worker.yml`):**
+   - **47 pasadas diarias** de lunes a viernes repartidas según la actividad de Wall Street (~705 créditos/día para 15 empresas, dejando ~95 de margen bajo el límite gratuito de 800/día):
+     - **15:00 – 15:30 CET:** cada 15 min (pre-apertura).
+     - **15:30 – 17:30 CET:** cada 5 min (apertura de Wall Street).
+     - **17:30 – 20:30 CET:** cada 15 min (mediodía).
+     - **20:30 – 22:00 CET:** cada 10 min (cierre de sesión).
+2. **Control Anti-Bloqueo 8 Peticiones/Minuto (`worker/run.js`):**
+   - El worker lanza las primeras **7 empresas**, hace una pausa automática de **65 segundos** y lanza las siguientes **7**, evitando caer en Yahoo Finance por superar el límite de 8 créditos/minuto de Twelve Data.
+   - Además, cuando ya existen velas guardadas en caché (`>= 26`), solo solicita las **4 velas más recientes** (`outputsize=4`) y las fusiona con el histórico.
+3. **Actualización sin parar el worker:**
+   - Gracias a `concurrency: group: islaritos-worker-state` y `git pull --rebase` en el workflow, puedes subir los archivos del ZIP directamente sin detener el worker ni perder tus posiciones abiertas (`state.json`, `logs.json`, `company_history.json`, `user_ledger.json`).

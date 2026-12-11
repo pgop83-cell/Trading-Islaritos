@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.9.1 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.9.4 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -137,7 +137,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.1) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.4) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -226,7 +226,7 @@
     .version-check-box.ok {
       border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
     }
-    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.1 === */
+    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.4 === */
     .market-session-bar {
       background: linear-gradient(180deg, #0b1629 0%, #08101f 100%);
       border-bottom: 1px solid #1e3a8a;
@@ -285,7 +285,7 @@
       .candle-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     }
 
-    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.1) === */
+    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.4) === */
     .nav-tabs {
       display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
       overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -451,7 +451,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.9.1)</h2>
+      <h2>Acceso a Cartera y Worker (v1.9.4)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -479,9 +479,10 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.9.1 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.9.4 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
+      <span id="liveQuotesBadge" class="badge badge-info">COTIZACIONES: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
     </div>
     <div class="row" style="flex:0 1 auto; min-width:250px;">
@@ -763,7 +764,12 @@
     <div class="card">
       <h2>
         <span>Registro Detallado de Actividad y Diagnóstico del Worker</span>
-        <span class="small" id="logsSummaryCount">0 entradas</span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="small" id="logsSummaryCount">0 entradas</span>
+          <button id="copyLogsBtn" type="button" class="primary" style="width:auto; padding:5px 10px; font-size:0.78rem;">📋 Copiar Log</button>
+          <button id="exportLogsTxtBtn" type="button" style="width:auto; padding:5px 10px; font-size:0.78rem;">⬇️ Exportar .TXT</button>
+          <button id="exportLogsJsonBtn" type="button" style="width:auto; padding:5px 10px; font-size:0.78rem;">⬇️ Exportar .JSON</button>
+        </div>
       </h2>
       <div class="row" style="margin-bottom:10px;">
         <select id="logFilterSelect" aria-label="Filtrar registro de actividad">
@@ -774,6 +780,7 @@
         </select>
         <input id="logSearchInput" type="text" placeholder="Filtrar por ticker (AAPL, NVDA...) o texto..." />
       </div>
+      <div id="copyLogsFeedback" class="small" style="margin-bottom:6px;"></div>
       <pre id="logsPre"></pre>
     </div>
     </div><!-- /#tabDashboard -->
@@ -1079,6 +1086,7 @@
         <h2>Control del Worker y Bóveda Cifrada del Perfil</h2>
         <div class="box-status">
           <div><strong>Estado en servidor (<code>worker/data/state.json</code>):</strong> <span id="workerEnabledText">--</span></div>
+          <div class="small" style="margin-top:4px;"><strong>Plan Inteligente Twelve Data (800/día):</strong> 47 pasadas programadas en sesión US (cada 5 min en apertura, cada 15 min al mediodía y cada 10 min al cierre) con pausa automática de 65s cada 7 empresas para no superar 8 req/min.</div>
           <div class="small" style="margin-top:4px;">Para guardar cambios de perfil o arrancar/parar el worker desde esta pantalla, pega una vez tu Personal Access Token de GitHub (con permiso <code>Contents: Read &amp; Write</code> y <code>Actions: Read &amp; Write</code>).</div>
         </div>
         <div class="row" style="margin-bottom:10px;">
@@ -1897,6 +1905,150 @@
       });
     }
 
+
+    // === MOTOR ONLINE EN TIEMPO REAL (COTIZACIONES + ESTADO SIN CACHÉ CDN) v1.9.4 ===
+    let liveQuotesMap = {};
+    let lastLiveQuotesFetchMs = 0;
+    let isFetchingQuotes = false;
+
+    function toYahooSymbol(sym, market) {
+      const clean = String(sym || '').trim().toUpperCase().split(':')[0];
+      if (!clean) return '';
+      if (market === 'ES_BME' && !clean.includes('.')) return `${clean}.MC`;
+      return clean;
+    }
+
+    async function fetchJsonWithCorsFallback(targetUrl) {
+      try {
+        const r = await fetch(targetUrl, { cache: 'no-store' });
+        if (r.ok) return await r.json();
+      } catch (_) {}
+      const proxy1 = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+      try {
+        const r1 = await fetch(proxy1, { cache: 'no-store' });
+        if (r1.ok) return await r1.json();
+      } catch (_) {}
+      const proxy2 = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+      const r2 = await fetch(proxy2, { cache: 'no-store' });
+      if (!r2.ok) throw new Error(`HTTP ${r2.status}`);
+      return await r2.json();
+    }
+
+    async function fetchSingleYahooQuote(sym, market) {
+      const ySym = toYahooSymbol(sym, market);
+      if (!ySym) return null;
+      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ySym)}?interval=1m&range=1d&_t=${Date.now()}`;
+      const data = await fetchJsonWithCorsFallback(url);
+      const res = data?.chart?.result?.[0];
+      const meta = res?.meta || {};
+      const quote = res?.indicators?.quote?.[0] || {};
+      const closes = Array.isArray(quote.close) ? quote.close.filter(v => v != null) : [];
+      const highs = Array.isArray(quote.high) ? quote.high.filter(v => v != null) : [];
+      const lows = Array.isArray(quote.low) ? quote.low.filter(v => v != null) : [];
+      const opens = Array.isArray(quote.open) ? quote.open.filter(v => v != null) : [];
+
+      const liveP = Number(meta.regularMarketPrice ?? closes.at(-1) ?? 0);
+      if (!liveP || Number.isNaN(liveP)) return null;
+      const prevClose = Number(meta.chartPreviousClose ?? meta.previousClose ?? opens[0] ?? liveP);
+      const dayHigh = Number(meta.regularMarketDayHigh ?? (highs.length ? Math.max(...highs) : liveP));
+      const dayLow = Number(meta.regularMarketDayLow ?? (lows.length ? Math.min(...lows) : liveP));
+      const dayOpen = Number(meta.regularMarketOpen ?? opens[0] ?? prevClose);
+      const changePct = prevClose > 0 ? ((liveP - prevClose) / prevClose) * 100 : 0;
+
+      return {
+        symbol: sym,
+        price: Number(liveP.toFixed(4)),
+        prevClose: Number(prevClose.toFixed(4)),
+        open: Number(dayOpen.toFixed(4)),
+        high: Number(dayHigh.toFixed(4)),
+        low: Number(dayLow.toFixed(4)),
+        changePct: Number(changePct.toFixed(2)),
+        updatedAt: Date.now(),
+        source: 'Yahoo Live'
+      };
+    }
+
+    async function refreshAllLiveQuotes(force = false) {
+      if (!currentState || !activeUser || isFetchingQuotes) return;
+      const now = Date.now();
+      if (!force && (now - lastLiveQuotesFetchMs) < 9000) return;
+      isFetchingQuotes = true;
+
+      const qBadge = document.getElementById('liveQuotesBadge');
+      try {
+        const mkt = currentState.market || 'US_NYSE';
+        const wl = Array.isArray(currentState.watchlist) && currentState.watchlist.length
+          ? currentState.watchlist
+          : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.US_NYSE);
+        const openSyms = getOpenPositionsList(currentState).map(p => String(p.symbol || '').toUpperCase()).filter(Boolean);
+        const allSyms = [...new Set([...openSyms, ...wl])];
+
+        const results = await Promise.allSettled(allSyms.map(s => fetchSingleYahooQuote(s, mkt)));
+        let okCount = 0;
+        results.forEach((r, idx) => {
+          if (r.status === 'fulfilled' && r.value) {
+            liveQuotesMap[allSyms[idx]] = r.value;
+            okCount += 1;
+          }
+        });
+        lastLiveQuotesFetchMs = Date.now();
+
+        if (qBadge) {
+          if (okCount > 0) {
+            const hhmmss = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            qBadge.textContent = `ONLINE: ${okCount}/${allSyms.length} VALORES · ${hhmmss}`;
+            qBadge.className = 'badge badge-on';
+          } else {
+            qBadge.textContent = 'COTIZACIONES: CACHÉ VELA';
+            qBadge.className = 'badge badge-warn';
+          }
+        }
+
+        if (okCount > 0 && currentState) {
+          renderServerData(currentState, window.__latestWorkerLogs || []);
+        }
+      } catch (e) {
+        if (qBadge) {
+          qBadge.textContent = 'COTIZACIONES: REINTENTANDO';
+          qBadge.className = 'badge badge-warn';
+        }
+      } finally {
+        isFetchingQuotes = false;
+      }
+    }
+
+    async function fetchRepoJsonDirect(filePath, fallback) {
+      const token = getGhToken();
+      const ts = Date.now();
+      // 1) Si hay token de GitHub, leer directo de la API Contents sin caché CDN de GitHub Pages
+      if (token) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${filePath}?ref=${BRANCH}&_t=${ts}`;
+          const res = await fetch(apiUrl, {
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (res.ok) {
+            const info = await res.json();
+            if (info && info.content) {
+              return JSON.parse(decodeURIComponent(escape(atob(info.content.replace(/\n/g, '')))));
+            }
+          }
+        } catch (_) {}
+      }
+      // 2) Fallback a raw.githubusercontent.com (también sin caché de GitHub Pages)
+      try {
+        const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${filePath}?t=${ts}`;
+        const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+        if (rawRes.ok) return await rawRes.json();
+      } catch (_) {}
+      // 3) Último respaldo: ruta relativa local
+      const locRes = await fetch(`./${filePath}?t=${ts}`, { cache: 'no-store' });
+      if (locRes.ok) return await locRes.json();
+      if (fallback !== undefined) return fallback;
+      throw new Error(`HTTP ${locRes.status}`);
+    }
+
     function getEvaluatedBoardItems(state) {
       const mkt = state?.market || 'US_NYSE';
       const wl = Array.isArray(state?.watchlist) && state.watchlist.length
@@ -1911,12 +2063,33 @@
 
       return orderedSymbols.map((sym, idx) => {
         const ev = evalMap.get(sym);
-        const candles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
+        const rawCandles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
+        const candles = rawCandles.map(c => ({ ...c }));
+        const liveQ = liveQuotesMap[sym];
+        if (liveQ && liveQ.price > 0) {
+          if (candles.length > 0) {
+            const last = candles[candles.length - 1];
+            last.close = liveQ.price;
+            last.high = Math.max(Number(last.high || liveQ.price), liveQ.price);
+            last.low = Math.min(Number(last.low || liveQ.price), liveQ.price);
+          } else {
+            candles.push({
+              symbol: sym,
+              timestamp: new Date().toISOString(),
+              open: liveQ.open || liveQ.price,
+              high: liveQ.high || liveQ.price,
+              low: liveQ.low || liveQ.price,
+              close: liveQ.price
+            });
+          }
+        }
         const lastC = candles.at(-1);
         const prevC = candles.length >= 2 ? candles[candles.length - 2] : lastC;
-        const price = Number(ev?.price ?? lastC?.close ?? 0);
+        const price = Number((liveQ && liveQ.price > 0) ? liveQ.price : (ev?.price ?? lastC?.close ?? 0));
         const refOpen = Number(lastC?.open ?? prevC?.close ?? price);
-        const pct = refOpen > 0 ? ((price - refOpen) / refOpen) * 100 : 0;
+        const pct = (liveQ && Number.isFinite(liveQ.changePct))
+          ? liveQ.changePct
+          : (refOpen > 0 ? ((price - refOpen) / refOpen) * 100 : 0);
         const high = candles.length ? Math.max(...candles.slice(-12).map(c => Number(c.high || c.close))) : price;
         const low = candles.length ? Math.min(...candles.slice(-12).map(c => Number(c.low || c.close))) : price;
         return {
@@ -1924,6 +2097,7 @@
           symbol: sym,
           name: ASSET_NAMES[sym] || sym,
           price,
+          isLive: Boolean(liveQ && liveQ.price > 0),
           pct,
           high,
           low,
@@ -2163,6 +2337,7 @@
       if (pEl) pEl.textContent = String(pulseCount);
       updateCountdownAndProgressBar();
       updateMarketSessionBar();
+      if (pulseCount % 10 === 0) refreshAllLiveQuotes(false);
 
       // Rotación automática solo si el usuario la activa explícitamente
       if (autoCycleBoard && currentState && (Date.now() - lastBoardSwitchMs) >= 8000) {
@@ -2308,18 +2483,12 @@
       if (!activeUser) return;
       const syncBadge = document.getElementById('syncBadge');
       try {
-        const ts = Date.now();
-        const [sRes, lRes, hRes, uRes] = await Promise.all([
-          fetch(`./${STATE_PATH}?t=${ts}`, { cache: 'no-store' }),
-          fetch(`./${LOGS_PATH}?t=${ts}`, { cache: 'no-store' }),
-          fetch(`./${COMPANY_HISTORY_PATH}?t=${ts}`, { cache: 'no-store' }),
-          fetch(`./${USER_LEDGER_PATH}?t=${ts}`, { cache: 'no-store' })
+        const [state, logs, compHist, userLedg] = await Promise.all([
+          fetchRepoJsonDirect(STATE_PATH),
+          fetchRepoJsonDirect(LOGS_PATH, []),
+          fetchRepoJsonDirect(COMPANY_HISTORY_PATH, { schemaVersion: '1.8.0', updatedAt: null, symbols: {} }),
+          fetchRepoJsonDirect(USER_LEDGER_PATH, { schemaVersion: '1.8.0', updatedAt: null, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] })
         ]);
-        if (!sRes.ok) throw new Error(`HTTP ${sRes.status}`);
-        const state = await sRes.json();
-        const logs = lRes.ok ? await lRes.json() : [];
-        const compHist = hRes.ok ? await hRes.json() : { schemaVersion: '1.8.0', updatedAt: null, symbols: {} };
-        const userLedg = uRes.ok ? await uRes.json() : { schemaVersion: '1.8.0', updatedAt: null, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] };
 
         currentCompanyHistory = compHist;
         currentUserLedger = userLedg;
@@ -2343,6 +2512,7 @@
 
         currentState = state;
         renderServerData(state, logs);
+        refreshAllLiveQuotes(false);
         if (!document.getElementById('tabHistory').classList.contains('hidden')) {
           renderCompanyHistoryTab(state);
         }
@@ -2465,10 +2635,13 @@
         doingDet.textContent = 'Pulsa "Ejecutar Worker en GitHub Ahora" o espera al cierre de vela.';
         actSum.textContent = 'Listo para correr en GitHub Actions.';
       } else {
-        doingEl.textContent = openList.length > 0 ? `Vigilando ${openList.length} pos. en juego` : `Buscando señal (${sig}) en ${symNow}`;
+        const cfgMaxConc = Math.max(1, Math.min(15, Number(state.maxConcurrentPositions || 1)));
+        const rawLastMsg = lastLog ? `[${lastLog.category}] ${lastLog.message}` : 'Activo y vigilando el mercado.';
+        const normalizedMsg = rawLastMsg.replace(/Posiciones abiertas al cerrar:\s*(\d+)\/\d+/g, `Posiciones abiertas: $1/${cfgMaxConc} (cupo config.)`);
+        doingEl.textContent = openList.length > 0 ? `Vigilando ${openList.length}/${cfgMaxConc} pos. en juego` : `Buscando señal (${sig}) en ${symNow}`;
         doingEl.className = 'kpi-value pos';
-        doingDet.textContent = lastLog ? `Último evento: ${lastLog.message}` : 'Evaluando velas y filtros de riesgo.';
-        actSum.textContent = lastLog ? `[${lastLog.category}] ${lastLog.message}` : 'Activo y vigilando el mercado.';
+        doingDet.textContent = lastLog ? `Cupo activo: ${openList.length}/${cfgMaxConc} · ${lastLog.message.replace(/Posiciones abiertas al cerrar:\s*(\d+)\/\d+/g, 'Posiciones: $1/' + cfgMaxConc)}` : 'Evaluando velas y filtros de riesgo.';
+        actSum.textContent = normalizedMsg;
       }
 
       const base = Number(state.initialCapital || 1000);
@@ -2478,10 +2651,22 @@
       const equity = compoundProfits ? (base + netPnl) : base;
       const retPct = base > 0 ? (netPnl / base) * 100 : 0;
 
-      document.getElementById('kpiEquity').textContent = `${equity.toFixed(2)} €`;
-      document.getElementById('kpiCashAvail').textContent = compoundProfits
-        ? `Base ${base.toFixed(2)} € · Beneficios sumados al capital`
-        : `Capital base fijo: ${base.toFixed(2)} €`;
+      // Calcular PnL latente en vivo de las posiciones abiertas con precios online
+      const totalLatentLive = openList.reduce((acc, p) => {
+        const sU = String(p.symbol || '').toUpperCase();
+        const lq = liveQuotesMap[sU];
+        const sc = state.candlesBySymbol?.[sU];
+        const cp = Array.isArray(sc) && sc.length ? Number(sc.at(-1).close) : Number(p.entryPrice);
+        const curP = (lq && lq.price > 0) ? Number(lq.price) : cp;
+        const diff = p.side === 'SELL' ? (Number(p.entryPrice) - curP) : (curP - Number(p.entryPrice));
+        return acc + diff * Number(p.qty || 0);
+      }, 0);
+      const liveTotalEquity = equity + totalLatentLive;
+
+      document.getElementById('kpiEquity').textContent = `${liveTotalEquity.toFixed(2)} €`;
+      document.getElementById('kpiCashAvail').innerHTML = openList.length > 0
+        ? `Consolidado: ${equity.toFixed(2)} € · Latente online: <strong class="${totalLatentLive >= 0 ? 'pos' : 'neg'}">${totalLatentLive >= 0 ? '+' : ''}${totalLatentLive.toFixed(2)} €</strong>`
+        : (compoundProfits ? `Base ${base.toFixed(2)} € · Beneficios sumados al capital` : `Capital base fijo: ${base.toFixed(2)} €`);
 
       const pnlEl = document.getElementById('kpiNetPnl');
       pnlEl.textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
@@ -2561,10 +2746,15 @@
       const stepHours = tfNow === '2h' ? 2 : 1;
       openTbody.innerHTML = openList.length > 0
         ? openList.map(p => {
-            const symCandles = state.candlesBySymbol?.[p.symbol];
+            const symUpper = String(p.symbol || '').toUpperCase();
+            const liveQ = liveQuotesMap[symUpper];
+            const symCandles = state.candlesBySymbol?.[symUpper];
             const candlePrice = Array.isArray(symCandles) && symCandles.length ? Number(symCandles.at(-1).close) : null;
-            const evalMatch = Array.isArray(state.lastEvaluations) ? state.lastEvaluations.find(e => e.symbol === p.symbol) : null;
-            const refPrice = candlePrice ?? (evalMatch ? Number(evalMatch.price) : (p.symbol === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice)));
+            const evalMatch = Array.isArray(state.lastEvaluations) ? state.lastEvaluations.find(e => e.symbol === symUpper) : null;
+            const refPrice = (liveQ && liveQ.price > 0)
+              ? Number(liveQ.price)
+              : (candlePrice ?? (evalMatch ? Number(evalMatch.price) : (symUpper === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice))));
+            const isLivePrice = Boolean(liveQ && liveQ.price > 0);
             const entryP = Number(p.entryPrice || 0);
             const qtyNum = Number(p.qty || 0);
             const totalCostBase = Math.max(0.01, entryP * qtyNum);
@@ -2602,7 +2792,7 @@
                 <td data-label="Cant."><strong>${qtyNum}</strong></td>
                 <td data-label="Precio Compra"><strong>${entryP.toFixed(2)} €</strong><br/><span class="small">Total: ${(entryP * qtyNum).toFixed(2)} €</span></td>
                 <td data-label="Estado (Base 100%)" class="${latentPnl >= 0 ? 'pos' : 'neg'}">
-                  ${refPrice.toFixed(2)} € (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)<br/>
+                  ${refPrice.toFixed(2)} € ${isLivePrice ? '<span class="badge badge-on" style="font-size:0.65rem;padding:1px 5px;">ONLINE</span>' : ''} (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)<br/>
                   <span class="${currentBase100Pct >= 100 ? 'margin-badge-pos' : 'margin-badge-neg'}">${currentBase100Pct.toFixed(2)}%</span>
                 </td>
                 <td data-label="Perspectiva € / %">
@@ -2629,12 +2819,18 @@
       const evalsTbody = document.getElementById('evalsTbody');
       evalsTbody.innerHTML = evals.length
         ? evals.map((ev, idx) => {
+            const symU = String(ev.symbol || '').toUpperCase();
+            const liveQ = liveQuotesMap[symU];
+            const dispPrice = (liveQ && liveQ.price > 0) ? Number(liveQ.price) : Number(ev.price || 0);
+            const liveTag = (liveQ && liveQ.price > 0)
+              ? ` <span class="${liveQ.changePct >= 0 ? 'pos' : 'neg'}" style="font-size:0.74rem;">(${liveQ.changePct >= 0 ? '+' : ''}${liveQ.changePct.toFixed(2)}%)</span>`
+              : '';
             const sigClass = ev.signal === 'BUY' ? 'pos' : (ev.signal === 'SELL' ? 'neg' : 'warn');
             return `
               <tr>
                 <td data-label="Ranking"><strong>#${idx + 1}</strong></td>
                 <td data-label="Empresa"><strong>${ev.symbol}</strong></td>
-                <td data-label="Precio">${Number(ev.price || 0).toFixed(2)} €</td>
+                <td data-label="Precio Online"><strong>${dispPrice.toFixed(2)} €</strong>${liveTag}</td>
                 <td data-label="Señal" class="${sigClass}"><strong>${ev.signal}</strong></td>
                 <td data-label="Score"><strong>${Number(ev.score || 0).toFixed(2)}</strong></td>
                 <td data-label="Lectura" class="small">${ev.reason || '--'}</td>
@@ -2699,6 +2895,95 @@
         .join('\n');
     }
 
+    function getFilteredLogEntries() {
+      const allLogs = Array.isArray(window.__latestWorkerLogs) ? window.__latestWorkerLogs : [];
+      const catFilter = document.getElementById('logFilterSelect')?.value || 'ALL';
+      const q = (document.getElementById('logSearchInput')?.value || '').trim().toLowerCase();
+      return allLogs.filter(e => {
+        const cat = String(e.category || '');
+        if (catFilter === 'EVAL' && !['EVAL_SIGNAL', 'EVAL_HOLD', 'SCAN_SUMMARY', 'CANDLES_LOADED'].includes(cat)) return false;
+        if (catFilter === 'DECISION' && !['TRADE_OPEN', 'TRADE_CLOSE', 'POSITION_HOLD', 'DECISION_NO_TRADE', 'CAPITAL_SKIP', 'COST_SKIP', 'KILL_SWITCH', 'CANDIDATES_SELECTED', 'TRADE_SKIP_LIMIT'].includes(cat)) return false;
+        if (catFilter === 'ALERTS' && !cat.includes('WARN') && !cat.includes('ERROR') && !cat.includes('FALLBACK') && !cat.includes('FILE_HEALTH_WARN')) return false;
+        if (q) {
+          const hay = `${e.ts || ''} ${cat} ${e.message || ''} ${e.meta ? JSON.stringify(e.meta) : ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    document.getElementById('copyLogsBtn')?.addEventListener('click', async () => {
+      const preEl = document.getElementById('logsPre');
+      const fbEl = document.getElementById('copyLogsFeedback');
+      const btn = document.getElementById('copyLogsBtn');
+      const text = preEl?.textContent || '';
+      if (!text.trim()) {
+        if (fbEl) fbEl.innerHTML = '<span class="warn">No hay entradas visibles en el log para copiar.</span>';
+        return;
+      }
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        const linesCount = text.split('\n').length;
+        if (btn) btn.textContent = '✅ ¡Copiado!';
+        if (fbEl) fbEl.innerHTML = `<span class="pos">Copiadas <strong>${linesCount}</strong> líneas del log al portapapeles. Ya puedes pegarlo directamente en el chat.</span>`;
+        setTimeout(() => { if (btn) btn.textContent = '📋 Copiar Log'; }, 2500);
+      } catch (err) {
+        if (fbEl) fbEl.innerHTML = `<span class="neg">No se pudo copiar automáticamente (${err.message}). Usa el botón "Exportar .TXT".</span>`;
+      }
+    });
+
+    document.getElementById('exportLogsTxtBtn')?.addEventListener('click', () => {
+      const preEl = document.getElementById('logsPre');
+      const fbEl = document.getElementById('copyLogsFeedback');
+      const text = preEl?.textContent || '';
+      if (!text.trim()) {
+        if (fbEl) fbEl.innerHTML = '<span class="warn">No hay entradas visibles para exportar.</span>';
+        return;
+      }
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IslaritosFinantials-Log-${stamp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (fbEl) fbEl.innerHTML = '<span class="pos">Archivo <strong>.TXT</strong> del log descargado.</span>';
+    });
+
+    document.getElementById('exportLogsJsonBtn')?.addEventListener('click', () => {
+      const entries = getFilteredLogEntries();
+      const fbEl = document.getElementById('copyLogsFeedback');
+      if (!entries.length) {
+        if (fbEl) fbEl.innerHTML = '<span class="warn">No hay entradas visibles para exportar.</span>';
+        return;
+      }
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const blob = new Blob([JSON.stringify(entries, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IslaritosFinantials-Log-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (fbEl) fbEl.innerHTML = `<span class="pos">Archivo <strong>.JSON</strong> descargado (${entries.length} entradas).</span>`;
+    });
+
     document.getElementById('logFilterSelect')?.addEventListener('change', renderFilteredLogs);
     document.getElementById('logSearchInput')?.addEventListener('input', renderFilteredLogs);
 
@@ -2730,6 +3015,7 @@
       if (tickTimer) clearInterval(tickTimer);
       tickTimer = setInterval(stepLiveTicker, 1000);
       await syncFromServer();
+      refreshAllLiveQuotes(true);
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(syncFromServer, 10000);
     });
@@ -2911,7 +3197,7 @@
     });
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.9.1';
+    const LOCAL_APP_VERSION = 'v1.9.4';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

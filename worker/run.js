@@ -197,7 +197,7 @@ async function fetchYahooCandles(symbol, timeframe, market) {
 
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.9.1)',
+      'User-Agent': 'Mozilla/5.0 (compatible; IslaritosFinantials-Worker/1.9.4)',
       'Accept': 'application/json'
     }
   });
@@ -242,10 +242,29 @@ async function fetchYahooCandles(symbol, timeframe, market) {
   return { candles: parsed.slice(-32), source: `Yahoo Finance (${yahooTicker})` };
 }
 
-async function fetchTwelveDataCandles(symbol, timeframe, market) {
+function sleepMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function mergeCandlesSeries(prevCandles, freshCandles, limit = 32) {
+  const map = new Map();
+  for (const c of (Array.isArray(prevCandles) ? prevCandles : [])) {
+    if (c && c.timestamp) map.set(c.timestamp, c);
+  }
+  for (const c of (Array.isArray(freshCandles) ? freshCandles : [])) {
+    if (c && c.timestamp) map.set(c.timestamp, c);
+  }
+  return Array.from(map.values())
+    .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
+    .slice(-limit);
+}
+
+async function fetchTwelveDataCandles(symbol, timeframe, market, prevCandles = []) {
   const interval = timeframe === '2h' ? '2h' : '1h';
   const querySymbol = market === 'ES_BME' && !symbol.includes(':') ? `${symbol}:BME` : symbol;
-  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(querySymbol)}&interval=${interval}&outputsize=32&apikey=${TWELVE_DATA_KEY}`;
+  const hasWarmCache = Array.isArray(prevCandles) && prevCandles.length >= 26 && prevCandles.at(-1)?.symbol === symbol.toUpperCase();
+  const outSize = hasWarmCache ? 4 : 32;
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(querySymbol)}&interval=${interval}&outputsize=${outSize}&apikey=${TWELVE_DATA_KEY}`;
   const res = await fetch(url);
   const data = await res.json();
   if (!Array.isArray(data.values)) {
@@ -261,14 +280,28 @@ async function fetchTwelveDataCandles(symbol, timeframe, market) {
     low: Number(v.low),
     close: Number(v.close)
   }));
-  return { candles: sliced, source: `Twelve Data (${querySymbol})` };
+  const merged = hasWarmCache ? mergeCandlesSeries(prevCandles, sliced, 32) : sliced;
+  return { candles: merged, source: `Twelve Data (${querySymbol}${hasWarmCache ? ' · inc.' : ''})` };
 }
+
+let tdCallsInCurrentWindow = 0;
+let tdWindowStartMs = 0;
 
 async function loadSymbolCandles(symbol, timeframe, market, prevCandles, logs) {
   const attempts = [];
   if (market === 'US_NYSE' && TWELVE_DATA_KEY) {
     try {
-      const r = await fetchTwelveDataCandles(symbol, timeframe, market);
+      if (tdCallsInCurrentWindow === 0) tdWindowStartMs = Date.now();
+      if (tdCallsInCurrentWindow >= 7) {
+        const elapsed = Date.now() - tdWindowStartMs;
+        const waitMs = Math.max(2000, 65000 - elapsed);
+        appendLog(logs, 'TD_RATE_PACING', `Pausa inteligente Twelve Data (${Math.ceil(waitMs / 1000)}s) tras 7 consultas para respetar límite gratuito de 8/min antes de ${symbol}`);
+        await sleepMs(waitMs);
+        tdCallsInCurrentWindow = 0;
+        tdWindowStartMs = Date.now();
+      }
+      tdCallsInCurrentWindow += 1;
+      const r = await fetchTwelveDataCandles(symbol, timeframe, market, prevCandles);
       return {
         candles: r.candles,
         source: r.source,

@@ -1,38 +1,64 @@
-name: Hourly Trading Worker
+name: IslaritosFinantials Smart US Schedule Worker
 
 on:
+  workflow_dispatch:
   schedule:
-    - cron: '2 8-17 * * 1-5'
-  workflow_dispatch: {}
+    # === PLAN INTELIGENTE 800 CONSULTAS/DÍA TWELVE DATA (L-V SESIÓN US_NYSE) ===
+    # Horario invierno (CET = UTC+1): sesión US 15:30 - 22:00 CET (14:30 - 21:00 UTC)
+    # 1) Pre-market tardío (14:00 y 14:15 UTC = 15:00 y 15:15 CET) -> 2 pasadas
+    - cron: '0,15 14 * * 1-5'
+    # 2) Apertura Wall Street alta volatilidad (14:30 - 16:30 UTC = 15:30 - 17:30 CET, cada 5 min) -> 24 pasadas
+    - cron: '30,35,40,45,50,55 14 * * 1-5'
+    - cron: '*/5 15 * * 1-5'
+    - cron: '0,5,10,15,20,25 16 * * 1-5'
+    # 3) Mediodía americano (16:30 - 19:30 UTC = 17:30 - 20:30 CET, cada 15 min) -> 12 pasadas
+    - cron: '30,45 16 * * 1-5'
+    - cron: '*/15 17-18 * * 1-5'
+    - cron: '0,15 19 * * 1-5'
+    # 4) Cierre Wall Street (19:30 - 21:00 UTC = 20:30 - 22:00 CET, cada 10 min) -> 9 pasadas
+    - cron: '30,40,50 19 * * 1-5'
+    - cron: '*/10 20 * * 1-5'
+    # Total = 47 pasadas x 15 empresas = 705 consultas/día (95 de margen bajo el límite de 800/día)
 
 permissions:
   contents: write
 
 jobs:
-  run-worker:
+  run-trading-worker:
     runs-on: ubuntu-latest
+    concurrency:
+      group: islaritos-worker-state
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Run hourly worker
+      - name: Run IslaritosFinantials Worker
         env:
           TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+          ALPACA_BASE_URL: ${{ secrets.ALPACA_BASE_URL }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: node worker/run.js
 
-      - name: Commit updated state and logs
+      - name: Commit updated worker data
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add worker/data/state.json worker/data/logs.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(worker): update state and logs [skip ci]"
-            git push
+          git config user.name "IslaritosFinantials Bot"
+          git config user.email "bot@islaritosfinantials.local"
+          git add worker/data/state.json worker/data/logs.json worker/data/company_history.json worker/data/user_ledger.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(worker): automated market scan & state update"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "No state changes to commit."
           fi

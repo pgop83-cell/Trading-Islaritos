@@ -1,10 +1,11 @@
 /**
- * Guarda de sesión y deduplicación para ejecuciones automáticas en apertura y cierres horarios.
- * Evita que los cron dobles (verano EDT / invierno EST) o el respaldo de +8 min
- * dupliquen operaciones en la misma apertura o en la misma vela horaria (1h).
+ * Guarda de sesión y apertura de Wall Street (America/New_York).
+ * - Filtra los cron fuera de sesión regular US_NYSE (09:30 - 16:00 ET) cuando no hay posiciones abiertas,
+ *   evitando gastar consultas de Twelve Data cuando el cron alterno de verano/invierno salta fuera de hora.
+ * - Marca la apertura exacta (09:30 - 09:44 ET) para registrar el disparo automático de apertura de sesión.
  */
 
-export function getNewYorkClock(now = new Date()) {
+function getNewYorkClock(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
     year: 'numeric',
@@ -13,7 +14,7 @@ export function getNewYorkClock(now = new Date()) {
     weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hour12: false
   }).formatToParts(now);
 
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
@@ -25,13 +26,12 @@ export function getNewYorkClock(now = new Date()) {
 
   const openMins = 9 * 60 + 30;  // 09:30 ET
   const closeMins = 16 * 60;      // 16:00 ET
-  const isRegularSession = isWeekday && minsOfDay >= openMins && minsOfDay < closeMins;
+  const isRegularSession = isWeekday && minsOfDay >= openMins && minsOfDay <= closeMins;
+  const isOpeningWindow = isWeekday && minsOfDay >= openMins && minsOfDay <= (9 * 60 + 44);
 
-  // Franja horaria redondeada a la hora ET actual (p. ej. "2026-12-11T09:30" para apertura, "2026-12-11T10" para vela 10h)
-  const slotKey =
-    minsOfDay >= openMins && minsOfDay < 10 * 60 + 30
-      ? `${dateET}_OPEN_0930`
-      : `${dateET}_HOUR_${String(hour).padStart(2, '0')}`;
+  const slotKey = isOpeningWindow
+    ? `${dateET}_OPEN_0930`
+    : `${dateET}_H${String(hour).padStart(2, '0')}_M${String(Math.floor(minute / 5) * 5).padStart(2, '0')}`;
 
   return {
     dateET,
@@ -41,42 +41,48 @@ export function getNewYorkClock(now = new Date()) {
     minsOfDay,
     isWeekday,
     isRegularSession,
+    isOpeningWindow,
     slotKey,
-    label: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} ET`,
+    label: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} ET`
   };
 }
 
-/**
- * Comprueba si este ciclo debe abrir nuevas posiciones o saltarse por estar fuera de hora
- * o ya haberse ejecutado en esta misma franja (apertura o cierre horario).
- */
-export function shouldSkipDuplicateSlot(state, clock, forceManual = false) {
+function shouldSkipOutOfSessionSlot(state, clock, forceManual = false) {
   if (forceManual) {
-    return { skip: false, reason: 'Ejecución manual forzada' };
+    return { skip: false, reason: 'Ejecución manual forzada (workflow_dispatch)' };
   }
   if (!clock.isRegularSession) {
     return {
       skip: true,
-      reason: `Mercado US_NYSE cerrado (${clock.label}); el cron alterno UTC se omite automáticamente`,
+      reason: `Mercado US_NYSE cerrado (${clock.label}); cron fuera de horario regular omitido para ahorrar cuota API`
     };
   }
-  if (state?.lastEvaluatedSlotKey === clock.slotKey) {
+  if (clock.isOpeningWindow && state && state.lastOpeningDateET === clock.dateET) {
     return {
-      skip: true,
-      reason: `Franja ${clock.slotKey} ya evaluada anteriormente; se evita duplicar señal`,
+      skip: false,
+      isOpeningAlreadyDone: true,
+      reason: `Apertura ${clock.dateET} ya registrada; continuando seguimiento intradía normal`
     };
   }
-  return { skip: false, reason: 'OK' };
+  return { skip: false, isOpeningAlreadyDone: false, reason: 'OK' };
 }
 
-/**
- * Registra la franja evaluada en state.json tras completar el ciclo.
- */
-export function markSlotEvaluated(state, clock) {
-  return {
+function markSlotEvaluated(state, clock) {
+  const next = {
     ...state,
     lastEvaluatedSlotKey: clock.slotKey,
     lastEvaluatedDateET: clock.dateET,
-    lastEvaluatedClockET: clock.label,
+    lastEvaluatedClockET: clock.label
   };
+  if (clock.isOpeningWindow) {
+    next.lastOpeningDateET = clock.dateET;
+    next.lastOpeningClockET = clock.label;
+  }
+  return next;
 }
+
+module.exports = {
+  getNewYorkClock,
+  shouldSkipOutOfSessionSlot,
+  markSlotEvaluated
+};

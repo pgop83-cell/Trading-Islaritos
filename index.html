@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.9.4 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
+  <title>IslaritosFinantials v1.9.5 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -33,6 +33,37 @@
       70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
+    .header-validation-strip {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-left: 4px solid var(--green);
+      font-size: 0.82rem;
+    }
+    .header-validation-strip.val-warn { border-left-color: var(--amber); }
+    .header-validation-strip.val-err { border-left-color: var(--red); }
+    .header-val-headline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .header-val-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .val-ok { color: #4ade80; }
+    .val-warn { color: #facc15; }
+    .val-err { color: #f87171; }
     .container { max-width: 1320px; margin: 0 auto; padding: 18px; }
     .grid-4 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin-bottom: 16px; }
     .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: 16px; }
@@ -137,7 +168,7 @@
       background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
     }
 
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.4) === */
+    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.5) === */
     html, body { max-width: 100%; overflow-x: hidden; }
     .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
     .table-scroll-wrap {
@@ -226,7 +257,7 @@
     .version-check-box.ok {
       border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
     }
-    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.4 === */
+    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.5 === */
     .market-session-bar {
       background: linear-gradient(180deg, #0b1629 0%, #08101f 100%);
       border-bottom: 1px solid #1e3a8a;
@@ -285,7 +316,7 @@
       .candle-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     }
 
-    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.4) === */
+    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.5) === */
     .nav-tabs {
       display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
       overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -451,7 +482,7 @@
 
   <div id="loginModal" class="login-overlay">
     <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.9.4)</h2>
+      <h2>Acceso a Cartera y Worker (v1.9.5)</h2>
       <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
       <div style="margin-bottom:10px;">
         <label for="loginUserSelect">Usuario</label>
@@ -479,11 +510,23 @@
 
   <header>
     <div class="brand">
-      <span>IslaritosFinantials v1.9.4 · Cartera &amp; Worker</span>
+      <span>IslaritosFinantials v1.9.5 · Cartera &amp; Worker</span>
       <span id="workerBadge" class="badge badge-info">WORKER: --</span>
       <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
       <span id="liveQuotesBadge" class="badge badge-info">COTIZACIONES: --</span>
       <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
+    </div>
+    <div id="headerValidationStrip" class="header-validation-strip" aria-live="polite">
+      <div class="header-val-headline">
+        <span id="headerValDot" class="pulse-dot"></span>
+        <span id="headerValHeadlineText">Validando estado del worker, fuente web y recuperación de datos...</span>
+      </div>
+      <div class="header-val-checks">
+        <span id="chkWebSource" class="val-ok">● Web datos: Verificando...</span>
+        <span id="chkWorkerAlive" class="val-ok">● Worker: Verificando...</span>
+        <span id="chkDataRecovery" class="val-ok">● Recuperación: --/-- valores</span>
+        <span id="chkTradeAction" class="val-warn">● Operativa: A LA ESPERA</span>
+      </div>
     </div>
     <div class="row" style="flex:0 1 auto; min-width:250px;">
       <span id="userLabel" class="small" style="align-self:center; white-space:nowrap;">Usuario: --</span>
@@ -1906,7 +1949,7 @@
     }
 
 
-    // === MOTOR ONLINE EN TIEMPO REAL (COTIZACIONES + ESTADO SIN CACHÉ CDN) v1.9.4 ===
+    // === MOTOR ONLINE EN TIEMPO REAL (COTIZACIONES + ESTADO SIN CACHÉ CDN) v1.9.5 ===
     let liveQuotesMap = {};
     let lastLiveQuotesFetchMs = 0;
     let isFetchingQuotes = false;
@@ -2540,7 +2583,70 @@
       }) + ' ES';
     }
 
+    function updateHeaderValidationPanel(state, logs, quotesOkOverride = null) {
+      const strip = document.getElementById('headerValidationStrip');
+      if (!strip) return;
+      const enabled = state.enabled !== false;
+      const wStatus = state.workerStatus || {};
+      const isRunningNow = wStatus.phase === 'RUNNING';
+      const lastRunMs = state.lastRun ? Date.parse(state.lastRun) : 0;
+      const minsSinceRun = lastRunMs && !isNaN(lastRunMs) ? Math.max(0, Math.floor((Date.now() - lastRunMs) / 60000)) : null;
+
+      const candlesMap = state.candlesBySymbol || {};
+      const loadedSymbols = Object.values(candlesMap).filter(arr => Array.isArray(arr) && arr.length > 0).length;
+      const wl = Array.isArray(state.watchlist) && state.watchlist.length
+        ? state.watchlist
+        : (DEFAULT_WATCHLISTS[state.market || 'US_NYSE'] || DEFAULT_WATCHLISTS.US_NYSE);
+      const totalSymbols = wl.length || loadedSymbols;
+
+      const recentLogs = Array.isArray(logs) ? logs.slice(-25) : [];
+      const fallbackUsed = Boolean(wStatus.fallbackUsed) || recentLogs.some(l => l.category === 'CANDLES_FALLBACK' || l.category === 'DATA_FALLBACK');
+
+      const openList = getOpenPositionsList(state);
+      const sig = state.lastSignal?.signal || 'HOLD';
+      const sigSym = state.lastSignal?.symbol || '';
+      const actionText = openList.length > 0
+        ? `${openList[0].side === 'BUY' ? 'COMPRA' : 'VENTA'} EN JUEGO (${openList.map(p => p.symbol).join(', ')})`
+        : (sig === 'BUY'
+            ? `COMPRA (${sigSym})`
+            : sig === 'SELL'
+              ? `VENTA (${sigSym})`
+              : 'A LA ESPERA (HOLD)');
+
+      const webOk = quotesOkOverride !== null ? Boolean(quotesOkOverride) : (loadedSymbols > 0 || wStatus.dataSourceOk === true);
+      const workerOk = enabled && (isRunningNow || (minsSinceRun !== null && minsSinceRun <= 90));
+      const recoveryOk = loadedSymbols > 0 && !fallbackUsed;
+
+      strip.className = `header-validation-strip ${!enabled || !webOk ? 'val-err' : (!workerOk || !recoveryOk ? 'val-warn' : '')}`;
+
+      const headlineEl = document.getElementById('headerValHeadlineText');
+      if (headlineEl) {
+        if (!enabled) {
+          headlineEl.textContent = 'Worker detenido manualmente · Sin recuperación activa ni órdenes';
+        } else if (isRunningNow) {
+          headlineEl.textContent = 'Worker arrancado y ejecutándose ahora · Recuperando datos en vivo y evaluando señales';
+        } else if (workerOk) {
+          headlineEl.textContent = `Worker arrancado y operativo (último ciclo hace ${minsSinceRun ?? 0} min) · Recuperando datos · Estado: ${actionText}`;
+        } else {
+          headlineEl.textContent = `Worker arrancado · Esperando apertura/próxima vela (${minsSinceRun !== null ? `último ciclo hace ${minsSinceRun} min` : 'sin ciclo previo'}) · Estado: ${actionText}`;
+        }
+      }
+
+      const setCheck = (id, text, cls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = cls;
+      };
+
+      setCheck('chkWebSource', `● Web datos: ${webOk ? 'OK (conectada)' : 'Sin respuesta'}`, webOk ? 'val-ok' : 'val-err');
+      setCheck('chkWorkerAlive', `● Worker: ${!enabled ? 'Parado' : (isRunningNow ? 'Ejecutando ciclo' : (workerOk ? 'Arrancado y activo' : 'Arrancado (en espera)'))}`, !enabled ? 'val-err' : (workerOk ? 'val-ok' : 'val-warn'));
+      setCheck('chkDataRecovery', `● Recuperación datos: ${loadedSymbols}/${totalSymbols} valores${fallbackUsed ? ' (fallback)' : ''}`, loadedSymbols > 0 ? (recoveryOk ? 'val-ok' : 'val-warn') : 'val-err');
+      setCheck('chkTradeAction', `● Operativa: ${actionText}`, (openList.length > 0 || sig === 'BUY' || sig === 'SELL') ? 'val-ok' : 'val-warn');
+    }
+
     function renderServerData(state, logs) {
+      updateHeaderValidationPanel(state, logs);
       const enabled = state.enabled !== false;
       const wBadge = document.getElementById('workerBadge');
       wBadge.textContent = enabled ? 'WORKER: ARRANCADO' : 'WORKER: PARADO';
@@ -3197,7 +3303,7 @@
     });
     document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
 
-    const LOCAL_APP_VERSION = 'v1.9.4';
+    const LOCAL_APP_VERSION = 'v1.9.5';
     let hasCheckedLoginVersion = false;
 
     function extractVersionFromHtml(htmlText) {

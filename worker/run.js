@@ -674,6 +674,25 @@ async function run() {
   const maxConcurrent = Math.max(1, Math.min(15, Number(state.maxConcurrentPositions ?? 1)));
   const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
   const equity = getEquity(state, userLedger);
+  const nyClock = getNewYorkClock();
+  const forceManual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  const scheduleCheck = shouldSkipOutOfSessionSlot(state, nyClock, forceManual);
+
+  if (market === 'US_NYSE' && scheduleCheck.skip && openPositions.length === 0) {
+    appendLog(logs, 'SKIP_OUT_OF_SESSION', scheduleCheck.reason, { nyClock });
+    writeJson(LOGS_PATH, logs);
+    return;
+  }
+
+  state.workerStatus = {
+    phase: 'RUNNING',
+    startedAt: new Date().toISOString(),
+    slotKey: nyClock.slotKey,
+    isOpeningRun: nyClock.isOpeningWindow && !scheduleCheck.isOpeningAlreadyDone,
+    market,
+    watchlistCount: watchlist.length
+  };
+  writeJson(STATE_PATH, state);
 
   // [2] AL INICIO DEL CICLO: evita repetir apertura/señal en la misma franja o fuera de hora US_NYSE
   const nyClock = getNewYorkClock();
@@ -1053,9 +1072,34 @@ async function run() {
   }
 
   const nowIso = new Date().toISOString();
+  const loadedSymbolsCount = Object.values(candlesBySymbol).filter(arr => Array.isArray(arr) && arr.length > 0).length;
+  const recentFallbackUsed = logs.slice(-Math.max(15, symbolsToFetch.length + 5)).some(
+    l => l.category === 'CANDLES_FALLBACK' || l.category === 'DATA_FALLBACK'
+  );
+  const resolvedActionLabel = openPositions.length > 0
+    ? `${openPositions[0].side === 'BUY' ? 'COMPRA' : 'VENTA'} EN JUEGO (${openPositions.map(p => p.symbol).join(', ')})`
+    : (bestEval.signal === 'BUY'
+        ? `COMPRA (${bestEval.symbol})`
+        : bestEval.signal === 'SELL'
+          ? `VENTA (${bestEval.symbol})`
+          : 'A LA ESPERA (HOLD)');
+
   state.openPositions = openPositions;
   state.openPosition = openPositions[0] || null;
   state.lastRun = nowIso;
+  state.workerStatus = {
+    phase: 'ACTIVE',
+    finishedAt: nowIso,
+    slotKey: nyClock.slotKey,
+    isOpeningRun: Boolean(state.workerStatus?.isOpeningRun),
+    dataSourceOk: loadedSymbolsCount > 0,
+    loadedSymbols: loadedSymbolsCount,
+    totalSymbols: symbolsToFetch.length,
+    fallbackUsed: recentFallbackUsed,
+    actionSummary: resolvedActionLabel,
+    openPositionsCount: openPositions.length
+  };
+  Object.assign(state, markSlotEvaluated(state, nyClock));
   // [3] AL FINAL DEL CICLO: registra la franja evaluada para no duplicar en el cron de respaldo
   Object.assign(state, markSlotEvaluated(state, nyClock));
   delete state.historyBySymbol;
@@ -1084,4 +1128,3 @@ run().catch(err => {
   console.error('Error fatal en worker:', err);
   process.exit(1);
 });
-```[cite: 24]

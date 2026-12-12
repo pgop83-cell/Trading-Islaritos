@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.8.0",
-  "updatedAt": "2026-12-12T08:40:22.403Z",
+  "updatedAt": "2026-12-12T09:53:19.403Z",
   "trades": [
     {
       "id": "GH-1796917322903-GOOGL",
@@ -16,28 +16,24 @@
       "netPnl": 8.16,
       "marginPct": 1.48,
       "initiatedBy": "Giggo"
-    }
-  ],
-  "openPositions": [
+    },
     {
       "id": "GH-1797007817142-TSLA",
       "openedAt": "2026-12-11T16:50:17.142Z",
+      "closedAt": "2026-12-12T09:53:19.402Z",
       "symbol": "TSLA",
       "side": "SELL",
       "qty": 1,
       "entryPrice": 318.77,
-      "stopLoss": 325.41,
-      "takeProfit": 306.83,
-      "score": 2.969,
-      "reason": "Ruptura bajista de rango 4v (cierre -0.05% vs mín 344.20, vela -1.03%)",
-      "barsHeld": 0,
-      "maxBarsHold": 7,
-      "initiatedBy": "Giggo",
-      "ccy": "EUR",
-      "fxMigratedAt": "2026-12-12T06:55:45.934Z",
-      "lastBarTs": "2026-12-11T15:30:00.000Z"
+      "exitPrice": 325.41,
+      "reason": "STOP_LOSS",
+      "cost": 0.1,
+      "netPnl": -6.74,
+      "marginPct": -2.11,
+      "initiatedBy": "Giggo"
     }
   ],
+  "openPositions": [],
   "gatewayTransactions": [],
   "userActions": [
     {

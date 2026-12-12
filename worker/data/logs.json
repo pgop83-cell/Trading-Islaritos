@@ -6171,5 +6171,38 @@
         "label": "05:25 ET"
       }
     }
+  },
+  {
+    "ts": "2026-12-12T10:53:02.812Z",
+    "source": "GH_WORKER",
+    "category": "FILE_HEALTH_OK",
+    "message": "Todos los ficheros persistentes (state, logs, company_history, user_ledger) leídos correctamente",
+    "meta": {
+      "envSecrets": {
+        "hasTwelveDataKey": true,
+        "hasAlpacaCredentials": false,
+        "hasTelegramConfig": false
+      }
+    }
+  },
+  {
+    "ts": "2026-12-12T10:53:02.825Z",
+    "source": "GH_WORKER",
+    "category": "SKIP_OUT_OF_SESSION",
+    "message": "Mercado US_NYSE cerrado (05:53 ET); cron fuera de horario regular omitido para ahorrar cuota API",
+    "meta": {
+      "nyClock": {
+        "dateET": "2026-12-12",
+        "weekday": "Sat",
+        "hour": 5,
+        "minute": 53,
+        "minsOfDay": 353,
+        "isWeekday": false,
+        "isRegularSession": false,
+        "isOpeningWindow": false,
+        "slotKey": "2026-12-12_H05_M50",
+        "label": "05:53 ET"
+      }
+    }
   }
 ]

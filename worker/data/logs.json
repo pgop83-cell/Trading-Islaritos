@@ -6039,5 +6039,38 @@
       "totalClosedTrades": 2,
       "finishedAt": "2026-12-12T09:53:19.403Z"
     }
+  },
+  {
+    "ts": "2026-12-12T10:02:28.307Z",
+    "source": "GH_WORKER",
+    "category": "FILE_HEALTH_OK",
+    "message": "Todos los ficheros persistentes (state, logs, company_history, user_ledger) leídos correctamente",
+    "meta": {
+      "envSecrets": {
+        "hasTwelveDataKey": true,
+        "hasAlpacaCredentials": false,
+        "hasTelegramConfig": false
+      }
+    }
+  },
+  {
+    "ts": "2026-12-12T10:02:28.317Z",
+    "source": "GH_WORKER",
+    "category": "SKIP_OUT_OF_SESSION",
+    "message": "Mercado US_NYSE cerrado (05:02 ET); cron fuera de horario regular omitido para ahorrar cuota API",
+    "meta": {
+      "nyClock": {
+        "dateET": "2026-12-12",
+        "weekday": "Sat",
+        "hour": 5,
+        "minute": 2,
+        "minsOfDay": 302,
+        "isWeekday": false,
+        "isRegularSession": false,
+        "isOpeningWindow": false,
+        "slotKey": "2026-12-12_H05_M00",
+        "label": "05:02 ET"
+      }
+    }
   }
 ]

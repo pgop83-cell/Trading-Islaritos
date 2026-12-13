@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IslaritosFinantials v3.2 — Terminal Gráfico, Contexto Gemini e Insiders</title>
+  <title>IslaritosFinantials v3.3 — Terminal Gráfico, Perfiles de Riesgo y Contexto</title>
   <style>
     :root {
       --bg: #070d19;
@@ -68,14 +68,14 @@
     .version-status-new { color: var(--amber); font-weight: 700; }
     .field-group { margin-bottom: 12px; }
     .field-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-    .field-group input {
+    .field-group input, .field-group select {
       width: 100%;
       background: #08101e;
       border: 1px solid var(--border);
       color: var(--text);
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .btn-primary {
@@ -138,7 +138,7 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
-    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .ver-pill {
       font-size: 0.74rem;
       color: var(--accent);
@@ -147,6 +147,15 @@
       padding: 4px 9px;
       border-radius: 999px;
       font-weight: 700;
+    }
+    .profile-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(2, 132, 199, 0.2);
+      color: #bae6fd;
     }
 
     main {
@@ -276,9 +285,7 @@
     .q-main { font-size: 1.05rem; font-weight: 800; margin-bottom: 6px; }
     .q-desc { font-size: 0.78rem; color: #cbd5e1; line-height: 1.45; }
 
-    /* =====================================================================
-       TERMINAL GRÁFICO ESTILO PROREALTIME (EN COLORES DE LA APLICACIÓN)
-       ===================================================================== */
+    /* TERMINAL GRÁFICO ESTILO PROREALTIME OSCURO */
     .prt-terminal {
       background: #080f1d;
       border: 1px solid var(--border);
@@ -287,7 +294,6 @@
       margin-bottom: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    /* Barra superior tipo ProRealTime */
     .prt-topbar {
       background: #0b1424;
       border-bottom: 1px solid var(--border);
@@ -322,16 +328,8 @@
       cursor: pointer;
       outline: none;
     }
-    .prt-search-pill select option {
-      background: #0d1626;
-      color: #fff;
-    }
-    .prt-quote-mini {
-      display: flex;
-      flex-direction: column;
-      font-size: 0.72rem;
-      line-height: 1.2;
-    }
+    .prt-search-pill select option { background: #0d1626; color: #fff; }
+    .prt-quote-mini { display: flex; flex-direction: column; font-size: 0.72rem; line-height: 1.2; }
     .prt-chg-pill {
       font-size: 0.7rem;
       font-weight: 800;
@@ -340,11 +338,7 @@
       background: rgba(34, 197, 94, 0.18);
       color: var(--green);
     }
-    .prt-chg-pill.neg {
-      background: rgba(239, 68, 68, 0.18);
-      color: var(--red);
-    }
-    /* Cajas Vender / Comprar tipo ProRealTime */
+    .prt-chg-pill.neg { background: rgba(239, 68, 68, 0.18); color: var(--red); }
     .prt-order-boxes {
       display: flex;
       align-items: stretch;
@@ -368,14 +362,7 @@
     }
     .prt-ob-lbl { font-size: 0.65rem; opacity: 0.9; text-transform: uppercase; }
     .prt-ob-px { font-size: 0.95rem; font-weight: 800; }
-
-    .prt-top-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-    }
+    .prt-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; }
     .prt-tool-chip {
       background: #101d33;
       border: 1px solid var(--border);
@@ -387,13 +374,7 @@
       cursor: pointer;
     }
     .prt-tool-chip:hover { border-color: var(--accent); color: #fff; }
-
-    /* Cuerpo del Terminal: Barra herramientas izq + Gráfico central + Lista derecha */
-    .prt-body {
-      display: grid;
-      grid-template-columns: 38px 1fr 310px;
-      min-height: 440px;
-    }
+    .prt-body { display: grid; grid-template-columns: 38px 1fr 310px; min-height: 440px; }
     @media (max-width: 1024px) {
       .prt-body { grid-template-columns: 38px 1fr; }
       .prt-right-sidebar { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
@@ -402,8 +383,6 @@
       .prt-body { grid-template-columns: 1fr; }
       .prt-left-tools { display: none; }
     }
-
-    /* Barra lateral izquierda de iconos de dibujo */
     .prt-left-tools {
       background: #0a1220;
       border-right: 1px solid var(--border);
@@ -425,19 +404,8 @@
       justify-content: center;
       cursor: pointer;
     }
-    .prt-icon-btn.active, .prt-icon-btn:hover {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-    }
-
-    /* Área central del gráfico */
-    .prt-chart-area {
-      background: #070d19;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      padding: 8px 10px;
-    }
+    .prt-icon-btn.active, .prt-icon-btn:hover { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .prt-chart-area { background: #070d19; display: flex; flex-direction: column; position: relative; padding: 8px 10px; }
     .prt-subbar {
       display: flex;
       flex-wrap: wrap;
@@ -449,20 +417,8 @@
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(30, 49, 77, 0.6);
     }
-    .prt-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      color: #cbd5e1;
-    }
-    .leg-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      margin-right: 4px;
-    }
+    .prt-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #cbd5e1; }
+    .leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
     .prt-watermark {
       position: absolute;
       top: 44px;
@@ -473,19 +429,8 @@
       letter-spacing: 1px;
       pointer-events: none;
     }
-    .prt-canvas-wrap {
-      flex: 1;
-      width: 100%;
-      min-height: 350px;
-    }
-
-    /* Panel derecho estilo Lista "Watchlist / Populares" */
-    .prt-right-sidebar {
-      background: #0a1220;
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
+    .prt-canvas-wrap { flex: 1; width: 100%; min-height: 350px; }
+    .prt-right-sidebar { background: #0a1220; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
     .prt-side-head {
       padding: 9px 12px;
       border-bottom: 1px solid var(--border);
@@ -495,13 +440,7 @@
       font-size: 0.82rem;
       font-weight: 700;
     }
-    .prt-filter-tabs {
-      display: flex;
-      gap: 4px;
-      padding: 6px 10px;
-      border-bottom: 1px solid var(--border);
-      background: #080f1c;
-    }
+    .prt-filter-tabs { display: flex; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--border); background: #080f1c; }
     .prt-ftab {
       font-size: 0.7rem;
       padding: 3px 7px;
@@ -526,10 +465,7 @@
       border-bottom: 1px solid var(--border);
       background: #09111e;
     }
-    .prt-wl-list {
-      overflow-y: auto;
-      max-height: 365px;
-    }
+    .prt-wl-list { overflow-y: auto; max-height: 365px; }
     .prt-wl-row {
       display: grid;
       grid-template-columns: 1.25fr 0.85fr 0.7fr;
@@ -540,10 +476,7 @@
       font-size: 0.78rem;
     }
     .prt-wl-row:hover { background: rgba(56, 189, 248, 0.08); }
-    .prt-wl-row.active {
-      background: rgba(2, 132, 199, 0.22);
-      border-left: 3px solid var(--accent);
-    }
+    .prt-wl-row.active { background: rgba(2, 132, 199, 0.22); border-left: 3px solid var(--accent); }
     .prt-wl-name { font-weight: 700; color: #f8fafc; }
     .prt-wl-sub { font-size: 0.67rem; color: var(--muted); }
     .prt-wl-px { text-align: right; font-weight: 700; }
@@ -559,7 +492,35 @@
     .prt-wl-badge.sell { background: rgba(239, 68, 68, 0.2); color: var(--red); }
     .prt-wl-badge.hold { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
 
-    /* INSIGNIA SESGO (-1.5 a +1.5) */
+    /* PERFILES Y PARÁMETROS DE RIESGO */
+    .profile-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .profile-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      cursor: pointer;
+    }
+    .profile-card.selected {
+      border-color: var(--accent);
+      background: rgba(2, 132, 199, 0.14);
+    }
+    .profile-card-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; color: #fff; }
+    .profile-card-desc { font-size: 0.77rem; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+    .profile-card-meta { font-size: 0.73rem; color: #7dd3fc; font-family: ui-monospace, monospace; }
+
+    .risk-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
     .bias-pill {
       font-size: 0.7rem;
       font-weight: 800;
@@ -572,7 +533,6 @@
     .bias-pill.neg { background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.45); }
     .bias-pill.neu { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border); }
 
-    /* TABLAS */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td {
@@ -586,7 +546,6 @@
     a.news-link { color: var(--accent); text-decoration: none; display: inline-block; margin-bottom: 3px; }
     a.news-link:hover { text-decoration: underline; }
 
-    /* CONTEXTO GEMINI */
     .narrative-box {
       background: var(--card-inner);
       border-left: 4px solid var(--accent);
@@ -596,7 +555,6 @@
       line-height: 1.65;
     }
 
-    /* REGISTRO TÉCNICO EN SETTINGS */
     .log-controls {
       display: flex;
       flex-wrap: wrap;
@@ -646,7 +604,7 @@
     <div class="login-box">
       <div class="login-title">
         <span>IslaritosFinantials</span>
-        <span class="ver-pill" id="login-local-ver">v3.2.0</span>
+        <span class="ver-pill" id="login-local-ver">v3.3.0</span>
       </div>
       <div style="font-size:0.82rem; color:var(--muted);">Acceso al panel de control y motor autónomo</div>
 
@@ -678,10 +636,11 @@
         <button class="nav-btn active" data-view="online">Online · Panel en Vivo</button>
         <button class="nav-btn" data-view="contexto">Contexto (Gemini)</button>
         <button class="nav-btn" data-view="insiders">Insiders &amp; Prensa (15)</button>
-        <button class="nav-btn" data-view="settings">Settings &amp; Log Técnico</button>
+        <button class="nav-btn" data-view="settings">Settings, Riesgo &amp; Log</button>
       </div>
       <div class="top-actions">
-        <span class="ver-pill" id="header-ver-badge">v3.2.0</span>
+        <span class="profile-pill" id="header-profile-badge">Perfil: Moderado</span>
+        <span class="ver-pill" id="header-ver-badge">v3.3.0</span>
         <button class="btn-cache" id="btn-clear-cache-top" style="padding:6px 10px; font-size:0.76rem;">Limpiar Caché</button>
         <button class="btn-sm" id="btn-logout">Salir</button>
       </div>
@@ -717,23 +676,23 @@
       <div class="wallet-grid">
         <div class="wallet-card">
           <div class="w-label">Estado actual cartera</div>
-          <div class="w-val" id="w-equity">1001.42 €</div>
+          <div class="w-val" id="w-equity">1000.00 €</div>
           <div class="w-sub">Base 1000.00 € · Beneficios sumados al capital</div>
         </div>
         <div class="wallet-card">
           <div class="w-label">Resultado neto cerrado</div>
-          <div class="w-val pos-txt" id="w-net-pnl">+1.42 €</div>
-          <div class="w-sub" id="w-return">Retorno: +0.14 %</div>
+          <div class="w-val pos-txt" id="w-net-pnl">+0.00 €</div>
+          <div class="w-sub" id="w-return">Retorno: +0.00 %</div>
         </div>
         <div class="wallet-card">
           <div class="w-label">Posiciones en juego / cerradas</div>
-          <div class="w-val" id="w-pos-count">0 / 2</div>
+          <div class="w-val" id="w-pos-count">0 / 0</div>
           <div class="w-sub" id="w-pos-sub">En juego: 0.00 € (0 acc.)</div>
         </div>
         <div class="wallet-card">
           <div class="w-label">Última lectura del servidor</div>
           <div class="w-val" id="w-last-read">--:-- UTC</div>
-          <div class="w-sub" id="w-last-sig">Señal: HOLD</div>
+          <div class="w-sub" id="w-last-sig">Perfil: Moderado</div>
         </div>
         <div class="wallet-card">
           <div class="w-label">Dinero invertido ahora</div>
@@ -742,7 +701,7 @@
         </div>
         <div class="wallet-card">
           <div class="w-label">Dinero líquido sin invertir</div>
-          <div class="w-val" id="w-cash">1001.42 €</div>
+          <div class="w-val" id="w-cash">1000.00 €</div>
           <div class="w-sub" id="w-cash-pct">100.0 % libre sin invertir</div>
         </div>
         <div class="wallet-card">
@@ -752,12 +711,12 @@
         </div>
         <div class="wallet-card">
           <div class="w-label">Ganancias último mes</div>
-          <div class="w-val pos-txt" id="w-month-pnl">+1.42 €</div>
-          <div class="w-sub" id="w-month-sub">Últimos 30 días · 2 cierre(s)</div>
+          <div class="w-val pos-txt" id="w-month-pnl">+0.00 €</div>
+          <div class="w-sub" id="w-month-sub">Últimos 30 días · 0 cierre(s)</div>
         </div>
       </div>
 
-      <!-- 3. LECTURA RÁPIDA: ¿QUÉ ESTÁ PASANDO AHORA MISMO? -->
+      <!-- 3. LECTURA RÁPIDA -->
       <div class="box-panel">
         <div class="box-title-row">
           <div class="box-title">Lectura Rápida: ¿Qué Está Pasando Ahora Mismo?</div>
@@ -777,7 +736,7 @@
           <div class="q-card">
             <div class="q-step">3. Perspectiva (Comprar / Vender / Esperar)</div>
             <div class="q-main" id="q3-main">PERSPECTIVA: ESPERAR</div>
-            <div class="q-desc" id="q3-desc">Sin ruptura confirmada de 2 velas.</div>
+            <div class="q-desc" id="q3-desc">Sin ruptura confirmada de velas.</div>
           </div>
           <div class="q-card">
             <div class="q-step">4. ¿Qué está haciendo el worker?</div>
@@ -794,8 +753,8 @@
       </div>
       <div class="box-panel">
         <div class="box-title-row">
-          <div class="box-title">Posiciones Abiertas Actualmente (En Juego — 1 a 15 Acciones/Órdenes)</div>
-          <div class="box-meta" id="open-pos-meta">Compras independientes según caja disponible</div>
+          <div class="box-title">Posiciones Abiertas Actualmente (En Juego)</div>
+          <div class="box-meta" id="open-pos-meta">Compras independientes según caja y perfil de riesgo</div>
         </div>
         <div class="table-wrap">
           <table>
@@ -818,13 +777,12 @@
         </div>
       </div>
 
-      <!-- 5. TERMINAL GRÁFICO ESTILO PROREALTIME (SIN PANEL DE ACTIVIDAD WORKER) -->
+      <!-- 5. TERMINAL GRÁFICO ESTILO PROREALTIME OSCURO -->
       <div class="sec-header">
         <h3>Mercado y empresa seleccionada</h3>
         <p>Gráfico de velas, media móvil EMA21, volumen y lista de seguimiento (con puntuación prensa/insiders)</p>
       </div>
       <div class="prt-terminal">
-        <!-- Barra superior estilo ProRealTime -->
         <div class="prt-topbar">
           <div class="prt-top-left">
             <div class="prt-search-pill">
@@ -857,9 +815,7 @@
           </div>
         </div>
 
-        <!-- Cuerpo principal: herramientas izq + gráfico velas/volumen + lista derecha -->
         <div class="prt-body">
-          <!-- Barra vertical izquierda de herramientas -->
           <div class="prt-left-tools" title="Herramientas de gráfico">
             <div class="prt-icon-btn active" title="Cursor de lectura">↖</div>
             <div class="prt-icon-btn" title="Zoom">🔍</div>
@@ -871,7 +827,6 @@
             <div class="prt-icon-btn" title="Etiqueta">T</div>
           </div>
 
-          <!-- Lienzo del gráfico de velas + volumen -->
           <div class="prt-chart-area">
             <div class="prt-subbar">
               <div class="prt-legend">
@@ -890,7 +845,6 @@
             </div>
           </div>
 
-          <!-- Lista lateral derecha (estilo Populares / Watchlist) -->
           <div class="prt-right-sidebar">
             <div class="prt-side-head">
               <span>Watchlist (15 empresas)</span>
@@ -1012,26 +966,90 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 4: SETTINGS & LOG TÉCNICO -->
+    <!-- PESTAÑA 4: SETTINGS, RIESGO & LOG TÉCNICO -->
     <section id="view-settings" class="view">
+
+      <!-- CONFIGURACIÓN DE PERFILES Y RIESGO DEL WORKER -->
       <div class="box-panel">
         <div class="box-title-row">
-          <div class="box-title">Parámetros activos del motor v3.2 y control de caché</div>
-          <button class="btn-cache" id="btn-clear-cache-settings">Limpiar Caché y Recargar</button>
+          <div class="box-title">Perfiles y Parámetros de Gestión de Riesgo del Worker</div>
+          <span class="profile-pill" id="settings-active-profile">Activo: Moderado</span>
+        </div>
+        <p style="color:var(--muted); font-size:0.83rem; margin-top:0;">
+          Selecciona un perfil predefinido (<strong>Conservador</strong>, <strong>Moderado</strong> o <strong>Agresivo</strong>) o ajusta los valores numéricos. Puedes exportar la configuración para <code>state.json</code> o copiar las variables de entorno para GitHub Actions.
+        </p>
+
+        <div class="profile-cards" id="profile-cards-container"></div>
+
+        <div class="risk-form-grid">
+          <div class="field-group">
+            <label>Perfil de riesgo</label>
+            <select id="risk-profile-select">
+              <option value="conservador">Conservador</option>
+              <option value="moderado">Moderado</option>
+              <option value="agresivo">Agresivo</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Velas de ruptura (BREAKOUT_BARS)</label>
+            <input type="number" id="risk-breakout-bars" min="1" max="10" step="1" />
+          </div>
+          <div class="field-group">
+            <label>Puntuación mínima señal (MIN_SIGNAL_SCORE)</label>
+            <input type="number" id="risk-min-score" min="0.1" max="10" step="0.05" />
+          </div>
+          <div class="field-group">
+            <label>Máx. posiciones abiertas (MAX_CONCURRENT)</label>
+            <input type="number" id="risk-max-concurrent" min="1" max="15" step="1" />
+          </div>
+          <div class="field-group">
+            <label>Máx. velas en posición (MAX_BARS_HOLD)</label>
+            <input type="number" id="risk-max-bars-hold" min="1" max="50" step="1" />
+          </div>
+          <div class="field-group">
+            <label>Nocional mínimo por orden (€)</label>
+            <input type="number" id="risk-min-notional" min="20" max="5000" step="10" />
+          </div>
+          <div class="field-group">
+            <label>% Máx. caja por entrada</label>
+            <input type="number" id="risk-max-cash-pct" min="5" max="100" step="5" />
+          </div>
+          <div class="field-group">
+            <label>Stop Loss por operación (%)</label>
+            <input type="number" id="risk-stop-loss-pct" min="0.5" max="25" step="0.5" />
+          </div>
+          <div class="field-group">
+            <label>Take Profit por operación (%)</label>
+            <input type="number" id="risk-take-profit-pct" min="0.5" max="50" step="0.5" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-apply-risk-ui">Aplicar en Panel y Descargar state.json</button>
+          <button type="button" class="btn-sm" id="btn-copy-risk-env">Copiar Variables GitHub (.ENV)</button>
+          <button type="button" class="btn-cache" id="btn-clear-cache-settings">Limpiar Caché y Recargar</button>
+        </div>
+        <div id="risk-save-feedback" style="margin-top:8px; font-size:0.8rem; color:var(--green);"></div>
+      </div>
+
+      <!-- PARÁMETROS DEL MOTOR -->
+      <div class="box-panel">
+        <div class="box-title-row">
+          <div class="box-title">Parámetros activos del motor v3.3</div>
+          <span class="ver-pill" id="settings-ver-text">v3.3.0</span>
         </div>
         <ul style="line-height:1.8; color:#cbd5e1; font-size:0.88rem;">
-          <li><strong>Versión de la interfaz:</strong> <span id="settings-ver-text">v3.2.0</span></li>
           <li><strong>Horario de ejecución (Cron):</strong> Lunes a viernes, 14:30 – 21:00 UTC (15:30 – 22:00 ES), cada 30 min.</li>
           <li><strong>Guardia de mercado cerrado:</strong> Activa (no consume APIs en fines de semana ni fuera de sesión).</li>
-          <li><strong>Ruptura de rango:</strong> 2 velas (<code>BREAKOUT_BARS=2</code>).</li>
-          <li><strong>Compras independientes:</strong> Activas sobre caja libre (mínimo nocional 100 €).</li>
+          <li><strong>Variables de riesgo opcionales en GitHub:</strong> <code>RISK_PROFILE</code>, <code>MAX_CONCURRENT</code>, <code>MAX_BARS_HOLD</code>, <code>MIN_NOTIONAL</code>, <code>BREAKOUT_BARS</code>.</li>
           <li><strong>Secrets en GitHub:</strong> <code>TWELVE_DATA_API_KEY</code>, <code>GEMINI_API_KEY</code>, <code>ALPACA_API_KEY</code>, <code>ALPACA_API_SECRET</code> y opcional <code>FINNHUB_API_KEY</code>.</li>
         </ul>
       </div>
 
+      <!-- LOG TÉCNICO -->
       <div class="sec-header">
         <h3>Registro técnico</h3>
-        <p>Diagnóstico del worker (para revisar fallos, contexto Gemini e insiders)</p>
+        <p>Diagnóstico del worker (para revisar fallos, perfiles, contexto Gemini e insiders)</p>
       </div>
       <div class="box-panel">
         <div class="box-title-row">
@@ -1059,7 +1077,7 @@
   </main>
 
   <script>
-    const APP_VERSION = '3.2.0';
+    const APP_VERSION = '3.3.0';
     const DEFAULT_SYMBOLS = [
       'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
       'META', 'TSLA', 'JPM', 'V', 'XOM',
@@ -1071,6 +1089,48 @@
       SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth'
     };
 
+    const RISK_PRESETS = {
+      conservador: {
+        id: 'conservador',
+        label: 'Conservador',
+        description: 'Ruptura estricta de 3 velas, hasta 3 posiciones y límite del 25% de caja por entrada.',
+        breakoutBars: 3,
+        minSignalScore: 1.25,
+        maxConcurrent: 3,
+        maxBarsHold: 5,
+        minNotional: 150,
+        maxPositionCashPct: 0.25,
+        stopLossPct: 2.0,
+        takeProfitPct: 4.0
+      },
+      moderado: {
+        id: 'moderado',
+        label: 'Moderado',
+        description: 'Ruptura de 2 velas, hasta 5 posiciones y límite del 40% de caja por entrada.',
+        breakoutBars: 2,
+        minSignalScore: 0.80,
+        maxConcurrent: 5,
+        maxBarsHold: 7,
+        minNotional: 100,
+        maxPositionCashPct: 0.40,
+        stopLossPct: 3.5,
+        takeProfitPct: 7.0
+      },
+      agresivo: {
+        id: 'agresivo',
+        label: 'Agresivo',
+        description: 'Ruptura de 2 velas con umbral bajo, hasta 8 posiciones y hasta 60% de caja por entrada.',
+        breakoutBars: 2,
+        minSignalScore: 0.55,
+        maxConcurrent: 8,
+        maxBarsHold: 10,
+        minNotional: 100,
+        maxPositionCashPct: 0.60,
+        stopLossPct: 5.0,
+        takeProfitPct: 10.0
+      }
+    };
+
     let globalState = null;
     let globalLogs = [];
     let globalLedger = { trades: [] };
@@ -1078,7 +1138,112 @@
     let showEma = true;
     let wlFilterMode = 'ALL';
 
-    // 1. LIMPIEZA DE CACHÉ Y CONTROL DE VERSIÓN EN LOGIN
+    function getActiveRiskConfig() {
+      const saved = globalState?.riskConfig || {};
+      const prof = RISK_PRESETS[saved.profile] ? saved.profile : 'moderado';
+      const base = RISK_PRESETS[prof];
+      return {
+        profile: prof,
+        profileLabel: saved.profileLabel || base.label,
+        profileDescription: saved.profileDescription || base.description,
+        breakoutBars: Number(saved.breakoutBars ?? base.breakoutBars),
+        minSignalScore: Number(saved.minSignalScore ?? base.minSignalScore),
+        maxConcurrent: Number(saved.maxConcurrent ?? base.maxConcurrent),
+        maxBarsHold: Number(saved.maxBarsHold ?? base.maxBarsHold),
+        minNotional: Number(saved.minNotional ?? base.minNotional),
+        maxPositionCashPct: Number(saved.maxPositionCashPct ?? base.maxPositionCashPct),
+        stopLossPct: Number(saved.stopLossPct ?? base.stopLossPct),
+        takeProfitPct: Number(saved.takeProfitPct ?? base.takeProfitPct)
+      };
+    }
+
+    function readRiskFormValues() {
+      const profile = document.getElementById('risk-profile-select').value;
+      const preset = RISK_PRESETS[profile] || RISK_PRESETS.moderado;
+      return {
+        profile,
+        profileLabel: preset.label,
+        profileDescription: preset.description,
+        breakoutBars: Number(document.getElementById('risk-breakout-bars').value || preset.breakoutBars),
+        minSignalScore: Number(document.getElementById('risk-min-score').value || preset.minSignalScore),
+        maxConcurrent: Number(document.getElementById('risk-max-concurrent').value || preset.maxConcurrent),
+        maxBarsHold: Number(document.getElementById('risk-max-bars-hold').value || preset.maxBarsHold),
+        minNotional: Number(document.getElementById('risk-min-notional').value || preset.minNotional),
+        maxPositionCashPct: Number((Number(document.getElementById('risk-max-cash-pct').value || 40) / 100).toFixed(2)),
+        stopLossPct: Number(document.getElementById('risk-stop-loss-pct').value || preset.stopLossPct),
+        takeProfitPct: Number(document.getElementById('risk-take-profit-pct').value || preset.takeProfitPct)
+      };
+    }
+
+    function populateRiskForm(cfg) {
+      document.getElementById('risk-profile-select').value = cfg.profile;
+      document.getElementById('risk-breakout-bars').value = cfg.breakoutBars;
+      document.getElementById('risk-min-score').value = cfg.minSignalScore;
+      document.getElementById('risk-max-concurrent').value = cfg.maxConcurrent;
+      document.getElementById('risk-max-bars-hold').value = cfg.maxBarsHold;
+      document.getElementById('risk-min-notional').value = cfg.minNotional;
+      document.getElementById('risk-max-cash-pct').value = Math.round(cfg.maxPositionCashPct * 100);
+      document.getElementById('risk-stop-loss-pct').value = cfg.stopLossPct;
+      document.getElementById('risk-take-profit-pct').value = cfg.takeProfitPct;
+
+      document.getElementById('header-profile-badge').textContent = `Perfil: ${cfg.profileLabel}`;
+      document.getElementById('settings-active-profile').textContent = `Activo: ${cfg.profileLabel} (${cfg.breakoutBars}v · Máx ${cfg.maxConcurrent} pos.)`;
+
+      const container = document.getElementById('profile-cards-container');
+      container.innerHTML = Object.values(RISK_PRESETS).map((p) => `
+        <div class="profile-card ${p.id === cfg.profile ? 'selected' : ''}" data-profile="${p.id}">
+          <div class="profile-card-title">${p.label}</div>
+          <div class="profile-card-desc">${p.description}</div>
+          <div class="profile-card-meta">${p.breakoutBars}v · Score ≥ ${p.minSignalScore} · Máx ${p.maxConcurrent} pos · SL -${p.stopLossPct}%</div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.profile-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const preset = RISK_PRESETS[card.dataset.profile];
+          if (!preset) return;
+          populateRiskForm({ ...preset });
+          document.getElementById('risk-save-feedback').textContent = `Perfil ${preset.label} cargado en el formulario. Pulsa "Aplicar en Panel y Descargar state.json" para guardarlo.`;
+        });
+      });
+    }
+
+    document.getElementById('risk-profile-select').addEventListener('change', (e) => {
+      const preset = RISK_PRESETS[e.target.value];
+      if (preset) populateRiskForm({ ...preset });
+    });
+
+    document.getElementById('btn-apply-risk-ui').addEventListener('click', () => {
+      const updatedRisk = readRiskFormValues();
+      globalState = globalState || { cash: 1000, positions: [], watchlist: DEFAULT_SYMBOLS, quotes: {}, contextBySymbol: {} };
+      globalState.riskConfig = updatedRisk;
+      populateRiskForm(updatedRisk);
+      document.getElementById('prt-pos-ratio').textContent = `${(globalState.positions || []).length} / ${updatedRisk.maxConcurrent}`;
+
+      const blob = new Blob([JSON.stringify(globalState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'state.json';
+      a.click();
+      document.getElementById('risk-save-feedback').textContent = `Perfil ${updatedRisk.profileLabel} aplicado en pantalla y state.json descargado para subir a tu repo.`;
+    });
+
+    document.getElementById('btn-copy-risk-env').addEventListener('click', () => {
+      const r = readRiskFormValues();
+      const envText = [
+        `RISK_PROFILE=${r.profile}`,
+        `BREAKOUT_BARS=${r.breakoutBars}`,
+        `MIN_SIGNAL_SCORE=${r.minSignalScore}`,
+        `MAX_CONCURRENT=${r.maxConcurrent}`,
+        `MAX_BARS_HOLD=${r.maxBarsHold}`,
+        `MIN_NOTIONAL=${r.minNotional}`
+      ].join('
+');
+      navigator.clipboard?.writeText(envText);
+      document.getElementById('risk-save-feedback').textContent = 'Variables de riesgo copiadas al portapapeles.';
+    });
+
+    // LIMPIEZA DE CACHÉ Y CONTROL DE VERSIÓN EN LOGIN
     async function clearAllCachesAndReload() {
       try {
         if ('caches' in window) {
@@ -1142,7 +1307,6 @@
       checkRemoteVersion();
     }
 
-    // 2. NAVEGACIÓN ENTRE PESTAÑAS
     function switchView(viewName, highlightSymbol = null) {
       document.querySelectorAll('.nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.view === viewName);
@@ -1173,7 +1337,6 @@
       return 'neu';
     }
 
-    // 3. ESTADO DEL MERCADO US_NYSE EN TIEMPO REAL
     function updateUsMarketBanner() {
       const now = new Date();
       const etParts = Object.fromEntries(
@@ -1213,13 +1376,11 @@
       return { isOpen, isWeekend, etLabel: `${etParts.hour}:${etParts.minute} ET` };
     }
 
-    // 4. GENERACIÓN DE VELAS DE MUESTRA SI TODAVÍA NO HA CORRIDO EL PRIMER CICLO
     function getCandlesForSymbol(symbol) {
       const q = (globalState.quotes || {})[symbol] || {};
       if (Array.isArray(q.recentCandles) && q.recentCandles.length >= 6) {
         return q.recentCandles;
       }
-      // Serie sintética suave de vista previa hasta que el worker escriba velas reales
       const seed = symbol.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
       let base = 120 + (seed % 420);
       const out = [];
@@ -1236,7 +1397,6 @@
       return out;
     }
 
-    // 5. RENDER DEL TERMINAL GRÁFICO ESTILO PROREALTIME OSCURO
     function renderProTerminal(symbol) {
       selectedSymbol = symbol;
       const q = (globalState.quotes || {})[symbol] || {};
@@ -1248,7 +1408,6 @@
       const chgPct = Number(q.changePct || 0);
       const fullName = q.name || COMPANY_LABELS[symbol] || symbol;
 
-      // Actualizar selector y cabecera superior
       const selEl = document.getElementById('prt-symbol-select');
       if (selEl.value !== symbol) selEl.value = symbol;
 
@@ -1271,12 +1430,10 @@
       document.getElementById('prt-signal-pill').innerHTML =
         `Señal: <strong class="${q.signal === 'BUY' ? 'pos-txt' : q.signal === 'SELL' ? 'neg-txt' : ''}">${q.signal || 'HOLD'}</strong> (${Number(q.score || 0).toFixed(2)})`;
 
-      // Marcar fila activa en la watchlist derecha
       document.querySelectorAll('.prt-wl-row').forEach((r) => {
         r.classList.toggle('active', r.dataset.symbol === symbol);
       });
 
-      // Dibujar SVG con panel superior de Velas + EMA21 y panel inferior de Volumen + eje derecho de precios
       const W = 820;
       const H = 370;
       const plotLeft = 14;
@@ -1303,8 +1460,6 @@
       const yVol = (v) => volBottom - (v / maxV) * (volBottom - volTop);
 
       let svg = '';
-
-      // Rejilla horizontal y etiquetas de precio en el eje derecho
       const gridSteps = 5;
       for (let i = 0; i <= gridSteps; i++) {
         const val = lo + (spanP * i) / gridSteps;
@@ -1313,11 +1468,9 @@
         svg += `<text x="${plotRight + 8}" y="${Number(y) + 4}" fill="#8ea0b8" font-size="11" font-family="monospace">${val.toFixed(2)}</text>`;
       }
 
-      // Separador entre velas y volumen
       svg += `<line x1="${plotLeft}" y1="${volTop - 6}" x2="${plotRight}" y2="${volTop - 6}" stroke="#1e314d" stroke-width="1" />`;
       svg += `<line x1="${plotRight}" y1="0" x2="${plotRight}" y2="${H}" stroke="#1e314d" stroke-width="1" />`;
 
-      // Velas japonesas + barras de volumen + puntos EMA
       const stepX = plotWidth / candles.length;
       const candleW = Math.max(4, Math.min(13, stepX * 0.62));
       const emaPts = [];
@@ -1329,28 +1482,23 @@
         const isUp = c.close >= c.open;
         const color = isUp ? '#22c55e' : '#ef4444';
 
-        // Mecha (High - Low)
         const yH = yPrice(c.high).toFixed(1);
         const yL = yPrice(c.low).toFixed(1);
         svg += `<line x1="${cx.toFixed(1)}" y1="${yH}" x2="${cx.toFixed(1)}" y2="${yL}" stroke="${color}" stroke-width="1.4" />`;
 
-        // Cuerpo (Open - Close)
         const yO = yPrice(c.open);
         const yC = yPrice(c.close);
         const bodyTop = Math.min(yO, yC).toFixed(1);
         const bodyH = Math.max(2, Math.abs(yC - yO)).toFixed(1);
         svg += `<rect x="${(cx - candleW / 2).toFixed(1)}" y="${bodyTop}" width="${candleW.toFixed(1)}" height="${bodyH}" fill="${color}" rx="1" />`;
 
-        // Volumen inferior
         const vTop = yVol(c.volume || 100).toFixed(1);
         const vH = Math.max(2, volBottom - Number(vTop)).toFixed(1);
         svg += `<rect x="${(cx - candleW / 2).toFixed(1)}" y="${vTop}" width="${candleW.toFixed(1)}" height="${vH}" fill="${color}" opacity="0.65" />`;
 
-        // Media móvil
         emaVal = idx === 0 ? c.close : c.close * k + emaVal * (1 - k);
         emaPts.push(`${cx.toFixed(1)},${yPrice(emaVal).toFixed(1)}`);
 
-        // Etiquetas eje X cada 6 velas
         if (idx % 6 === 0) {
           const lbl = String(c.ts || '').slice(-8, -3) || `#${idx + 1}`;
           svg += `<line x1="${cx.toFixed(1)}" y1="${priceTop}" x2="${cx.toFixed(1)}" y2="${volBottom}" stroke="#121e33" stroke-width="1" />`;
@@ -1362,7 +1510,6 @@
         svg += `<polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${emaPts.join(' ')}" />`;
       }
 
-      // Etiqueta destacada de último precio en eje derecho (estilo ProRealTime)
       const lastY = yPrice(livePrice);
       svg += `<line x1="${plotLeft}" y1="${lastY.toFixed(1)}" x2="${plotRight}" y2="${lastY.toFixed(1)}" stroke="#f59e0b" stroke-dasharray="3,3" stroke-width="1" />`;
       svg += `<rect x="${plotRight + 2}" y="${(lastY - 10).toFixed(1)}" width="66" height="20" rx="4" fill="#f59e0b" />`;
@@ -1377,7 +1524,6 @@
       renderProTerminal(selectedSymbol);
     });
 
-    // 6. LISTA DERECHA DEL TERMINAL (WATCHLIST ESTILO PROREALTIME)
     function renderWatchlistSidebar(rankedList) {
       const container = document.getElementById('prt-wl-list');
       const filtered = rankedList.filter((item) => {
@@ -1420,7 +1566,6 @@
       });
     }
 
-    // 7. RENDER DEL LOG TÉCNICO EN SETTINGS
     function renderTechnicalLogs() {
       const cat = document.getElementById('log-cat-filter').value;
       const query = document.getElementById('log-text-filter').value.trim().toLowerCase();
@@ -1443,13 +1588,15 @@
     document.getElementById('log-text-filter').addEventListener('input', renderTechnicalLogs);
 
     document.getElementById('btn-copy-log').addEventListener('click', () => {
-      const txt = globalLogs.map((l) => `[${l.ts}] ${l.msg}`).join('\n');
+      const txt = globalLogs.map((l) => `[${l.ts}] ${l.msg}`).join('
+');
       navigator.clipboard?.writeText(txt);
       alert('Log copiado al portapapeles.');
     });
 
     document.getElementById('btn-export-txt').addEventListener('click', () => {
-      const txt = globalLogs.map((l) => `[${l.ts}] ${l.msg}`).join('\n');
+      const txt = globalLogs.map((l) => `[${l.ts}] ${l.msg}`).join('
+');
       const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1465,12 +1612,11 @@
       a.click();
     });
 
-    // 8. CARGA PRINCIPAL DE DATOS
     async function initDashboard() {
       const marketInfo = updateUsMarketBanner();
       setInterval(updateUsMarketBanner, 30000);
 
-      let state = { cash: 1000, positions: [], watchlist: DEFAULT_SYMBOLS, quotes: {}, contextBySymbol: {}, narrativeContext: {} };
+      let state = { cash: 1000, positions: [], watchlist: DEFAULT_SYMBOLS, riskConfig: { ...RISK_PRESETS.moderado }, quotes: {}, contextBySymbol: {}, narrativeContext: {} };
       let logs = [];
       let ledger = { trades: [] };
 
@@ -1491,6 +1637,9 @@
       globalLogs = Array.isArray(logs) ? logs : [];
       globalLedger = ledger;
 
+      const riskCfg = getActiveRiskConfig();
+      populateRiskForm(riskCfg);
+
       const symbols = (Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : DEFAULT_SYMBOLS).slice(0, 15);
       const positions = Array.isArray(state.positions) ? state.positions : [];
       const trades = Array.isArray(ledger.trades) ? ledger.trades : [];
@@ -1501,25 +1650,24 @@
       const equity = cash + invested;
       const netPnl = equity - 1000;
 
-      // KPIs Mi Cartera
       document.getElementById('w-equity').textContent = `${equity.toFixed(2)} €`;
       document.getElementById('w-net-pnl').textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
       document.getElementById('w-return').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${((netPnl / 1000) * 100).toFixed(2)} %`;
       document.getElementById('w-pos-count').textContent = `${positions.length} / ${trades.length}`;
       document.getElementById('w-pos-sub').textContent = `En juego: ${invested.toFixed(2)} € (${totalQty} acc.)`;
       document.getElementById('w-last-read').textContent = state.updatedAt ? new Date(state.updatedAt).toISOString().slice(11, 19) + ' UTC' : '--:-- UTC';
+      document.getElementById('w-last-sig').textContent = `Perfil: ${riskCfg.profileLabel}`;
       document.getElementById('w-invested').textContent = `${invested.toFixed(2)} €`;
       document.getElementById('w-invested-pct').textContent = `${equity ? ((invested / equity) * 100).toFixed(1) : '0.0'} % de la cartera · ${totalQty} acc.`;
       document.getElementById('w-cash').textContent = `${cash.toFixed(2)} €`;
       document.getElementById('w-cash-pct').textContent = `${equity ? ((cash / equity) * 100).toFixed(1) : '100.0'} % libre sin invertir`;
-      document.getElementById('prt-pos-ratio').textContent = `${positions.length} / 5`;
+      document.getElementById('prt-pos-ratio').textContent = `${positions.length} / ${riskCfg.maxConcurrent}`;
 
-      // Lectura Rápida 4 tarjetas
       document.getElementById('q1-main').textContent = positions.length > 0
         ? `SÍ · ${positions.length} posición(es) en juego`
         : 'NO · 0 posiciones en juego';
       document.getElementById('q1-desc').textContent = positions.length > 0
-        ? `Capital invertido: ${invested.toFixed(2)} € · Caja disponible para nuevas compras independientes: ${cash.toFixed(2)} €.`
+        ? `Capital invertido: ${invested.toFixed(2)} € · Caja disponible: ${cash.toFixed(2)} €.`
         : `Todo el capital (${cash.toFixed(2)} €) está disponible / sin posición abierta ahora mismo.`;
 
       const nar = state.narrativeContext || {};
@@ -1531,15 +1679,14 @@
 
       if (!marketInfo.isOpen) {
         document.getElementById('q3-main').textContent = 'PERSPECTIVA: EN PAUSA';
-        document.getElementById('q3-desc').textContent = 'Mercado estadounidense cerrado. Las búsquedas se reanudan automáticamente en horario de sesión.';
+        document.getElementById('q3-desc').textContent = `Perfil ${riskCfg.profileLabel} (${riskCfg.breakoutBars} velas ruptura · SL -${riskCfg.stopLossPct}%).`;
         document.getElementById('q4-main').textContent = 'Mercado cerrado · Sin gasto API';
-        document.getElementById('q4-desc').textContent = `Cupo activo: ${positions.length}/5 · Mercado US_NYSE cerrado (${marketInfo.etLabel}); cron fuera de horario omitido.`;
+        document.getElementById('q4-desc').textContent = `Perfil ${riskCfg.profileLabel} · Cupo activo: ${positions.length}/${riskCfg.maxConcurrent} · Mercado cerrado (${marketInfo.etLabel}).`;
       } else {
-        document.getElementById('q4-main').textContent = 'Escaneando rupturas 2v + Contexto';
-        document.getElementById('q4-desc').textContent = `Cupo activo: ${positions.length}/5 · Evaluando ${symbols.length} empresas con compras independientes según caja.`;
+        document.getElementById('q4-main').textContent = `Perfil ${riskCfg.profileLabel} · Escaneando`;
+        document.getElementById('q4-desc').textContent = `Cupo activo: ${positions.length}/${riskCfg.maxConcurrent} · Ruptura ${riskCfg.breakoutBars}v · Umbral ${riskCfg.minSignalScore}.`;
       }
 
-      // Posiciones en Juego
       const openTbody = document.getElementById('open-positions-tbody');
       if (positions.length > 0) {
         openTbody.innerHTML = positions.map((p) => `
@@ -1551,12 +1698,11 @@
             <td>${Number(p.entryPrice).toFixed(2)} €</td>
             <td>${Number(p.notional).toFixed(2)} €</td>
             <td><span class="bias-pill ${biasClass(p.contextBias)}">${formatBias(p.contextBias)}</span></td>
-            <td>${p.reason || 'Ruptura 2v'}</td>
+            <td>${p.reason || 'Ruptura'}</td>
           </tr>
         `).join('');
       }
 
-      // Lista ordenada para Terminal Gráfico + Ranking
       const ranked = symbols.map((sym) => {
         const q = (state.quotes || {})[sym] || {};
         const ctx = (state.contextBySymbol || {})[sym] || { bias: 0 };
@@ -1569,16 +1715,14 @@
           signal: q.signal || 'HOLD',
           score: Number(q.score || 0),
           bias: Number(q.contextBias ?? ctx.bias ?? 0),
-          reason: q.reason || 'Dentro del rango 2v · Esperando apertura o ruptura'
+          reason: q.reason || `Dentro del rango ${riskCfg.breakoutBars}v · Perfil ${riskCfg.profileLabel}`
         };
       }).sort((a, b) => b.score - a.score || Math.abs(b.bias) - Math.abs(a.bias));
 
-      // Selector superior del terminal
       const selEl = document.getElementById('prt-symbol-select');
       selEl.innerHTML = symbols.map((s) => `<option value="${s}">${s}</option>`).join('');
       selEl.addEventListener('change', (e) => renderProTerminal(e.target.value));
 
-      // Filtros de la watchlist derecha
       document.querySelectorAll('.prt-ftab').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.prt-ftab').forEach((b) => b.classList.remove('active'));
@@ -1592,7 +1736,6 @@
         if (ranked.length) renderProTerminal(ranked[0].symbol);
       };
 
-      // Ranking tabla
       document.getElementById('ranking-meta').textContent = `${symbols.length} empresas en lista (${symbols.join(', ')})`;
       document.getElementById('ranking-tbody').innerHTML = ranked.map((item, idx) => `
         <tr>
@@ -1606,7 +1749,6 @@
         </tr>
       `).join('');
 
-      // Historial cerrado
       if (trades.length > 0) {
         document.getElementById('closed-trades-meta').textContent = `Operaciones registradas: ${trades.length}`;
         document.getElementById('closed-trades-tbody').innerHTML = trades.slice().reverse().map((t) => `
@@ -1622,7 +1764,6 @@
         `).join('');
       }
 
-      // Tabla Insiders & Prensa (15 empresas)
       document.getElementById('insiders-tbody').innerHTML = symbols.map((sym) => {
         const ctx = (state.contextBySymbol || {})[sym] || {
           bias: 0, label: 'NEUTRAL', summary: 'Sin noticias clave ni movimientos recientes de insiders', evidence: []

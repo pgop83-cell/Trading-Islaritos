@@ -13,6 +13,48 @@ const COMPANY_NAMES = {
   SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth'
 };
 
+export const RISK_PROFILES = {
+  conservador: {
+    id: 'conservador',
+    label: 'Conservador',
+    description: 'Pocas posiciones simultáneas, mayor exigencia de ruptura y menor tamaño por operación.',
+    breakoutBars: 3,
+    minSignalScore: 1.25,
+    maxConcurrent: 3,
+    maxBarsHold: 5,
+    minNotional: 150,
+    maxPositionCashPct: 0.25,
+    stopLossPct: 2.0,
+    takeProfitPct: 4.0
+  },
+  moderado: {
+    id: 'moderado',
+    label: 'Moderado',
+    description: 'Equilibrio entre frecuencia de ruptura, cupo de posiciones y tamaño en función de la caja.',
+    breakoutBars: 2,
+    minSignalScore: 0.8,
+    maxConcurrent: 5,
+    maxBarsHold: 7,
+    minNotional: 100,
+    maxPositionCashPct: 0.40,
+    stopLossPct: 3.5,
+    takeProfitPct: 7.0
+  },
+  agresivo: {
+    id: 'agresivo',
+    label: 'Agresivo',
+    description: 'Mayor rotación en rupturas de 2 velas, más posiciones simultáneas y mayor asignación por entrada.',
+    breakoutBars: 2,
+    minSignalScore: 0.55,
+    maxConcurrent: 8,
+    maxBarsHold: 10,
+    minNotional: 100,
+    maxPositionCashPct: 0.60,
+    stopLossPct: 5.0,
+    takeProfitPct: 10.0
+  }
+};
+
 const BULLISH_KEYWORDS = [
   'upgrade', 'outperform', 'beat', 'raises guidance', 'record revenue',
   'contract win', 'buyback', 'partnership', 'surge', 'strong demand'
@@ -22,13 +64,9 @@ const BEARISH_KEYWORDS = [
   'sec probe', 'antitrust', 'lawsuit', 'recall', 'delay', 'slump'
 ];
 
-const CONFIG = {
+const BASE_PATHS = {
   market: 'US_NYSE',
   timeframe: '1h',
-  breakoutBars: Number(process.env.BREAKOUT_BARS || 2),
-  maxConcurrent: 5,
-  maxBarsHold: 7,
-  minNotional: 100,
   allowSingleShareIfAffordable: true,
   compoundProfits: true,
   independentEntriesByCash: true,
@@ -39,6 +77,34 @@ const CONFIG = {
   historyPath: path.resolve('worker/data/company_history.json'),
   ledgerPath: path.resolve('worker/data/user_ledger.json')
 };
+
+function resolveRiskConfig(existingState = {}) {
+  const savedRisk = existingState.riskConfig || {};
+  const rawProfile = String(process.env.RISK_PROFILE || savedRisk.profile || 'moderado').toLowerCase();
+  const profileKey = RISK_PROFILES[rawProfile] ? rawProfile : 'moderado';
+  const preset = RISK_PROFILES[profileKey];
+
+  const numOrDefault = (envVal, savedVal, defVal) => {
+    if (envVal !== undefined && envVal !== '') return Number(envVal);
+    if (savedVal !== undefined && savedVal !== null && savedVal !== '') return Number(savedVal);
+    return defVal;
+  };
+
+  return {
+    ...BASE_PATHS,
+    profile: profileKey,
+    profileLabel: preset.label,
+    profileDescription: preset.description,
+    breakoutBars: numOrDefault(process.env.BREAKOUT_BARS, savedRisk.breakoutBars, preset.breakoutBars),
+    minSignalScore: numOrDefault(process.env.MIN_SIGNAL_SCORE, savedRisk.minSignalScore, preset.minSignalScore),
+    maxConcurrent: numOrDefault(process.env.MAX_CONCURRENT, savedRisk.maxConcurrent, preset.maxConcurrent),
+    maxBarsHold: numOrDefault(process.env.MAX_BARS_HOLD, savedRisk.maxBarsHold, preset.maxBarsHold),
+    minNotional: numOrDefault(process.env.MIN_NOTIONAL, savedRisk.minNotional, preset.minNotional),
+    maxPositionCashPct: numOrDefault(process.env.MAX_POSITION_CASH_PCT, savedRisk.maxPositionCashPct, preset.maxPositionCashPct),
+    stopLossPct: numOrDefault(process.env.STOP_LOSS_PCT, savedRisk.stopLossPct, preset.stopLossPct),
+    takeProfitPct: numOrDefault(process.env.TAKE_PROFIT_PCT, savedRisk.takeProfitPct, preset.takeProfitPct)
+  };
+}
 
 function getUsMarketClock(now = new Date()) {
   const formatter = new Intl.DateTimeFormat('en-US', {
@@ -98,12 +164,12 @@ function calcEma(values, period = 21) {
   return Number(ema.toFixed(2));
 }
 
-async function evaluateMarketContext(symbol, previousContext) {
+async function evaluateMarketContext(symbol, previousContext, cacheTtlMs) {
   const nowMs = Date.now();
   if (
     previousContext &&
     previousContext.updatedAt &&
-    nowMs - new Date(previousContext.updatedAt).getTime() < CONFIG.contextCacheTtlMs
+    nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs
   ) {
     return previousContext;
   }
@@ -189,7 +255,10 @@ async function evaluateMarketContext(symbol, previousContext) {
   return { symbol, bias: clamped, label, summary, evidence: evidence.slice(0, 5), updatedAt: new Date(nowMs).toISOString() };
 }
 
-function evaluateBreakout(candles, lookbackBars = CONFIG.breakoutBars, contextBias = 0) {
+function evaluateBreakout(candles, cfg, contextBias = 0) {
+  const lookbackBars = cfg.breakoutBars;
+  const threshold = cfg.minSignalScore;
+
   if (!Array.isArray(candles) || candles.length < lookbackBars + 1) {
     return { signal: 'HOLD', baseScore: 0, contextBias, score: 0, reason: 'Datos insuficientes' };
   }
@@ -205,9 +274,9 @@ function evaluateBreakout(candles, lookbackBars = CONFIG.breakoutBars, contextBi
     const baseScore = Number((Math.abs(candleChangePct) + Math.max(0.1, breakPct) * 10).toFixed(3));
     const finalScore = Number(Math.max(0, baseScore + contextBias).toFixed(3));
     return {
-      signal: finalScore >= 0.8 ? 'BUY' : 'HOLD',
+      signal: finalScore >= threshold ? 'BUY' : 'HOLD',
       baseScore, contextBias, score: finalScore,
-      reason: `Ruptura alcista de rango ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}) · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+      reason: `Ruptura alcista ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
     };
   }
 
@@ -216,23 +285,23 @@ function evaluateBreakout(candles, lookbackBars = CONFIG.breakoutBars, contextBi
     const baseScore = Number((Math.abs(candleChangePct) + Math.abs(Math.min(-0.1, breakPct)) * 10).toFixed(3));
     const finalScore = Number(Math.max(0, baseScore - contextBias).toFixed(3));
     return {
-      signal: finalScore >= 0.8 ? 'SELL' : 'HOLD',
+      signal: finalScore >= threshold ? 'SELL' : 'HOLD',
       baseScore, contextBias, score: finalScore,
-      reason: `Ruptura bajista de rango ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}) · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+      reason: `Ruptura bajista ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
     };
   }
 
   return {
     signal: 'HOLD',
     baseScore: 0, contextBias, score: 0,
-    reason: `NO OPERAR · Dentro del rango ${lookbackBars}v [${lowN.toFixed(2)}..${highN.toFixed(2)}]`
+    reason: `NO OPERAR · Dentro del rango ${lookbackBars}v [${lowN.toFixed(2)}..${highN.toFixed(2)}] · Perfil ${cfg.profileLabel}`
   };
 }
 
-async function fetchCandles(symbol, history) {
+async function fetchCandles(symbol, history, timeframe) {
   const tdKey = process.env.TWELVE_DATA_API_KEY;
   if (tdKey) {
-    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${CONFIG.timeframe}&outputsize=40&apikey=${encodeURIComponent(tdKey)}`;
+    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${timeframe}&outputsize=40&apikey=${encodeURIComponent(tdKey)}`;
     const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
@@ -252,7 +321,7 @@ async function fetchCandles(symbol, history) {
   return localPoints.slice(-40);
 }
 
-async function generateVerbalContext({ clock, availableCash, positions, evaluations, actionsTaken }) {
+async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const movers = evaluations
@@ -263,21 +332,22 @@ async function generateVerbalContext({ clock, availableCash, positions, evaluati
   const holdCount = evaluations.filter((e) => e.signal === 'HOLD').length;
 
   const fallbackText = actionsTaken.length > 0
-    ? `En este cierre de vela (${clock.label}), el motor ha ejecutado ${actionsTaken.length} operación(es): ${actionsTaken.join(', ')}. El resto (${holdCount} de ${evaluations.length} empresas) sigue en espera dentro de su rango. Dinero disponible: ${availableCash} €.`
-    : `En este cierre de vela (${clock.label}) no se han abierto compras ni ventas porque ${holdCount} de las ${evaluations.length} empresas siguen laterales sin superar su rango de seguridad. Mantenemos ${availableCash} € libres y ${positions.length} posición(es) abierta(s).`;
+    ? `Con el perfil ${cfg.profileLabel} (${cfg.breakoutBars} velas, máx. ${cfg.maxConcurrent} posiciones), en este cierre (${clock.label}) se han ejecutado ${actionsTaken.length} operación(es): ${actionsTaken.join(', ')}. Dinero libre: ${availableCash} €.`
+    : `Con el perfil ${cfg.profileLabel} (${cfg.breakoutBars} velas de ruptura y límite de ${cfg.maxConcurrent} posiciones), en este cierre (${clock.label}) no se han abierto operaciones porque ${holdCount} de ${evaluations.length} empresas siguen dentro de rango. Dinero libre: ${availableCash} €.`;
 
   if (!apiKey) {
     return { text: fallbackText, source: 'resumen-local (sin GEMINI_API_KEY)', updatedAt: new Date().toISOString() };
   }
 
-  const prompt = `Eres el asistente de una aplicación de inversión personal. Explica en español, de forma cercana, clara y SIN jerga técnica ni siglas (evita palabras como ATR, EMA, nocional, timeframe o score), qué está pasando ahora mismo en la cartera y por qué se están haciendo compras/ventas o por qué estamos quietos. Usa 3 o 4 frases cortas y directas.
+  const prompt = `Eres el asistente de una aplicación de inversión personal. Explica en español, de forma cercana, clara y SIN jerga técnica ni siglas (evita palabras como ATR, EMA, nocional, timeframe o score), qué está pasando ahora mismo en la cartera con el perfil de riesgo ${cfg.profileLabel}. Usa 3 o 4 frases cortas y directas.
 
-Datos reales de este cierre de vela:
+Datos reales:
+- Perfil de riesgo activo: ${cfg.profileLabel} (ruptura de ${cfg.breakoutBars} velas, hasta ${cfg.maxConcurrent} posiciones abiertas, pérdida máxima por operación ${cfg.stopLossPct}%)
 - Hora mercado EE. UU.: ${clock.label} (Abierto: ${clock.isOpen ? 'Sí' : 'No'})
 - Operaciones ejecutadas ahora: ${actionsTaken.length > 0 ? actionsTaken.join(' | ') : 'Ninguna'}
 - Empresas con movimiento destacado: ${movers || 'Ninguna rompió rango'}
 - Empresas sin señal clara (esperando): ${holdCount} de ${evaluations.length}
-- Posiciones abiertas actualmente: ${positions.length} (${positions.map((p) => `${p.side === 'BUY' ? 'Compra' : 'Venta'} en ${p.symbol}`).join(', ') || 'ninguna'})
+- Posiciones abiertas actualmente: ${positions.length}
 - Dinero libre disponible: ${availableCash} €`;
 
   try {
@@ -304,31 +374,48 @@ async function run() {
   const now = new Date();
   const clock = getUsMarketClock(now);
 
-  const state = readJsonSafe(CONFIG.statePath, {
+  const state = readJsonSafe(BASE_PATHS.statePath, {
     cash: 1000,
     positions: [],
     watchlist: DEFAULT_WATCHLIST.slice(0, 15),
+    riskConfig: { ...RISK_PROFILES.moderado },
     quotes: {},
     contextBySymbol: {},
     narrativeContext: { text: 'Pendiente del primer ciclo con mercado abierto.', source: 'init', updatedAt: now.toISOString() }
   });
-  const logs = readJsonSafe(CONFIG.logsPath, []);
-  const history = readJsonSafe(CONFIG.historyPath, { schemaVersion: 1, updatedAt: now.toISOString(), symbols: {} });
-  const ledger = readJsonSafe(CONFIG.ledgerPath, { trades: [] });
+  const logs = readJsonSafe(BASE_PATHS.logsPath, []);
+  const history = readJsonSafe(BASE_PATHS.historyPath, { schemaVersion: 1, updatedAt: now.toISOString(), symbols: {} });
+  const ledger = readJsonSafe(BASE_PATHS.ledgerPath, { trades: [] });
+
+  const cfg = resolveRiskConfig(state);
+  state.riskConfig = {
+    profile: cfg.profile,
+    profileLabel: cfg.profileLabel,
+    profileDescription: cfg.profileDescription,
+    breakoutBars: cfg.breakoutBars,
+    minSignalScore: cfg.minSignalScore,
+    maxConcurrent: cfg.maxConcurrent,
+    maxBarsHold: cfg.maxBarsHold,
+    minNotional: cfg.minNotional,
+    maxPositionCashPct: cfg.maxPositionCashPct,
+    stopLossPct: cfg.stopLossPct,
+    takeProfitPct: cfg.takeProfitPct
+  };
 
   const appendLog = (level, msg, meta = {}) => {
     logs.unshift({ ts: now.toISOString(), level, msg, meta });
     if (logs.length > 500) logs.length = 500;
   };
 
-  if (CONFIG.skipWhenMarketClosed && !clock.isOpen) {
+  if (cfg.skipWhenMarketClosed && !clock.isOpen) {
     appendLog(
       'INFO',
-      `[SKIP_OUT_OF_SESSION] Mercado ${CONFIG.market} cerrado (${clock.label}, ${clock.weekday}); cron fuera de horario regular omitido para ahorrar cuota API`,
-      { clock }
+      `[SKIP_OUT_OF_SESSION] Mercado ${cfg.market} cerrado (${clock.label}, ${clock.weekday}); perfil=${cfg.profile} (${cfg.breakoutBars}v, maxPos=${cfg.maxConcurrent}, SL=${cfg.stopLossPct}%); cron fuera de horario regular omitido`,
+      { clock, riskConfig: state.riskConfig }
     );
-    writeJsonSafe(CONFIG.logsPath, logs);
-    console.log(`[SKIP_OUT_OF_SESSION] Mercado cerrado (${clock.label}).`);
+    writeJsonSafe(BASE_PATHS.logsPath, logs);
+    writeJsonSafe(BASE_PATHS.statePath, state);
+    console.log(`[SKIP_OUT_OF_SESSION] Mercado cerrado (${clock.label}) · Perfil: ${cfg.profileLabel}.`);
     return;
   }
 
@@ -344,13 +431,13 @@ async function run() {
   const evaluations = [];
   for (let i = 0; i < watchlist.length; i++) {
     const symbol = watchlist[i];
-    const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol]);
+    const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs);
     state.contextBySymbol[symbol] = ctx;
 
     appendLog('INFO', `[CONTEXT_BIAS] [${symbol}] Sesgo=${ctx.bias >= 0 ? '+' : ''}${ctx.bias.toFixed(2)} (${ctx.label}) · ${ctx.summary}`, ctx);
 
-    const candles = await fetchCandles(symbol, history);
-    const evalResult = evaluateBreakout(candles, CONFIG.breakoutBars, ctx.bias);
+    const candles = await fetchCandles(symbol, history, cfg.timeframe);
+    const evalResult = evaluateBreakout(candles, cfg, ctx.bias);
     const lastCandle = candles[candles.length - 1] || {};
     const lastPrice = Number(lastCandle.close || 0);
     const prevCandle = candles[candles.length - 2] || lastCandle;
@@ -417,11 +504,13 @@ async function run() {
   const actionsTaken = [];
 
   for (const cand of actionable) {
-    if (positions.length >= CONFIG.maxConcurrent) break;
+    if (positions.length >= cfg.maxConcurrent) break;
     const unitPrice = cand.lastPrice;
-    const qty = CONFIG.allowSingleShareIfAffordable ? Math.max(1, Math.floor(availableCash / unitPrice)) : 0;
+    const maxBudgetForTrade = Math.max(cfg.minNotional, availableCash * cfg.maxPositionCashPct);
+    const allowedCash = Math.min(availableCash, maxBudgetForTrade);
+    const qty = cfg.allowSingleShareIfAffordable ? Math.max(1, Math.floor(allowedCash / unitPrice)) : 0;
     const notional = Number((qty * unitPrice).toFixed(2));
-    if (qty < 1 || notional > availableCash || notional < CONFIG.minNotional) continue;
+    if (qty < 1 || notional > availableCash || notional < cfg.minNotional) continue;
 
     const trade = {
       id: `TI-${Date.now()}-${cand.symbol}`,
@@ -431,6 +520,9 @@ async function run() {
       qty,
       entryPrice: unitPrice,
       notional,
+      riskProfile: cfg.profile,
+      stopLossPrice: Number((unitPrice * (1 - cfg.stopLossPct / 100)).toFixed(2)),
+      takeProfitPrice: Number((unitPrice * (1 + cfg.takeProfitPct / 100)).toFixed(2)),
       score: cand.score,
       contextBias: cand.contextBias,
       reason: cand.reason,
@@ -458,27 +550,27 @@ async function run() {
     availableCash = Number((availableCash - notional).toFixed(2));
     positions.push(trade);
     ledger.trades.push(trade);
-    actionsTaken.push(`${cand.signal === 'BUY' ? 'Compra' : 'Venta'} de ${qty} acc. de ${cand.symbol} a ${unitPrice} €`);
+    actionsTaken.push(`${cand.signal === 'BUY' ? 'Compra' : 'Venta'} de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
     history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: cand.signal, qty, entryPrice: unitPrice });
 
     appendLog(
       'INFO',
-      `[TRADE_OPEN] ${cand.signal} en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, caja restante ${availableCash}€, sesgo ${cand.contextBias >= 0 ? '+' : ''}${cand.contextBias})`,
+      `[TRADE_OPEN] ${cand.signal} en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, SL -${cfg.stopLossPct}%, TP +${cfg.takeProfitPct}%, perfil ${cfg.profile}, caja restante ${availableCash}€)`,
       trade
     );
   }
 
-  state.narrativeContext = await generateVerbalContext({ clock, availableCash, positions, evaluations, actionsTaken });
+  state.narrativeContext = await generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken });
   state.cash = availableCash;
   state.positions = positions;
   state.updatedAt = now.toISOString();
   history.updatedAt = now.toISOString();
 
-  writeJsonSafe(CONFIG.statePath, state);
-  writeJsonSafe(CONFIG.logsPath, logs);
-  writeJsonSafe(CONFIG.historyPath, history);
-  writeJsonSafe(CONFIG.ledgerPath, ledger);
-  console.log(`[CYCLE_END] Posiciones: ${positions.length}/${CONFIG.maxConcurrent} · Caja: ${availableCash}€`);
+  writeJsonSafe(BASE_PATHS.statePath, state);
+  writeJsonSafe(BASE_PATHS.logsPath, logs);
+  writeJsonSafe(BASE_PATHS.historyPath, history);
+  writeJsonSafe(BASE_PATHS.ledgerPath, ledger);
+  console.log(`[CYCLE_END] Perfil: ${cfg.profileLabel} · Posiciones: ${positions.length}/${cfg.maxConcurrent} · Caja: ${availableCash}€`);
 }
 
 run().catch((err) => {

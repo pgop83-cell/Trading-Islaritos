@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IslaritosFinantials v3.3 — Terminal Gráfico, Perfiles de Riesgo y Contexto</title>
+  <title>IslaritosFinantials v3.3.1 — Terminal Gráfico, Perfiles de Riesgo y Contexto</title>
   <style>
     :root {
       --bg: #070d19;
@@ -604,25 +604,26 @@
     <div class="login-box">
       <div class="login-title">
         <span>IslaritosFinantials</span>
-        <span class="ver-pill" id="login-local-ver">v3.3.0</span>
+        <span class="ver-pill" id="login-local-ver">v3.3.1</span>
       </div>
       <div style="font-size:0.82rem; color:var(--muted);">Acceso al panel de control y motor autónomo</div>
 
       <div class="version-banner" id="version-check-box">
-        <div>Comprobando última versión en el servidor...</div>
+        <div class="version-status-ok">Versión local lista: v3.3.1</div>
+        <div style="color:var(--muted); margin-top:3px;">Puedes entrar directamente o pulsar "Limpiar Caché".</div>
       </div>
 
       <form id="login-form">
         <div class="field-group">
           <label>Usuario</label>
-          <input type="text" id="login-user" placeholder="Tu usuario" value="pablo" required />
+          <input type="text" id="login-user" placeholder="Tu usuario" value="pablo" />
         </div>
         <div class="field-group">
           <label>Clave de acceso</label>
-          <input type="password" id="login-pass" placeholder="••••••••" value="islaritos" required />
+          <input type="password" id="login-pass" placeholder="••••••••" value="islaritos" />
         </div>
         <div class="btn-row">
-          <button type="submit" class="btn-primary">Entrar al Panel</button>
+          <button type="submit" class="btn-primary" id="btn-enter-panel">Entrar al Panel</button>
           <button type="button" class="btn-cache" id="btn-clear-cache-login" title="Borra caché del navegador y recarga la última versión">Limpiar Caché</button>
         </div>
       </form>
@@ -640,7 +641,7 @@
       </div>
       <div class="top-actions">
         <span class="profile-pill" id="header-profile-badge">Perfil: Moderado</span>
-        <span class="ver-pill" id="header-ver-badge">v3.3.0</span>
+        <span class="ver-pill" id="header-ver-badge">v3.3.1</span>
         <button class="btn-cache" id="btn-clear-cache-top" style="padding:6px 10px; font-size:0.76rem;">Limpiar Caché</button>
         <button class="btn-sm" id="btn-logout">Salir</button>
       </div>
@@ -1035,8 +1036,8 @@
       <!-- PARÁMETROS DEL MOTOR -->
       <div class="box-panel">
         <div class="box-title-row">
-          <div class="box-title">Parámetros activos del motor v3.3</div>
-          <span class="ver-pill" id="settings-ver-text">v3.3.0</span>
+          <div class="box-title">Parámetros activos del motor v3.3.1</div>
+          <span class="ver-pill" id="settings-ver-text">v3.3.1</span>
         </div>
         <ul style="line-height:1.8; color:#cbd5e1; font-size:0.88rem;">
           <li><strong>Horario de ejecución (Cron):</strong> Lunes a viernes, 14:30 – 21:00 UTC (15:30 – 22:00 ES), cada 30 min.</li>
@@ -1077,7 +1078,7 @@
   </main>
 
   <script>
-    const APP_VERSION = '3.3.0';
+    const APP_VERSION = '3.3.1';
     const DEFAULT_SYMBOLS = [
       'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
       'META', 'TSLA', 'JPM', 'V', 'XOM',
@@ -1243,7 +1244,11 @@
       document.getElementById('risk-save-feedback').textContent = 'Variables de riesgo copiadas al portapapeles.';
     });
 
-    // LIMPIEZA DE CACHÉ Y CONTROL DE VERSIÓN EN LOGIN
+    function closeLoginScreen() {
+      sessionStorage.setItem('ti_auth', '1');
+      document.getElementById('login-screen').classList.add('hidden');
+    }
+
     async function clearAllCachesAndReload() {
       try {
         if ('caches' in window) {
@@ -1262,10 +1267,20 @@
       window.location.replace(url.toString());
     }
 
+    async function fetchWithTimeout(url, timeoutMs = 2500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { cache: 'no-store', signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function checkRemoteVersion() {
       const box = document.getElementById('version-check-box');
       try {
-        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetchWithTimeout('./version.json?t=' + Date.now(), 2500);
         if (!res.ok) throw new Error('Sin version.json');
         const remote = await res.json();
         const remoteVer = remote.version || APP_VERSION;
@@ -1273,7 +1288,7 @@
 
         if (remoteVer !== APP_VERSION || (storedVer && storedVer !== remoteVer)) {
           box.innerHTML = `<div class="version-status-new">Nueva versión disponible: v${remoteVer} (local: v${APP_VERSION})</div>
-            <div style="color:var(--muted); margin-top:4px;">Pulsa "Limpiar Caché" para cargar los últimos archivos sin caché antigua.</div>`;
+            <div style="color:var(--muted); margin-top:4px;">Pulsa "Limpiar Caché" o entra directamente al panel.</div>`;
         } else {
           box.innerHTML = `<div class="version-status-ok">Versión verificada al día: v${remoteVer}</div>
             <div style="color:var(--muted); margin-top:3px;">${remote.notes || 'Sincronizado con el repositorio'}</div>`;
@@ -1281,7 +1296,7 @@
         localStorage.setItem('ti_cached_version', remoteVer);
       } catch {
         box.innerHTML = `<div class="version-status-ok">Versión local activa: v${APP_VERSION}</div>
-          <div style="color:var(--muted); margin-top:3px;">Usa "Limpiar Caché" si acabas de subir cambios a GitHub.</div>`;
+          <div style="color:var(--muted); margin-top:3px;">Modo local/offline listo. Pulsa "Entrar al Panel" para continuar.</div>`;
       }
     }
 
@@ -1291,8 +1306,11 @@
 
     document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      sessionStorage.setItem('ti_auth', '1');
-      document.getElementById('login-screen').classList.add('hidden');
+      closeLoginScreen();
+    });
+
+    document.getElementById('btn-enter-panel').addEventListener('click', () => {
+      closeLoginScreen();
     });
 
     document.getElementById('btn-logout').addEventListener('click', () => {
@@ -1621,15 +1639,15 @@
       let ledger = { trades: [] };
 
       try {
-        const r = await fetch('./state.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetchWithTimeout('./state.json?t=' + Date.now(), 2500);
         if (r.ok) state = await r.json();
       } catch {}
       try {
-        const r = await fetch('./logs.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetchWithTimeout('./logs.json?t=' + Date.now(), 2500);
         if (r.ok) logs = await r.json();
       } catch {}
       try {
-        const r = await fetch('./worker/data/user_ledger.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetchWithTimeout('./worker/data/user_ledger.json?t=' + Date.now(), 2500);
         if (r.ok) ledger = await r.json();
       } catch {}
 

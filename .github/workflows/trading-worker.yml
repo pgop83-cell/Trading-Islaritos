@@ -2,7 +2,6 @@ name: Trading Islaritos Worker
 
 on:
   schedule:
-    # Lunes a viernes, de 14:30 a 21:00 UTC cada 30 min (15:30 - 22:00 CET / horario US_NYSE)
     - cron: '0,30 14-21 * * 1-5'
   workflow_dispatch: {}
 
@@ -40,6 +39,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "Sin cambios en datos persistentes"
           else
-            git commit -m "chore(worker): actualizar ciclo v3, contexto Gemini e insiders"
+            git commit -m "chore(worker): actualizar ciclo v3.2, velas OHLCV y contexto"
             git push
           fi

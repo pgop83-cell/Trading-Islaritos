@@ -7,6 +7,12 @@ const DEFAULT_WATCHLIST = [
   'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH'
 ];
 
+const COMPANY_NAMES = {
+  AAPL: 'Apple Inc.', MSFT: 'Microsoft Corp.', NVDA: 'NVIDIA Corp.', AMZN: 'Amazon.com Inc.', GOOGL: 'Alphabet Inc.',
+  META: 'Meta Platforms', TSLA: 'Tesla Inc.', JPM: 'JPMorgan Chase', V: 'Visa Inc.', XOM: 'Exxon Mobil',
+  SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth'
+};
+
 const BULLISH_KEYWORDS = [
   'upgrade', 'outperform', 'beat', 'raises guidance', 'record revenue',
   'contract win', 'buyback', 'partnership', 'surge', 'strong demand'
@@ -42,14 +48,11 @@ function getUsMarketClock(now = new Date()) {
     minute: '2-digit',
     hour12: false
   });
-  const parts = Object.fromEntries(
-    formatter.formatToParts(now).map((p) => [p.type, p.value])
-  );
+  const parts = Object.fromEntries(formatter.formatToParts(now).map((p) => [p.type, p.value]));
   const weekday = parts.weekday;
   const hour = Number(parts.hour);
   const minute = Number(parts.minute);
   const totalMinutes = hour * 60 + minute;
-
   const isWeekday = !['Sat', 'Sun'].includes(weekday);
   const openMinutes = 9 * 60 + 30;
   const closeMinutes = 16 * 60;
@@ -66,11 +69,7 @@ function getUsMarketClock(now = new Date()) {
 
 function readJsonSafe(filePath, fallback) {
   if (!fs.existsSync(filePath)) return fallback;
-  try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch {
-    return fallback;
-  }
+  try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return fallback; }
 }
 
 function writeJsonSafe(filePath, data) {
@@ -87,6 +86,16 @@ function buildAlpacaHeaders() {
     'APCA-API-SECRET-KEY': secret,
     'Content-Type': 'application/json'
   };
+}
+
+function calcEma(values, period = 21) {
+  if (!values.length) return 0;
+  const k = 2 / (period + 1);
+  let ema = values[0];
+  for (let i = 1; i < values.length; i++) {
+    ema = values[i] * k + ema * (1 - k);
+  }
+  return Number(ema.toFixed(2));
 }
 
 async function evaluateMarketContext(symbol, previousContext) {
@@ -119,24 +128,10 @@ async function evaluateMarketContext(symbol, previousContext) {
 
         if (bullKw && !bearKw) {
           bias += 0.2;
-          evidence.push({
-            type: 'NEWS',
-            impact: 0.2,
-            reason: `Titular alcista (${bullKw})`,
-            title,
-            source: publisher,
-            url
-          });
+          evidence.push({ type: 'NEWS', impact: 0.2, reason: `Titular alcista (${bullKw})`, title, source: publisher, url });
         } else if (bearKw && !bullKw) {
           bias -= 0.25;
-          evidence.push({
-            type: 'NEWS',
-            impact: -0.25,
-            reason: `Titular de cautela (${bearKw})`,
-            title,
-            source: publisher,
-            url
-          });
+          evidence.push({ type: 'NEWS', impact: -0.25, reason: `Titular de cautela (${bearKw})`, title, source: publisher, url });
         }
       }
     }
@@ -151,43 +146,34 @@ async function evaluateMarketContext(symbol, previousContext) {
       if (res.ok) {
         const json = await res.json();
         const txs = Array.isArray(json.data) ? json.data : [];
-        const openBuys = txs.filter((t) => t.transactionCode === 'P');
-        const openSells = txs.filter((t) => t.transactionCode === 'S');
-
-        const buyers = new Set(openBuys.map((t) => t.name).filter(Boolean));
-        const sellers = new Set(openSells.map((t) => t.name).filter(Boolean));
+        const buyers = new Set(txs.filter((t) => t.transactionCode === 'P').map((t) => t.name).filter(Boolean));
+        const sellers = new Set(txs.filter((t) => t.transactionCode === 'S').map((t) => t.name).filter(Boolean));
 
         if (buyers.size >= 3) {
           bias += 0.6;
           evidence.push({
-            type: 'INSIDER',
-            impact: 0.6,
+            type: 'INSIDER', impact: 0.6,
             reason: `Cluster buying: ${buyers.size} insiders comprando (Form 4)`,
-            title: `Compras abiertas recientes de ${[...buyers].slice(0, 3).join(', ')}`,
-            source: 'SEC Form 4 / Finnhub',
-            url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+            title: `Compras abiertas de ${[...buyers].slice(0, 3).join(', ')}`,
+            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
           });
         } else if (buyers.size >= 1) {
           bias += 0.35;
           evidence.push({
-            type: 'INSIDER',
-            impact: 0.35,
-            reason: `Compra directa de ${buyers.size} insider(s) en últimos 30d`,
-            title: `Compra abierta (código P) de ${[...buyers][0]}`,
-            source: 'SEC Form 4 / Finnhub',
-            url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+            type: 'INSIDER', impact: 0.35,
+            reason: `Compra directa de ${buyers.size} insider(s) en 30d`,
+            title: `Compra abierta (P) de ${[...buyers][0]}`,
+            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
           });
         }
 
         if (sellers.size >= 3) {
           bias -= 0.55;
           evidence.push({
-            type: 'INSIDER',
-            impact: -0.55,
+            type: 'INSIDER', impact: -0.55,
             reason: `Cluster selling: ${sellers.size} insiders vendiendo en 30d`,
             title: `Ventas recientes de ${[...sellers].slice(0, 3).join(', ')}`,
-            source: 'SEC Form 4 / Finnhub',
-            url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
           });
         }
       }
@@ -200,14 +186,7 @@ async function evaluateMarketContext(symbol, previousContext) {
     ? evidence.map((e) => `${e.impact >= 0 ? '+' : ''}${e.impact.toFixed(2)} ${e.reason}`).join(' · ')
     : 'Sin noticias clave ni movimientos recientes de insiders';
 
-  return {
-    symbol,
-    bias: clamped,
-    label,
-    summary,
-    evidence: evidence.slice(0, 5),
-    updatedAt: new Date(nowMs).toISOString()
-  };
+  return { symbol, bias: clamped, label, summary, evidence: evidence.slice(0, 5), updatedAt: new Date(nowMs).toISOString() };
 }
 
 function evaluateBreakout(candles, lookbackBars = CONFIG.breakoutBars, contextBias = 0) {
@@ -227,10 +206,8 @@ function evaluateBreakout(candles, lookbackBars = CONFIG.breakoutBars, contextBi
     const finalScore = Number(Math.max(0, baseScore + contextBias).toFixed(3));
     return {
       signal: finalScore >= 0.8 ? 'BUY' : 'HOLD',
-      baseScore,
-      contextBias,
-      score: finalScore,
-      reason: `Ruptura alcista ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}) · Sesgo contexto ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+      baseScore, contextBias, score: finalScore,
+      reason: `Ruptura alcista de rango ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}) · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
     };
   }
 
@@ -240,58 +217,49 @@ function evaluateBreakout(candles, lookbackBars = CONFIG.breakoutBars, contextBi
     const finalScore = Number(Math.max(0, baseScore - contextBias).toFixed(3));
     return {
       signal: finalScore >= 0.8 ? 'SELL' : 'HOLD',
-      baseScore,
-      contextBias,
-      score: finalScore,
-      reason: `Ruptura bajista ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}) · Sesgo contexto ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+      baseScore, contextBias, score: finalScore,
+      reason: `Ruptura bajista de rango ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}) · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
     };
   }
 
   return {
     signal: 'HOLD',
-    baseScore: 0,
-    contextBias,
-    score: 0,
-    reason: `Dentro del rango ${lookbackBars}v [${lowN.toFixed(2)}..${highN.toFixed(2)}]`
+    baseScore: 0, contextBias, score: 0,
+    reason: `NO OPERAR · Dentro del rango ${lookbackBars}v [${lowN.toFixed(2)}..${highN.toFixed(2)}]`
   };
 }
 
 async function fetchCandles(symbol, history) {
   const tdKey = process.env.TWELVE_DATA_API_KEY;
   if (tdKey) {
-    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${CONFIG.timeframe}&outputsize=32&apikey=${encodeURIComponent(tdKey)}`;
+    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${CONFIG.timeframe}&outputsize=40&apikey=${encodeURIComponent(tdKey)}`;
     const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data?.values) && data.values.length > 0) {
-        return data.values
-          .slice()
-          .reverse()
-          .map((v) => ({
-            ts: v.datetime,
-            open: Number(v.open),
-            high: Number(v.high),
-            low: Number(v.low),
-            close: Number(v.close)
-          }));
+        return data.values.slice().reverse().map((v) => ({
+          ts: v.datetime,
+          open: Number(v.open),
+          high: Number(v.high),
+          low: Number(v.low),
+          close: Number(v.close),
+          volume: Number(v.volume || 0)
+        }));
       }
     }
   }
-
   const localPoints = history?.symbols?.[symbol]?.points || [];
-  return localPoints.slice(-32);
+  return localPoints.slice(-40);
 }
 
 async function generateVerbalContext({ clock, availableCash, positions, evaluations, actionsTaken }) {
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-
   const movers = evaluations
     .filter((e) => e.signal !== 'HOLD')
     .slice(0, 4)
     .map((e) => `${e.symbol} (${e.signal}, score ${e.score}, sesgo ${e.contextBias >= 0 ? '+' : ''}${e.contextBias})`)
     .join('; ');
-
   const holdCount = evaluations.filter((e) => e.signal === 'HOLD').length;
 
   const fallbackText = actionsTaken.length > 0
@@ -299,11 +267,7 @@ async function generateVerbalContext({ clock, availableCash, positions, evaluati
     : `En este cierre de vela (${clock.label}) no se han abierto compras ni ventas porque ${holdCount} de las ${evaluations.length} empresas siguen laterales sin superar su rango de seguridad. Mantenemos ${availableCash} € libres y ${positions.length} posición(es) abierta(s).`;
 
   if (!apiKey) {
-    return {
-      text: fallbackText,
-      source: 'resumen-local (sin GEMINI_API_KEY)',
-      updatedAt: new Date().toISOString()
-    };
+    return { text: fallbackText, source: 'resumen-local (sin GEMINI_API_KEY)', updatedAt: new Date().toISOString() };
   }
 
   const prompt = `Eres el asistente de una aplicación de inversión personal. Explica en español, de forma cercana, clara y SIN jerga técnica ni siglas (evita palabras como ATR, EMA, nocional, timeframe o score), qué está pasando ahora mismo en la cartera y por qué se están haciendo compras/ventas o por qué estamos quietos. Usa 3 o 4 frases cortas y directas.
@@ -323,32 +287,17 @@ Datos reales de este cierre de vela:
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 240
-        }
+        generationConfig: { temperature: 0.4, maxOutputTokens: 240 }
       })
     });
-
     if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
     const data = await res.json();
     const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (generated) {
-      return {
-        text: generated,
-        source: model,
-        updatedAt: new Date().toISOString()
-      };
-    }
+    if (generated) return { text: generated, source: model, updatedAt: new Date().toISOString() };
   } catch (err) {
     console.warn('[GEMINI_CONTEXT_WARN]', err.message);
   }
-
-  return {
-    text: fallbackText,
-    source: 'resumen-local (fallback)',
-    updatedAt: new Date().toISOString()
-  };
+  return { text: fallbackText, source: 'resumen-local (fallback)', updatedAt: new Date().toISOString() };
 }
 
 async function run() {
@@ -361,38 +310,25 @@ async function run() {
     watchlist: DEFAULT_WATCHLIST.slice(0, 15),
     quotes: {},
     contextBySymbol: {},
-    narrativeContext: {
-      text: 'Pendiente del primer ciclo con mercado abierto.',
-      source: 'init',
-      updatedAt: now.toISOString()
-    }
+    narrativeContext: { text: 'Pendiente del primer ciclo con mercado abierto.', source: 'init', updatedAt: now.toISOString() }
   });
   const logs = readJsonSafe(CONFIG.logsPath, []);
-  const history = readJsonSafe(CONFIG.historyPath, {
-    schemaVersion: 1,
-    updatedAt: now.toISOString(),
-    symbols: {}
-  });
+  const history = readJsonSafe(CONFIG.historyPath, { schemaVersion: 1, updatedAt: now.toISOString(), symbols: {} });
   const ledger = readJsonSafe(CONFIG.ledgerPath, { trades: [] });
 
   const appendLog = (level, msg, meta = {}) => {
-    logs.unshift({
-      ts: now.toISOString(),
-      level,
-      msg,
-      meta
-    });
+    logs.unshift({ ts: now.toISOString(), level, msg, meta });
     if (logs.length > 500) logs.length = 500;
   };
 
   if (CONFIG.skipWhenMarketClosed && !clock.isOpen) {
     appendLog(
       'INFO',
-      `[MARKET_CLOSED_SKIP] Mercado ${CONFIG.market} cerrado (${clock.label}, ${clock.weekday}). Ciclo omitido para ahorrar peticiones API.`,
+      `[SKIP_OUT_OF_SESSION] Mercado ${CONFIG.market} cerrado (${clock.label}, ${clock.weekday}); cron fuera de horario regular omitido para ahorrar cuota API`,
       { clock }
     );
     writeJsonSafe(CONFIG.logsPath, logs);
-    console.log(`[MARKET_CLOSED_SKIP] Mercado cerrado (${clock.label}). Sin llamadas API.`);
+    console.log(`[SKIP_OUT_OF_SESSION] Mercado cerrado (${clock.label}).`);
     return;
   }
 
@@ -411,11 +347,7 @@ async function run() {
     const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol]);
     state.contextBySymbol[symbol] = ctx;
 
-    appendLog(
-      'INFO',
-      `[CONTEXT_BIAS] [${symbol}] Sesgo=${ctx.bias >= 0 ? '+' : ''}${ctx.bias.toFixed(2)} (${ctx.label}) · ${ctx.summary}`,
-      ctx
-    );
+    appendLog('INFO', `[CONTEXT_BIAS] [${symbol}] Sesgo=${ctx.bias >= 0 ? '+' : ''}${ctx.bias.toFixed(2)} (${ctx.label}) · ${ctx.summary}`, ctx);
 
     const candles = await fetchCandles(symbol, history);
     const evalResult = evaluateBreakout(candles, CONFIG.breakoutBars, ctx.bias);
@@ -424,20 +356,34 @@ async function run() {
     const prevCandle = candles[candles.length - 2] || lastCandle;
     const changePct = prevCandle.close ? Number((((lastPrice - prevCandle.close) / prevCandle.close) * 100).toFixed(2)) : 0;
 
+    const recent12 = candles.slice(-12);
+    const tramoMin = recent12.length ? Math.min(...recent12.map((c) => c.low || c.close)) : lastPrice;
+    const tramoMax = recent12.length ? Math.max(...recent12.map((c) => c.high || c.close)) : lastPrice;
+    const ema21 = calcEma(candles.map((c) => c.close).filter(Boolean), 21);
+
     state.quotes[symbol] = {
       symbol,
+      name: COMPANY_NAMES[symbol] || symbol,
       price: lastPrice,
+      open: Number(lastCandle.open || lastPrice),
+      high: Number(lastCandle.high || lastPrice),
+      low: Number(lastCandle.low || lastPrice),
+      volume: Number(lastCandle.volume || 0),
+      tramoMin: Number(tramoMin.toFixed(2)),
+      tramoMax: Number(tramoMax.toFixed(2)),
+      ema21,
+      recentCandles: candles.slice(-36),
       changePct,
       signal: evalResult.signal,
       score: evalResult.score,
       contextBias: ctx.bias,
+      reason: evalResult.reason,
       updatedAt: now.toISOString()
     };
 
     if (!history.symbols[symbol]) {
       history.symbols[symbol] = {
-        points: [],
-        events: [],
+        points: [], events: [],
         stats: { wins: 0, losses: 0, totalNetPnl: 0, avgMarginPct: 0, dynamicScoreBoost: 0 }
       };
     }
@@ -449,6 +395,7 @@ async function run() {
         high: lastCandle.high ?? lastPrice,
         low: lastCandle.low ?? lastPrice,
         close: lastPrice,
+        volume: lastCandle.volume ?? 0,
         signal: evalResult.signal,
         score: evalResult.score
       });
@@ -464,24 +411,17 @@ async function run() {
     }
   }
 
-  const actionable = evaluations
-    .filter((e) => e.signal !== 'HOLD' && e.lastPrice > 0)
-    .sort((a, b) => b.score - a.score);
-
+  const actionable = evaluations.filter((e) => e.signal !== 'HOLD' && e.lastPrice > 0).sort((a, b) => b.score - a.score);
   const alpacaHeaders = buildAlpacaHeaders();
   const alpacaBaseUrl = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
   const actionsTaken = [];
 
   for (const cand of actionable) {
     if (positions.length >= CONFIG.maxConcurrent) break;
-
     const unitPrice = cand.lastPrice;
     const qty = CONFIG.allowSingleShareIfAffordable ? Math.max(1, Math.floor(availableCash / unitPrice)) : 0;
     const notional = Number((qty * unitPrice).toFixed(2));
-
-    if (qty < 1 || notional > availableCash || notional < CONFIG.minNotional) {
-      continue;
-    }
+    if (qty < 1 || notional > availableCash || notional < CONFIG.minNotional) continue;
 
     const trade = {
       id: `TI-${Date.now()}-${cand.symbol}`,
@@ -519,14 +459,7 @@ async function run() {
     positions.push(trade);
     ledger.trades.push(trade);
     actionsTaken.push(`${cand.signal === 'BUY' ? 'Compra' : 'Venta'} de ${qty} acc. de ${cand.symbol} a ${unitPrice} €`);
-
-    history.symbols[cand.symbol].events.push({
-      type: 'OPEN',
-      ts: now.toISOString(),
-      side: cand.signal,
-      qty,
-      entryPrice: unitPrice
-    });
+    history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: cand.signal, qty, entryPrice: unitPrice });
 
     appendLog(
       'INFO',
@@ -535,14 +468,7 @@ async function run() {
     );
   }
 
-  state.narrativeContext = await generateVerbalContext({
-    clock,
-    availableCash,
-    positions,
-    evaluations,
-    actionsTaken
-  });
-
+  state.narrativeContext = await generateVerbalContext({ clock, availableCash, positions, evaluations, actionsTaken });
   state.cash = availableCash;
   state.positions = positions;
   state.updatedAt = now.toISOString();

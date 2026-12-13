@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Ajusta aquí los 15 tickers exactos de tu watchlist (puedes mezclar US y .MC para BME)
 const TICKERS = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
   'META', 'TSLA', 'JPM', 'V', 'XOM',
@@ -10,13 +9,13 @@ const TICKERS = [
 
 const OUTPUT_PATH = path.resolve('worker/data/company_history.json');
 
-async function fetchYahoo1Y(ticker) {
+export async function fetchYahoo1Y(ticker) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1y&interval=1d`;
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0' }
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} en ${ticker}`);
-  
+
   const json = await res.json();
   const result = json?.chart?.result?.[0];
   if (!result) throw new Error(`Sin datos en Yahoo para ${ticker}`);
@@ -27,7 +26,7 @@ async function fetchYahoo1Y(ticker) {
 
   for (let i = 0; i < timestamps.length; i++) {
     const close = quote.close?.[i];
-    if (close == null) continue; // Saltar días sin cotización (festivos)
+    if (close == null || Number.isNaN(close)) continue;
 
     points.push({
       ts: new Date(timestamps[i] * 1000).toISOString(),
@@ -39,14 +38,20 @@ async function fetchYahoo1Y(ticker) {
       score: 0
     });
   }
-  return points;
+
+  return points.slice(-2500);
 }
 
-async function main() {
-  let existing = { schemaVersion: 1, updatedAt: new Date().toISOString(), symbols: {} };
-  if (fs.existsSync(OUTPUT_PATH)) {
+export async function seedCompanyHistory(tickers = TICKERS, outputPath = OUTPUT_PATH) {
+  let existing = {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    symbols: {}
+  };
+
+  if (fs.existsSync(outputPath)) {
     try {
-      existing = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8'));
+      existing = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
     } catch {}
   }
 
@@ -56,15 +61,17 @@ async function main() {
     symbols: { ...(existing.symbols || {}) }
   };
 
-  for (const ticker of TICKERS) {
+  for (const rawTicker of tickers) {
+    const ticker = String(rawTicker).trim().toUpperCase();
+    if (!ticker) continue;
     try {
       process.stdout.write(`Descargando 1 año de ${ticker}... `);
       const points = await fetchYahoo1Y(ticker);
       const prev = output.symbols[ticker] || {};
 
       output.symbols[ticker] = {
-        points: points.slice(-2500),
-        events: prev.events || [],
+        points,
+        events: Array.isArray(prev.events) ? prev.events : [],
         stats: prev.stats || {
           wins: 0,
           losses: 0,
@@ -77,13 +84,16 @@ async function main() {
     } catch (err) {
       console.log(`ERROR: ${err.message}`);
     }
-    // Pausa breve de 300ms para evitar rate-limit de Yahoo
-    await new Promise(r => setTimeout(r, 300));
+    await new Promise((resolve) => setTimeout(resolve, 300));
   }
 
-  fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
-  fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2), 'utf8');
-  console.log(`\nGuardado correctamente en: ${OUTPUT_PATH}`);
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf8');
+  console.log(`Guardado correctamente en: ${outputPath}`);
+  return output;
 }
 
-main();
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isDirectRun) {
+  seedCompanyHistory();
+}

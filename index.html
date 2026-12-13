@@ -2,3429 +2,407 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070b12" />
-  <title>IslaritosFinantials v1.9.5 — Perfil Configurable, Posiciones en Juego y Progreso de Vela</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trading Islaritos v3</title>
   <style>
     :root {
-      --bg: #070b12; --panel: #0f1624; --panel-2: #152033; --border: #23324d;
-      --text: #e6eefb; --muted: #8ca0be; --accent: #38bdf8;
-      --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --border: #334155;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 13px 20px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 700; font-size: 1.02rem; }
-    .badge { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
-    .badge-on { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
-    .badge-off { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
-    .badge-info { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
-    .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
-    .pulse-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); animation: pulse 1.6s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
-    .header-validation-strip {
-      width: 100%;
+    .top-bar {
+      max-width: 1100px;
+      margin: 0 auto;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-left: 4px solid var(--green);
-      font-size: 0.82rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .header-validation-strip.val-warn { border-left-color: var(--amber); }
-    .header-validation-strip.val-err { border-left-color: var(--red); }
-    .header-val-headline {
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      color: #f8fafc;
     }
-    .header-val-checks {
+    .badge-ver {
+      font-size: 0.72rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      font-size: 0.76rem;
+      gap: 6px;
+    }
+    .nav-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
       font-weight: 600;
+      cursor: pointer;
     }
-    .val-ok { color: #4ade80; }
-    .val-warn { color: #facc15; }
-    .val-err { color: #f87171; }
-    .container { max-width: 1320px; margin: 0 auto; padding: 18px; }
-    .grid-4 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin-bottom: 16px; }
-    .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-bottom: 16px; }
-    .grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 12px; }
-    .opt2-layout { display: grid; gap: 14px; grid-template-columns: 2fr 1fr; }
-    @media (max-width: 860px) { .opt2-layout { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .card h2 { margin: 0 0 12px 0; font-size: 1rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-value { font-size: 1.42rem; font-weight: 700; margin-top: 4px; }
-    .pos { color: var(--green); } .neg { color: var(--red); } .warn { color: var(--amber); } .small { font-size: 0.8rem; color: var(--muted); }
-    .chart-box { background: #080d16; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .worker-side { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; font-size: 0.84rem; }
-    .status-strip { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 12px; }
-    .status-pill { background: #080d16; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
-    .box-status { padding: 12px; border-radius: 10px; background: #0b1220; border: 1px solid var(--border); margin-bottom: 12px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, button {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-size: 0.88rem;
+    .nav-btn:hover { color: var(--text); border-color: var(--accent); }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: #0284c7; border-color: #0ea5e9; }
-    button.success { background: #15803d; border-color: #22c55e; }
-    button.danger { background: #991b1b; border-color: #ef4444; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .row > * { flex: 1; min-width: 130px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); white-space: nowrap; }
-    /* Fix v1.9.5 (UI): panel en columna con orden explícito y títulos de sección */
-.dash-flow { display: flex; flex-direction: column; }
-.dash-kpis { order: 1; }
-.dash-now { order: 20; }
-.dash-open { order: 31; }
-.dash-market { order: 41; }
-.dash-rank { order: 51; }
-.dash-closed { order: 61; }
-.dash-log { order: 71; }
-.sec-title { margin: 8px 2px 10px; font-size: 1.05rem; color: var(--text); border-left: 4px solid var(--accent); padding-left: 10px; }
-.sec-title span { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); }
-.dash-kpis .card:nth-child(-n+4) { border-top: 3px solid var(--accent); }
-.dash-open { border-color: var(--accent); }
-.dash-now { border-left: 4px solid var(--accent); }
-pre { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 260px; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; margin: 0; }
-    .login-overlay { position: fixed; inset: 0; background: rgba(7, 10, 16, 0.96); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .login-card { width: 100%; max-width: 420px; }
-    .hidden { display: none !important; }
-    .candle-progress-wrap { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-    .candle-progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
-    .candle-progress-track { width: 100%; height: 10px; background: #121c2e; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .candle-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80); transition: width 0.6s ease; }
-
-    /* Estilo Panel Palacio de la Bolsa (BME) */
-    .bme-ticker-strip {
-      display: flex; gap: 8px; overflow-x: auto; padding: 8px; margin-bottom: 12px;
-      background: linear-gradient(180deg, #071936 0%, #041024 100%);
-      border: 1px solid #1d4ed8; border-radius: 10px; scrollbar-width: thin;
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
     }
-    .bme-ticker-item {
-      flex: 0 0 auto; min-width: 148px; padding: 7px 10px; border-radius: 8px; cursor: pointer;
-      background: rgba(12, 34, 72, 0.75); border: 1px solid rgba(56, 189, 248, 0.25);
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-    .bme-ticker-item:hover { border-color: #38bdf8; transform: translateY(-1px); }
-    .bme-ticker-item.active {
-      background: linear-gradient(180deg, #0c3570 0%, #092552 100%);
-      border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
-    }
-    .bme-t-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #e0f2fe; }
-    .bme-t-mid { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; gap: 6px; }
-    .bme-t-price { font-size: 0.96rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
-    .bme-t-pct { font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
-    .bme-pct-up { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
-    .bme-pct-down { background: rgba(239, 68, 68, 0.22); color: #f87171; }
-    .bme-pct-flat { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-    .bme-t-sub { display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.69rem; color: #93c5fd; }
-
-    .bme-board {
-      background: linear-gradient(180deg, #081c3a 0%, #051226 100%);
-      border: 1px solid #1e40af; border-radius: 10px; padding: 12px;
-    }
-    .bme-minmax-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
-    }
-    .bme-minmax-box {
-      background: #040d1c; border: 1px solid #1d3b6e; border-radius: 7px; padding: 6px 10px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;
-    }
-    .bme-minmax-box span { color: #7dd3fc; font-weight: 600; }
-    .bme-minmax-box strong { color: #ffffff; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
-    .bme-controls-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
-    }
-    .bme-controls-bar select, .bme-controls-bar button {
-      width: auto; padding: 5px 10px; font-size: 0.8rem; background: #0a2247; border-color: #1d4ed8;
-    }
-    .bme-btn-active { background: #0284c7 !important; border-color: #38bdf8 !important; color: #fff; }
-
-    /* Navegación por pestañas (Panel vs Ajustes) */
-    .nav-tabs {
-      display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
-    }
-    .nav-tab-btn {
-      width: auto; padding: 9px 18px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--panel); color: var(--muted); font-weight: 700; font-size: 0.9rem;
-      display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s ease;
-    }
-    .nav-tab-btn:hover { color: var(--text); border-color: var(--accent); }
-    .nav-tab-btn.active {
-      background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
-      color: #ffffff; border-color: #38bdf8; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
-    }
-    .profile-vault-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
-      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); color: #4ade80; font-size: 0.78rem;
-    }
-
-    /* === ADAPTACIÓN RESPONSIVE MÓVIL (v1.9.5) === */
-    html, body { max-width: 100%; overflow-x: hidden; }
-    .container, .card, .chart-box, .worker-side, .status-pill, .bme-board, .opt2-layout > div { min-width: 0; }
-    .table-scroll-wrap {
-      width: 100%; max-height: 300px; overflow-x: auto; overflow-y: auto;
-      -webkit-overflow-scrolling: touch; border-radius: 8px;
-    }
-    .bme-ticker-strip { max-width: 100%; -webkit-overflow-scrolling: touch; }
-    #liveChartSvg { max-width: 100%; height: auto; min-height: 135px; display: block; }
-
-    @media (max-width: 768px) {
-      header {
-        padding: 10px 12px; gap: 8px;
-      }
-      .brand {
-        width: 100%; font-size: 0.92rem; gap: 6px;
-      }
-      .brand > span:first-child {
-        width: 100%; font-size: 0.96rem;
-      }
-      .badge { font-size: 0.68rem; padding: 2px 7px; }
-      header .row {
-        width: 100%; min-width: 0 !important; justify-content: space-between;
-      }
-      header .row > * { min-width: 0; }
-      #logoutBtn { width: auto; padding: 6px 10px; font-size: 0.8rem; }
-
-      .container { padding: 10px; }
-      .card { padding: 12px; border-radius: 10px; margin-bottom: 12px; }
-      .card h2 { font-size: 0.94rem; gap: 6px; margin-bottom: 10px; }
-
-      /* Pestañas superiores táctiles de ancho equitativo */
-      .nav-tabs {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; padding-bottom: 8px;
-      }
-      .nav-tab-btn {
-        width: 100%; justify-content: center; text-align: center;
-        padding: 9px 8px; font-size: 0.82rem; gap: 5px;
-      }
-
-      /* Grids adaptados a pantalla estrecha sin desbordes por minmax(340px) */
-      .grid-2 { grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-      .grid-4 .card { margin-bottom: 0; padding: 10px; }
-      .grid-3 { grid-template-columns: 1fr; gap: 10px; }
-      .status-strip { grid-template-columns: 1fr; gap: 8px; }
-
-      .kpi-label { font-size: 0.68rem; }
-      .kpi-value { font-size: 1.12rem; word-break: break-word; }
-
-      /* Cinta BME y controles en móvil */
-      .bme-ticker-item { min-width: 122px; padding: 6px 8px; }
-      .bme-t-price { font-size: 0.88rem; }
-      .bme-board { padding: 10px; }
-      .bme-controls-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-      .bme-controls-bar #bmeMarketTag { grid-column: 1 / -1; justify-self: start; }
-      .bme-controls-bar select { grid-column: 1 / -1; width: 100%; max-width: 100%; }
-      .bme-controls-bar button { width: 100%; font-size: 0.76rem; padding: 7px 6px; }
-
-      .bme-minmax-row { grid-template-columns: 1fr; gap: 6px; }
-      .bme-minmax-box { padding: 6px 8px; font-size: 0.75rem; }
-
-      /* Evitar zoom automático en iOS/Android al enfocar inputs (<16px) */
-      input, select, button { font-size: 16px; }
-      .bme-controls-bar select, .bme-controls-bar button, .nav-tab-btn, #logoutBtn { font-size: 0.82rem; }
-
-      .row > * { min-width: 0; flex: 1 1 100%; }
-      table { font-size: 0.78rem; }
-      th, td { padding: 6px 5px; }
-      pre { font-size: 0.72rem; max-height: 200px; }
-      .login-card { padding: 14px; }
-    }
-
-    @media (max-width: 390px) {
-      .grid-4 { grid-template-columns: 1fr; }
-      .nav-tab-btn { font-size: 0.77rem; padding: 8px 6px; }
-      .kpi-value { font-size: 1.05rem; }
-    }
-
-    .version-check-box {
-      margin-top: 12px; padding: 10px 12px; border-radius: 9px;
-      border: 1px solid var(--border); background: #09101d; font-size: 0.8rem;
-    }
-    .version-check-box.mismatch {
-      border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08);
-    }
-    .version-check-box.ok {
-      border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.06);
-    }
-    /* === BARRA SUPERIOR DE SESIÓN DE MERCADO (APERTURA -> CIERRE) v1.9.5 === */
-    .market-session-bar {
-      background: linear-gradient(180deg, #0b1629 0%, #08101f 100%);
-      border-bottom: 1px solid #1e3a8a;
-      padding: 9px 20px;
-    }
-    .market-session-inner {
-      max-width: 1320px; margin: 0 auto;
-    }
-    .market-session-top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 0.82rem; margin-bottom: 6px;
-    }
-    .market-session-title {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: #e0f2fe;
-    }
-    .market-session-times {
-      color: #93c5fd; font-variant-numeric: tabular-nums;
-    }
-    .market-session-track {
-      width: 100%; height: 11px; background: #0d1b33; border-radius: 999px;
-      overflow: hidden; border: 1px solid #1d4ed8; position: relative;
-    }
-    .market-session-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #0284c7, #22c55e, #f59e0b);
-      transition: width 0.6s ease;
-    }
-    .market-session-sub {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
-      font-size: 0.75rem; color: var(--muted); margin-top: 5px;
-    }
-
-    /* === PANEL ESTRUCTURADO DE VELA Y TRAMO (SIN RUIDO ALEATORIO) === */
-    .candle-metrics-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px;
-    }
-    .candle-metric-box {
-      background: #040d1c; border: 1px solid #1d3b6e; border-radius: 8px; padding: 7px 9px;
-    }
-    .candle-metric-box .lbl {
-      font-size: 0.68rem; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.03em; display: block;
-    }
-    .candle-metric-box .val {
-      font-size: 0.88rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; margin-top: 2px; display: block;
-    }
-    .candle-metric-box .sub {
-      font-size: 0.7rem; color: #93c5fd; display: block; margin-top: 1px;
-    }
-    .segment-status-box {
-      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-      background: rgba(12, 34, 72, 0.55); border: 1px solid rgba(56, 189, 248, 0.28);
-      font-size: 0.79rem; color: #dbeafe; line-height: 1.4;
-    }
-    @media (max-width: 768px) {
-      .market-session-bar { padding: 8px 12px; }
-      .candle-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    }
-
-    /* === PESTAÑA HISTÓRICO POR EMPRESA & DISEÑO ORGÁNICO MÓVIL (v1.9.5) === */
-    .nav-tabs {
-      display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
-      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    }
-    .nav-tabs::-webkit-scrollbar { display: none; }
-
-    .hist-company-pills {
-      display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 10px 2px; margin-bottom: 12px;
-      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
-    }
-    .hist-pill {
-      flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); cursor: pointer; min-width: 118px;
-      transition: all 0.15s ease; text-align: left;
-    }
-    .hist-pill:hover { border-color: var(--accent); }
-    .hist-pill.active {
-      background: linear-gradient(180deg, #0c3570 0%, #092552 100%);
-      border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
-    }
-    .hist-pill-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.85rem; }
-    .hist-pill-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; }
-
-    .hist-chart-wrap {
-      background: linear-gradient(180deg, #07152b 0%, #050d1c 100%);
-      border: 1px solid #1e3a8a; border-radius: 12px; padding: 12px; margin-bottom: 14px;
-    }
-    .hist-legend {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 0.76rem; color: #cbd5e1;
-      margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.18);
-    }
-    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-    .hist-kpis {
-      display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); margin-bottom: 14px;
-    }
-    .hist-kpi-box {
-      background: #080f1d; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-    }
-    .margin-badge-pos {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;
-      background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-    .margin-badge-neg {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;
-      background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-    .margin-badge-open {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;
-      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    /* Vista móvil orgánica: tablas convertidas en tarjetas táctiles legibles sin scroll horizontal forzado */
-    @media (max-width: 768px) {
-      .nav-tabs {
-        display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 8px;
-      }
-      .nav-tab-btn {
-        flex: 0 0 auto; width: auto; min-width: max-content; padding: 9px 13px; font-size: 0.82rem;
-      }
-      .mobile-cards-table thead { display: none; }
-      .mobile-cards-table, .mobile-cards-table tbody, .mobile-cards-table tr, .mobile-cards-table td {
-        display: block; width: 100%;
-      }
-      .mobile-cards-table tr {
-        background: #091120; border: 1px solid var(--border); border-radius: 10px;
-        padding: 10px 12px; margin-bottom: 9px;
-      }
-      .mobile-cards-table td {
-        display: flex; justify-content: space-between; align-items: center; gap: 10px;
-        padding: 5px 0; border-bottom: 1px solid rgba(35, 50, 77, 0.45); text-align: right; font-size: 0.82rem;
-      }
-      .mobile-cards-table td:last-child { border-bottom: none; padding-bottom: 0; }
-      .mobile-cards-table td::before {
-        content: attr(data-label);
-        font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase;
-        text-align: left; flex: 0 0 auto;
-      }
-      .mobile-cards-table td[colspan] {
-        display: block; text-align: left; padding: 6px 0;
-      }
-      .mobile-cards-table td[colspan]::before { content: none; }
-      .table-scroll-wrap { max-height: none; overflow: visible; }
-      .hist-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      #historyChartSvg { height: 205px; }
-    }
-
-    .version-actions-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
-    }
-
-    /* Líneas rojas cuando el mercado está parado/cerrado */
-    .market-session-bar {
-      border-radius: 12px;
+    .view { display: none; }
+    .view.active { display: block; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
       margin-bottom: 16px;
     }
-    .market-session-bar.market-closed-alert {
-      background: linear-gradient(180deg, #24090e 0%, #140508 100%);
-      border: 1.5px solid #ef4444;
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
     }
-    .market-session-bar.market-closed-alert .market-session-title {
-      color: #fecaca;
+    .kpi-label { font-size: 0.75rem; color: var(--muted); }
+    .kpi-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
     }
-    .market-session-bar.market-closed-alert .market-session-times {
-      color: #fca5a5;
+    .stock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .market-session-bar.market-closed-alert .market-session-track {
-      background: #22080d;
-      border-color: #ef4444;
+    .stock-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .market-session-bar.market-closed-alert .market-session-fill {
-      background: linear-gradient(90deg, #dc2626, #ef4444, #f87171);
+    .ticker { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.5px; }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
     }
-    .market-session-bar.market-closed-alert .market-session-sub {
-      color: #fca5a5;
+    .pill.pos { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill.neg { background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill.neu { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border); }
+    .price-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
     }
-    .market-closed-alert .bme-ticker-strip,
-    .market-closed-alert .bme-board {
-      border-color: #ef4444 !important;
-      background: linear-gradient(180deg, #21080d 0%, #120508 100%) !important;
+    .price { font-size: 1.2rem; font-weight: 700; }
+    .sig { font-size: 0.78rem; font-weight: 700; }
+    .sig.BUY { color: var(--green); }
+    .sig.SELL { color: var(--red); }
+    .sig.HOLD { color: var(--muted); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
-    .market-closed-alert .bme-ticker-item {
-      border-color: rgba(239, 68, 68, 0.45) !important;
-      background: rgba(69, 10, 10, 0.55) !important;
+    .panel h2 { margin: 0 0 10px 0; font-size: 1.1rem; }
+    .narrative-box {
+      background: #0b1120;
+      border-left: 4px solid var(--accent);
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 1.02rem;
+      line-height: 1.6;
     }
-    .market-closed-alert .bme-ticker-item.active {
-      border-color: #f87171 !important;
-      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.55) !important;
+    .meta-note { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
     }
-    .market-closed-alert .candle-metric-box,
-    .market-closed-alert .bme-minmax-box {
-      border-color: rgba(239, 68, 68, 0.5) !important;
-      background: #140508 !important;
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
-    .market-closed-alert .segment-status-box {
-      border-color: rgba(239, 68, 68, 0.55) !important;
-      background: rgba(127, 29, 29, 0.25) !important;
-      color: #fecaca !important;
+    th { color: var(--muted); font-weight: 600; background: #0b1120; }
+    tr.highlight { background: rgba(56, 189, 248, 0.12); }
+    a.news-link {
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 4px;
     }
-    .market-closed-alert .candle-progress-track {
-      border-color: #ef4444 !important;
-      background: #22080d !important;
-    }
-    .market-closed-alert .candle-progress-fill {
-      background: linear-gradient(90deg, #b91c1c, #ef4444, #f87171) !important;
-    }
-    .market-closed-alert #liveChartSvg line {
-      stroke: rgba(239, 68, 68, 0.35) !important;
-    }
-    .market-closed-alert #liveChartLine {
-      stroke: #ef4444 !important;
-    }
-    .market-closed-alert #liveChartArea {
-      fill: rgba(239, 68, 68, 0.16) !important;
-    }
-
-    .gateway-sim-box {
-      background: #080f1d; border: 1px dashed #38bdf8; border-radius: 10px;
-      padding: 12px; margin-bottom: 12px; font-size: 0.82rem; color: #cbd5e1;
+    a.news-link:hover { text-decoration: underline; }
+    .log-item {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      color: #cbd5e1;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
-
-  <div id="loginModal" class="login-overlay">
-    <div class="card login-card">
-      <h2>Acceso a Cartera y Worker (v1.9.5)</h2>
-      <p class="small">Selecciona tu usuario para consultar y configurar la cartera, ver posiciones en juego y gestionar el worker en GitHub.</p>
-      <div style="margin-bottom:10px;">
-        <label for="loginUserSelect">Usuario</label>
-        <select id="loginUserSelect">
-          <option value="Giggo">Giggo</option>
-          <option value="Fertxu">Fertxu</option>
-          <option value="Socio 3">Socio 3</option>
-        </select>
-      </div>
-      <div style="margin-bottom:14px;">
-        <label for="loginPassInput">Contraseña / PIN</label>
-        <input id="loginPassInput" type="password" placeholder="Introduce tu clave" />
-      </div>
-      <button id="loginBtn" class="primary">Entrar y sincronizar con GitHub</button>
-      <p id="loginError" class="neg small" style="margin-top:8px;"></p>
-      <div id="loginVersionBanner" class="version-check-box" aria-live="polite">
-        <div id="loginVersionStatus" class="small">Comprobando versión en el servidor de GitHub...</div>
-        <div id="loginVersionActions" class="version-actions-row hidden">
-          <button id="loginUpdateBtn" type="button" class="primary">Actualizar</button>
-          <button id="loginClearCacheBtn" type="button" class="danger">Limpiar caché</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <header>
-    <div class="brand">
-      <span>IslaritosFinantials v1.9.5 · Cartera &amp; Worker</span>
-      <span id="workerBadge" class="badge badge-info">WORKER: --</span>
-      <span id="holdingsBadge" class="badge badge-info">EN JUEGO: --</span>
-      <span id="liveQuotesBadge" class="badge badge-info">COTIZACIONES: --</span>
-      <span id="syncBadge" class="badge badge-on"><span class="pulse-dot"></span> EN VIVO · --</span>
-    </div>
-    <div id="headerValidationStrip" class="header-validation-strip" aria-live="polite">
-      <div class="header-val-headline">
-        <span id="headerValDot" class="pulse-dot"></span>
-        <span id="headerValHeadlineText">Validando estado del worker, fuente web y recuperación de datos...</span>
+    <div class="top-bar">
+      <div class="brand">
+        Trading Islaritos <span class="badge-ver">v3</span>
       </div>
-      <div class="header-val-checks">
-        <span id="chkWebSource" class="val-ok">● Web datos: Verificando...</span>
-        <span id="chkWorkerAlive" class="val-ok">● Worker: Verificando...</span>
-        <span id="chkDataRecovery" class="val-ok">● Recuperación: --/-- valores</span>
-        <span id="chkTradeAction" class="val-warn">● Operativa: A LA ESPERA</span>
-      </div>
-    </div>
-    <div class="row" style="flex:0 1 auto; min-width:250px;">
-      <span id="userLabel" class="small" style="align-self:center; white-space:nowrap;">Usuario: --</span>
-      <button id="logoutBtn" style="flex:0 0 auto;">Cambiar usuario</button>
+      <nav>
+        <button class="nav-btn active" data-view="online">Online</button>
+        <button class="nav-btn" data-view="contexto">Contexto</button>
+        <button class="nav-btn" data-view="insiders">Insiders &amp; Prensa</button>
+        <button class="nav-btn" data-view="worker">Worker</button>
+        <button class="nav-btn" data-view="settings">Settings</button>
+      </nav>
     </div>
   </header>
 
-  <div id="appBody" class="container hidden">
-    <!-- Navegación por pestañas independientes -->
-    <nav class="nav-tabs" role="tablist">
-      <button id="tabBtnDashboard" type="button" class="nav-tab-btn active" role="tab" aria-selected="true">
-        📊 Panel en Vivo
-      </button>
-      <button id="tabBtnHistory" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
-        📈 Histórico por Empresa
-      </button>
-      <button id="tabBtnGateway" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
-        💳 Pasarela de Pago
-      </button>
-      <button id="tabBtnSettings" type="button" class="nav-tab-btn" role="tab" aria-selected="false">
-        ⚙️ Ajustes Worker
-      </button>
-    </nav>
+  <main>
+    <section id="view-online" class="view active">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Caja disponible</div>
+          <div class="kpi-val" id="kpi-cash">-- €</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Posiciones abiertas</div>
+          <div class="kpi-val" id="kpi-pos">0 / 5</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Empresas seguidas</div>
+          <div class="kpi-val" id="kpi-count">15</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Última actualización</div>
+          <div class="kpi-val" style="font-size:0.9rem;" id="kpi-updated">--</div>
+        </div>
+      </div>
 
-    <!-- Barra de Mercado, Horario de Apertura/Cierre y Progreso de Sesión (justo debajo de los botones) -->
-    <section id="marketSessionBar" class="market-session-bar market-closed-alert" aria-label="Estado de sesión del mercado">
-      <div class="market-session-inner">
-        <div class="market-session-top">
-          <div class="market-session-title">
-            <span id="msMarketName">MERCADO: --</span>
-            <span id="msStatusBadge" class="badge badge-off">MERCADO CERRADO</span>
-          </div>
-          <div class="market-session-times" id="msScheduleLabel">
-            Horario sesión: --:-- a --:--
-          </div>
-        </div>
-        <div class="market-session-track">
-          <div id="msProgressFill" class="market-session-fill"></div>
-        </div>
-        <div class="market-session-sub">
-          <span id="msElapsedLabel">Transcurrido: --</span>
-          <span id="msPctLabel"><strong>0%</strong> de la sesión</span>
-          <span id="msRemainingLabel">Restante: --</span>
+      <div class="grid-cards" id="online-grid"></div>
+    </section>
+
+    <section id="view-contexto" class="view">
+      <div class="panel">
+        <h2>Contexto de mercado en lenguaje claro</h2>
+        <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+          Explicación automática generada al cierre de cada vela sobre por qué se están realizando compras/ventas o por qué el sistema prefiere esperar.
+        </p>
+        <div class="narrative-box" id="narrative-text">Cargando contexto...</div>
+        <div class="meta-note" id="narrative-meta"></div>
+      </div>
+    </section>
+
+    <section id="view-insiders" class="view">
+      <div class="panel">
+        <h2>Puntuación Precompra / Preventa — Insiders y Prensa Económica (15 empresas)</h2>
+        <p style="color:var(--muted); font-size:0.86rem; margin-top:0;">
+          Rango de modulación entre <strong>-1.50</strong> y <strong>+1.50</strong>. Pulsa en cualquier enlace para abrir la noticia o fuente que justifica la puntuación.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Puntuación</th>
+                <th>Estado</th>
+                <th>Motivo del ajuste (Insiders / Prensa)</th>
+                <th>Fuentes y enlaces directos</th>
+              </tr>
+            </thead>
+            <tbody id="insiders-tbody"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <div id="tabDashboard" class="dash-flow">
-    <!-- Fix v1.9.5 (UI): el panel se reordena con CSS (order) sin tocar IDs/JS: 1) Cartera 2) Qué pasa ahora 3) Posiciones 4) Mercado 5) Ranking 6) Cerradas 7) Registro -->
-    <h3 class="sec-title" style="order:0;">💼 Mi cartera <span>Dinero, resultado y rendimiento</span></h3>
-    <!-- Barra inmediata de preguntas clave -->
-    <div class="card dash-now">
-      <h2>
-        <span>Lectura Rápida: ¿Qué Está Pasando Ahora Mismo?</span>
-        <span class="small">Pulso visual: <strong id="pulseCounter">0</strong> · Fin de vela en: <strong id="nextCandleCountdown">--:--</strong></span>
-      </h2>
-      <div class="status-strip">
-        <div class="status-pill">
-          <div class="kpi-label">1. ¿Qué Tenemos en Juego Ahora?</div>
-          <div id="answerHasStock" class="kpi-value" style="font-size:1.15rem;">COMPROBANDO...</div>
-          <div id="answerHasStockDetail" class="small">--</div>
-        </div>
-        <div class="status-pill">
-          <div class="kpi-label">2. Movimiento y Tiempo Restante de Vela</div>
-          <div id="answerMoveWait" class="kpi-value" style="font-size:1.15rem;">--</div>
-          <div id="answerMoveWaitDetail" class="small">--</div>
-        </div>
-        <div class="status-pill">
-          <div class="kpi-label">3. Perspectiva (Comprar / Vender / Esperar)</div>
-          <div id="answerPerspective" class="kpi-value" style="font-size:1.15rem;">--</div>
-          <div id="answerPerspectiveDetail" class="small">--</div>
-          <div id="answerDecisionTimes" class="small" style="margin-top:6px; color:var(--text);">Decisión tomada: -- · Reevaluación: --</div>
-        </div>
-        <div class="status-pill">
-          <div class="kpi-label">4. ¿Qué Está Haciendo el Worker?</div>
-          <div id="answerWorkerDoing" class="kpi-value" style="font-size:1.05rem;">--</div>
-          <div id="answerWorkerDoingDetail" class="small">--</div>
-        </div>
+    <section id="view-worker" class="view">
+      <div class="panel">
+        <h2>Registro de actividad del Worker</h2>
+        <div id="logs-list"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- Ventana de Situación de Vela y Tramo por Empresa (Datos Reales de Vela, sin ruido aleatorio) -->
-    <h3 class="sec-title" style="order:40;">🕯️ Mercado y empresa seleccionada <span>Vela actual y tramo reciente</span></h3>
-    <div class="card dash-market">
-      <h2>
-        <span>Situación de Vela y Tramo por Empresa (Datos Reales de Mercado)</span>
-        <span class="small">Selecciona una empresa de la cinta para analizar su vela actual y el tramo reciente</span>
-      </h2>
-
-      <!-- Cinta superior con todas las empresas evaluadas -->
-      <div id="bmeTickerStrip" class="bme-ticker-strip" title="Haz clic en una empresa para inspeccionar su vela y tramo"></div>
-
-      <div class="opt2-layout">
-        <div class="bme-board">
-          <div class="bme-controls-bar">
-            <span class="badge badge-info" id="bmeMarketTag">US_NYSE</span>
-            <select id="bmeSymbolSelect" aria-label="Seleccionar empresa evaluada"></select>
-            <button id="bmeAutoCycleBtn" type="button">Rotación Auto: OFF (Fijo)</button>
-            <button id="bmeBestSignalBtn" type="button">Ver Mejor Oportunidad</button>
-          </div>
-
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">
-            <div>
-              <strong id="liveSymbolLabel" style="font-size:1.05rem; color:#e0f2fe;">NVDA (NVIDIA · US_NYSE)</strong>
-              <span id="livePriceText" class="kpi-value" style="margin-left:10px; font-size:1.42rem; color:#ffffff;">-- €</span>
-              <span id="liveDeltaPctBadge" class="bme-t-pct bme-pct-flat" style="margin-left:6px;">0.00%</span>
-              <span id="liveDirectionText" style="margin-left:6px; font-weight:700;">--</span>
-            </div>
-            <span class="small" style="color:#93c5fd;">Cierre de vela: <strong id="candleCloseClock" style="color:#fff;">--:--:--</strong></span>
-          </div>
-
-          <div id="assetContextBanner" class="small" style="margin-bottom:8px; padding:7px 10px; border-radius:8px; background:#040f21; border:1px solid #1d3b6e; color:#dbeafe;">
-            Evaluando empresa: <strong>NVDA</strong> · Señal: <strong>HOLD</strong> · Puntuación: <strong>0.00</strong>.
-          </div>
-
-          <svg id="liveChartSvg" viewBox="0 0 600 165" width="100%" height="165">
-            <defs>
-              <linearGradient id="bmeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30" />
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
-              </linearGradient>
-            </defs>
-            <g id="bmeChartGrid"></g>
-            <polygon id="liveChartArea" fill="url(#bmeAreaGrad)" points="" />
-            <polyline id="bmeEmaLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#f59e0b'}" stroke-width="1.5" stroke-dasharray="4 3" points="" />
-            <polyline id="liveChartLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#38bdf8'}" stroke-width="2.5" points="" />
-            <g id="bmeLastDotLayer"></g>
-          </svg>
-
-          <!-- Desglose técnico estable de la vela y del tramo -->
-          <div class="candle-metrics-grid">
-            <div class="candle-metric-box">
-              <span class="lbl">Vela Actual (O → C)</span>
-              <span class="val" id="bmeCandleOC">-- → --</span>
-              <span class="sub" id="bmeCandleBodyType">Cuerpo: --</span>
-            </div>
-            <div class="candle-metric-box">
-              <span class="lbl">Rango Vela (Mín / Máx)</span>
-              <span class="val" id="bmeCandleHL">-- / --</span>
-              <span class="sub" id="bmeCandlePosInRange">Posición en vela: --%</span>
-            </div>
-            <div class="candle-metric-box">
-              <span class="lbl">Tramo Analizado (12v)</span>
-              <span class="val" id="bmeSegmentRange">-- / --</span>
-              <span class="sub" id="bmeSegmentPosPct">Altura en tramo: --%</span>
-            </div>
-            <div class="candle-metric-box">
-              <span class="lbl">Señal / Score Motor</span>
-              <span class="val" id="bmeSignalScoreVal">--</span>
-              <span class="sub" id="bmeEmaDiffSub">Vs EMA21: --</span>
-            </div>
-          </div>
-
-          <div id="segmentDiagnosticBox" class="segment-status-box">
-            Analizando estructura de la vela y posición dentro del tramo...
-          </div>
-
-          <!-- Barra verde de progreso de la vela actual -->
-          <div class="candle-progress-wrap" style="border-top-color:#1d3b6e;">
-            <div class="candle-progress-head" style="color:#93c5fd;">
-              <span>Progreso de la vela actual (<strong id="candleTfBadge" style="color:#fff;">1h</strong>)</span>
-              <span><strong id="candleProgressPct" class="pos">0%</strong> completado · Quedan <strong id="candleRemainingBar" style="color:#fff;">--:--</strong> para cierre</span>
-            </div>
-            <div class="candle-progress-track">
-              <div id="candleProgressFill" class="candle-progress-fill"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="worker-side">
-          <div>
-            <div class="kpi-label">Actividad del Worker en el Servidor</div>
-            <div id="workerActivitySummary" style="margin-top:6px; font-weight:600;">--</div>
-            <div class="small" style="margin-top:8px;">
-              • Última ejecución en GitHub: <strong id="sideLastRun">Pendiente</strong><br/>
-              • Modo en servidor: <strong id="sideEnabled">ARRANCADO</strong><br/>
-              • Perfil activo: <strong id="sideProfile">conservative</strong> / <strong id="sideRisk">prudent</strong><br/>
-              • Persistencia: <code>worker/data/state.json</code>
-            </div>
-          </div>
-          <div class="small" style="border-top:1px solid var(--border); padding-top:8px;">
-            <strong>Lectura estable sin ruido:</strong> el gráfico refleja exclusivamente los cierres reales de las últimas velas (línea azul) y su media móvil EMA (ámbar), indicando si el precio está en zona alta, media o baja del tramo.
-          </div>
-        </div>
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <h2>Parámetros activos del motor v3</h2>
+        <ul style="line-height:1.8; color:#cbd5e1;">
+          <li><strong>Horario de ejecución (Cron):</strong> Lunes a viernes, 14:30 - 21:00 UTC (15:30 - 22:00 ES), cada 30 min.</li>
+          <li><strong>Guardia de mercado cerrado:</strong> Activa (no consume APIs en fines de semana ni fuera de sesión).</li>
+          <li><strong>Ruptura de rango:</strong> 2 velas (<code>BREAKOUT_BARS=2</code>).</li>
+          <li><strong>Compras independientes:</strong> Activas sobre caja libre (mínimo nocional 100 €).</li>
+          <li><strong>Secrets necesarios en GitHub:</strong> <code>TWELVE_DATA_API_KEY</code>, <code>GEMINI_API_KEY</code>, <code>ALPACA_API_KEY</code>, <code>ALPACA_API_SECRET</code> y opcional <code>FINNHUB_API_KEY</code>.</li>
+        </ul>
       </div>
-    </div>
-
-    <div class="grid-4 dash-kpis">
-      <div class="card"><div class="kpi-label">Estado Actual Cartera</div><div id="kpiEquity" class="kpi-value">-- €</div><div id="kpiCashAvail" class="small">Capital base: -- €</div></div>
-      <div class="card"><div class="kpi-label">Resultado Neto Cerrado</div><div id="kpiNetPnl" class="kpi-value">-- €</div><div id="kpiReturn" class="small">Retorno: -- %</div></div>
-      <div class="card"><div class="kpi-label">Posiciones en Juego / Cerradas</div><div id="kpiCounts" class="kpi-value">0 / 0</div><div id="kpiOpenCount" class="small">Capital comprometido: 0.00 €</div></div>
-      <div class="card"><div class="kpi-label">Última Lectura del Servidor</div><div id="kpiLastRun" class="kpi-value" style="font-size:1.1rem;">--</div><div id="kpiSignal" class="small">Señal: --</div></div>
-
-      <div class="card"><div class="kpi-label">Dinero Invertido Ahora</div><div id="kpiInvestedNow" class="kpi-value">0.00 €</div><div id="kpiInvestedPct" class="small">0.0 % de la cartera · 0 acc.</div></div>
-      <div class="card"><div class="kpi-label">Dinero Líquido Sin Invertir</div><div id="kpiLiquidCash" class="kpi-value">-- €</div><div id="kpiLiquidPct" class="small">-- % disponible</div></div>
-      <div class="card"><div class="kpi-label">Ganancia Último Día</div><div id="kpiDayPnl" class="kpi-value">+0.00 €</div><div id="kpiDayMeta" class="small">Últimas 24h · 0 cierres</div></div>
-      <div class="card"><div class="kpi-label">Ganancias Último Mes</div><div id="kpiMonthPnl" class="kpi-value">+0.00 €</div><div id="kpiMonthMeta" class="small">Últimos 30 días · 0 cierres</div></div>
-    </div>
-
-    <!-- Tabla de Posiciones Abiertas Actualmente (En Juego: 1 a 15+) -->
-    <h3 class="sec-title" style="order:30;">📌 Posiciones en juego <span>Lo que está abierto ahora</span></h3>
-    <div class="card dash-open">
-      <h2>
-        <span>Posiciones Abiertas Actualmente (En Juego — 1 a 15 Acciones/Órdenes)</span>
-        <span class="small">Cuenta atrás próxima evaluación: <strong id="openTableCountdown">--:--</strong></span>
-      </h2>
-      <div id="openPositionsSummary" class="box-status small">
-        Comprobando posiciones activas en cartera...
-      </div>
-      <div class="table-scroll-wrap">
-        <table class="mobile-cards-table">
-          <thead>
-            <tr>
-              <th>Fecha/Hora Compra</th>
-              <th>Activo</th>
-              <th>Tipo</th>
-              <th>Cant.</th>
-              <th>Precio Compra</th>
-              <th>Estado Actual (Base 100%)</th>
-              <th>Perspectiva Ganancia / Pérdida</th>
-              <th>Motivo de la Operación</th>
-              <th>Previsión / Cuenta Atrás</th>
-            </tr>
-          </thead>
-          <tbody id="openPositionsTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tabla de Evaluación Multi-Empresa (10 a 15 Valores) -->
-    <h3 class="sec-title" style="order:50;">🏆 Ranking de oportunidades <span>Qué ve el motor en cada empresa</span></h3>
-    <div class="card dash-rank">
-      <h2>
-        <span>Evaluación Multi-Empresa (Ranking de Oportunidades del Último Ciclo)</span>
-        <span class="small" id="watchlistCountBadge">0 empresas configuradas</span>
-      </h2>
-      <div id="watchlistSummaryBox" class="box-status small">
-        El worker analiza cada empresa de la lista y prioriza la de mayor puntuación (`score`) para comprar/vender.
-      </div>
-      <div class="table-scroll-wrap">
-        <table class="mobile-cards-table">
-          <thead>
-            <tr>
-              <th>Ranking</th>
-              <th>Empresa</th>
-              <th>Precio Vela</th>
-              <th>Señal</th>
-              <th>Puntuación</th>
-              <th>Motivo / Lectura Técnica</th>
-            </tr>
-          </thead>
-          <tbody id="evalsTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Historial de Compras y Ventas Realizadas (Cerradas) -->
-    <h3 class="sec-title" style="order:60;">🧾 Operaciones cerradas <span>Resultado de cada compra/venta</span></h3>
-    <div class="card dash-closed">
-      <h2>Compras y Ventas Realizadas (Historial Cerrado)</h2>
-      <div id="portfolioActionSummary" class="box-status small">
-        Cargando historial de operaciones cerradas...
-      </div>
-      <div class="table-scroll-wrap">
-        <table class="mobile-cards-table">
-          <thead>
-            <tr>
-              <th>Fecha/Hora Cierre</th>
-              <th>Activo</th>
-              <th>Tipo Compra</th>
-              <th>Cant.</th>
-              <th>Precio Compra</th>
-              <th>Precio Venta</th>
-              <th>Motivo</th>
-              <th>Costes</th>
-              <th>PnL Neto</th>
-            </tr>
-          </thead>
-          <tbody id="tradesTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <h3 class="sec-title" style="order:70;">🛠️ Registro técnico <span>Diagnóstico del worker (para revisar fallos)</span></h3>
-    <div class="card dash-log">
-      <h2>
-        <span>Registro Detallado de Actividad y Diagnóstico del Worker</span>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <span class="small" id="logsSummaryCount">0 entradas</span>
-          <button id="copyLogsBtn" type="button" class="primary" style="width:auto; padding:5px 10px; font-size:0.78rem;">📋 Copiar Log</button>
-          <button id="exportLogsTxtBtn" type="button" style="width:auto; padding:5px 10px; font-size:0.78rem;">⬇️ Exportar .TXT</button>
-          <button id="exportLogsJsonBtn" type="button" style="width:auto; padding:5px 10px; font-size:0.78rem;">⬇️ Exportar .JSON</button>
-        </div>
-      </h2>
-      <div class="row" style="margin-bottom:10px;">
-        <select id="logFilterSelect" aria-label="Filtrar registro de actividad">
-          <option value="ALL">Todas las categorías (completo)</option>
-          <option value="EVAL">Evaluación de empresas y porcentajes (EVAL_SIGNAL / EVAL_HOLD / SCAN_SUMMARY)</option>
-          <option value="DECISION">Decisiones SÍ / NO y filtros (TRADE_OPEN / TRADE_CLOSE / DECISION_NO_TRADE / CAPITAL_SKIP / COST_SKIP / KILL_SWITCH)</option>
-          <option value="ALERTS">Avisos, errores y respaldos (WARN / ERROR / FALLBACK / FILE_HEALTH)</option>
-        </select>
-        <input id="logSearchInput" type="text" placeholder="Filtrar por ticker (AAPL, NVDA...) o texto..." />
-      </div>
-      <div id="copyLogsFeedback" class="small" style="margin-bottom:6px;"></div>
-      <pre id="logsPre"></pre>
-    </div>
-    </div><!-- /#tabDashboard -->
-
-        <div id="tabHistory" class="hidden">
-      <div class="card">
-        <h2>
-          <span>Histórico por Empresa: Evolución, Compras, Ventas y Márgenes</span>
-          <span class="small" id="histSymbolBadge">Selecciona una empresa</span>
-        </h2>
-        <p class="small" style="margin-top:0;">
-          Pulsa sobre cualquier empresa en seguimiento para ver su trayectoria de precios, los puntos exactos donde el motor <strong>compró (▲)</strong> o <strong>vendió (▼)</strong> y el margen neto obtenido en cada operación.
-        </p>
-
-        <!-- Selector táctil horizontal de empresas -->
-        <div id="histCompanyPills" class="hist-company-pills"></div>
-
-        <!-- KPIs específicos de la empresa seleccionada -->
-        <div class="hist-kpis">
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Operaciones Empresa</div>
-            <div id="histKpiOps" class="kpi-value" style="font-size:1.15rem;">0 comp. / 0 vent.</div>
-            <div id="histKpiOpenState" class="small">Sin posición abierta</div>
-          </div>
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Margen Neto Acumulado</div>
-            <div id="histKpiNetPnl" class="kpi-value" style="font-size:1.15rem;">+0.00 €</div>
-            <div id="histKpiAvgMargin" class="small">Margen medio: 0.00%</div>
-          </div>
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Rango Histórico Registrado</div>
-            <div id="histKpiRange" class="kpi-value" style="font-size:1.15rem;">-- / -- €</div>
-            <div id="histKpiPointsCount" class="small">0 velas guardadas</div>
-          </div>
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Calibración Dinámica Motor</div>
-            <div id="histKpiBoost" class="kpi-value" style="font-size:1.15rem;">+0.00</div>
-            <div id="histKpiWinRate" class="small">Acierto: --%</div>
-          </div>
-        </div>
-
-        <!-- Gráfico histórico con marcadores de compra, venta y márgenes -->
-        <div class="hist-chart-wrap">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-            <strong id="histChartTitle" style="color:#e0f2fe; font-size:0.98rem;">--</strong>
-            <span id="histLastMoveInfo" class="small" style="color:#93c5fd;">--</span>
-          </div>
-
-          <svg id="historyChartSvg" viewBox="0 0 640 230" width="100%" height="230" style="display:block; max-width:100%;">
-            <defs>
-              <linearGradient id="histAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
-              </linearGradient>
-            </defs>
-            <g id="histGridLayer"></g>
-            <polygon id="histAreaPoly" fill="url(#histAreaGrad)" points="" />
-            <polyline id="histEmaLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#f59e0b'}" stroke-width="1.5" stroke-dasharray="4 3" points="" />
-            <polyline id="histPriceLine" fill="none" stroke="${!isMarketActive ? '#ef4444' : '#38bdf8'}" stroke-width="2.5" points="" />
-            <g id="histTradeSegmentsLayer"></g>
-            <g id="histMarkersLayer"></g>
-          </svg>
-
-          <div class="hist-legend">
-            <span><i class="legend-dot" style="background:#38bdf8;"></i>Precio cierre</span>
-            <span><i class="legend-dot" style="background:#f59e0b;"></i>Media móvil (EMA)</span>
-            <span><i class="legend-dot" style="background:#22c55e;"></i>▲ Compra / Entrada</span>
-            <span><i class="legend-dot" style="background:#ef4444;"></i>▼ Venta / Cierre (con margen %)</span>
-          </div>
-        </div>
-
-        <!-- Desglose orgánico de compras, ventas y márgenes de la empresa -->
-        <h3 style="font-size:0.92rem; color:var(--accent); margin:12px 0 8px 0;">
-          Detalle de Compras, Ventas y Márgenes de <span id="histTableCompanyLabel">--</span>
-        </h3>
-        <div class="table-scroll-wrap">
-          <table class="mobile-cards-table">
-            <thead>
-              <tr>
-                <th>Fecha / Hora</th>
-                <th>Evento</th>
-                <th>Cant.</th>
-                <th>Precio Entrada</th>
-                <th>Precio Salida / Actual</th>
-                <th>Margen (€ y %)</th>
-                <th>Motivo</th>
-              </tr>
-            </thead>
-            <tbody id="histEventsTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div><!-- /#tabHistory -->
-
-    <div id="tabGateway" class="hidden">
-      <div class="card">
-        <h2>
-          <span>Pasarela de Pago (Simulación / Ficticia) — Retirada de Inversión e Ingreso en Cuenta</span>
-          <span class="badge badge-warn">MODO FICTICIO · SIMULACIÓN</span>
-        </h2>
-        <div class="gateway-sim-box">
-          <strong>Entorno de prueba ficticio:</strong> Esta pasarela simula movimientos de <strong>Ingreso en cuenta</strong> y <strong>Retirada de inversión</strong> sobre el capital de cartera en <code>state.json</code> (sin mover dinero real bancario). Los ingresos suman capital disponible y las retiradas reducen el saldo libre sin tocar posiciones abiertas.
-        </div>
-
-        <div class="grid-3">
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Capital Total Cartera</div>
-            <div id="gwTotalEquity" class="kpi-value" style="font-size:1.18rem;">1000.00 €</div>
-            <div id="gwBaseCapital" class="small">Base + beneficios netos</div>
-          </div>
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Dinero Invertido Ahora</div>
-            <div id="gwInvested" class="kpi-value" style="font-size:1.18rem;">0.00 €</div>
-            <div class="small">Bloqueado en posiciones abiertas</div>
-          </div>
-          <div class="hist-kpi-box">
-            <div class="kpi-label">Saldo Disponible Retirable</div>
-            <div id="gwAvailable" class="kpi-value pos" style="font-size:1.18rem;">1000.00 €</div>
-            <div class="small">Libre para operar o retirar</div>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:0;">
-          <div class="card" style="margin-bottom:0; background:#091120;">
-            <h2>Ingreso en Cuenta (Ficticio)</h2>
-            <div style="margin-bottom:10px;">
-              <label for="gwDepositAmount">Importe a ingresar (€)</label>
-              <input id="gwDepositAmount" type="number" min="1" step="10" value="250" />
-            </div>
-            <div style="margin-bottom:10px;">
-              <label for="gwDepositMethod">Método ficticio</label>
-              <select id="gwDepositMethod">
-                <option value="Transferencia SEPA (Simulada)">Transferencia SEPA (Simulada)</option>
-                <option value="Tarjeta Débito **** 4242 (Simulada)">Tarjeta Débito **** 4242 (Simulada)</option>
-                <option value="Aportación Extra de Socio (Simulada)">Aportación Extra de Socio (Simulada)</option>
-              </select>
-            </div>
-            <div style="margin-bottom:12px;">
-              <label for="gwDepositNote">Concepto / Nota</label>
-              <input id="gwDepositNote" type="text" placeholder="Ej. Refuerzo de saldo para compras" />
-            </div>
-            <button id="gwDepositBtn" type="button" class="success">Simular Ingreso en Cuenta</button>
-          </div>
-
-          <div class="card" style="margin-bottom:0; background:#091120;">
-            <h2>Retirada de Inversión (Ficticia)</h2>
-            <div style="margin-bottom:10px;">
-              <label for="gwWithdrawAmount">Importe a retirar (€)</label>
-              <input id="gwWithdrawAmount" type="number" min="1" step="10" value="100" />
-            </div>
-            <div style="margin-bottom:10px;">
-              <label for="gwWithdrawMethod">Destino ficticio</label>
-              <select id="gwWithdrawMethod">
-                <option value="Cuenta Bancaria ES** **** 8810 (Simulada)">Cuenta Bancaria ES** **** 8810 (Simulada)</option>
-                <option value="Retirada de Beneficios (Simulada)">Retirada de Beneficios (Simulada)</option>
-              </select>
-            </div>
-            <div style="margin-bottom:12px;">
-              <label for="gwWithdrawNote">Concepto / Nota</label>
-              <input id="gwWithdrawNote" type="text" placeholder="Ej. Cobro parcial de beneficios" />
-            </div>
-            <button id="gwWithdrawBtn" type="button" class="danger">Simular Retirada de Inversión</button>
-          </div>
-        </div>
-
-        <p id="gwFeedbackMsg" class="small" style="margin-top:10px;"></p>
-      </div>
-
-      <div class="card">
-        <h2>Registro Ficticio de Ingresos y Retiradas</h2>
-        <div class="table-scroll-wrap">
-          <table class="mobile-cards-table">
-            <thead>
-              <tr>
-                <th>Fecha / Hora</th>
-                <th>Usuario</th>
-                <th>Tipo Movimiento</th>
-                <th>Importe</th>
-                <th>Método / Destino</th>
-                <th>Nota</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody id="gwHistoryTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>Auditoría Permanente por Usuario y Respaldo en GitHub (<code>user_ledger.json</code>)</span>
-          <button id="exportBackupBtn" type="button" class="primary" style="font-size:0.78rem; padding:6px 10px;">⬇️ Descargar Copia JSON</button>
-        </h2>
-        <p class="small" style="margin-top:0;">
-          Todo lo que hace cada usuario (<strong>Giggo</strong>, <strong>Fertxu</strong>, <strong>Socio 3</strong>) y todas las compras/ventas quedan grabadas en <code>worker/data/user_ledger.json</code> y <code>worker/data/company_history.json</code>, separados del código de la app para que <strong>nunca se pierdan al actualizar</strong>.
-        </p>
-        <div class="table-scroll-wrap">
-          <table class="mobile-cards-table">
-            <thead>
-              <tr>
-                <th>Fecha / Hora</th>
-                <th>Usuario</th>
-                <th>Acción Realizada</th>
-                <th>Detalle</th>
-              </tr>
-            </thead>
-            <tbody id="userActionsTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div><!-- /#tabGateway -->
-
-    <div id="tabSettings" class="hidden">
-    <!-- Configuración Operativa Editable + Control de Arranque/Parada -->
-    <div class="grid-2">
-      <div class="card">
-        <h2>Configurar Perfil, Riesgo y Activo (Permisos de Edición)</h2>
-        <div class="box-status small" id="permissionStatusBox">
-          <strong>Estado de permisos de escritura:</strong> comprobando Token de GitHub...
-        </div>
-        <div class="grid-3">
-          <div>
-            <label for="cfgProfile">Perfil de Estrategia</label>
-            <select id="cfgProfile">
-              <option value="conservative">Conservador (Tendencia)</option>
-              <option value="balanced">Equilibrado (Ruptura)</option>
-              <option value="dynamic">Dinámico / Arriesgado (Rebote)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgRisk">Gestión de Riesgo</label>
-            <select id="cfgRisk">
-              <option value="prudent">Prudente (0.5% riesgo)</option>
-              <option value="standard">Estándar (1.0% riesgo)</option>
-              <option value="small_capital">Capital Ajustado (1.0% / SL corto)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgActionMode">Modo de Actuación</label>
-            <select id="cfgActionMode">
-              <option value="autopilot">Autopilot (Compra/Vende auto)</option>
-              <option value="observer">Observador (Solo evalúa)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgMarket">Mercado</label>
-            <select id="cfgMarket">
-              <option value="ES_BME">Bolsa Española (ES_BME)</option>
-              <option value="US_NYSE">Bolsa EE.UU. (US_NYSE)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgSymbol">Símbolo / Valor</label>
-            <input id="cfgSymbol" type="text" placeholder="SAN, BBVA, IBE, AAPL..." />
-          </div>
-          <div>
-            <label for="cfgTimeframe">Temporalidad de Vela</label>
-            <select id="cfgTimeframe">
-              <option value="1h">1 Hora (1h)</option>
-              <option value="2h">2 Horas (2h)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgMaxConcurrent">Máx. Posiciones en Juego (1-15)</label>
-            <input id="cfgMaxConcurrent" type="number" min="1" max="15" value="1" />
-          </div>
-          <div>
-            <label for="cfgMaxBarsHold">Velas máx. antes de cierre</label>
-            <input id="cfgMaxBarsHold" type="number" min="1" max="24" value="4" />
-          </div>
-
-          <div>
-            <label for="cfgWatchlist">Empresas a Escanear (10 a 15 separadas por coma)</label>
-            <input id="cfgWatchlist" type="text" placeholder="SAN, BBVA, IBE, ITX, REP, TEF, CABK, BKT, FER, ACS, AMS, ELE" />
-          </div>
-          <div>
-            <label for="cfgWatchlistPreset">Cargar Lista Rápida (12 Empresas)</label>
-            <select id="cfgWatchlistPreset">
-              <option value="">-- Elegir preset de 12 valores --</option>
-              <option value="ES_BME">12 Valores Bolsa Española (IBEX)</option>
-              <option value="US_NYSE">12 Valores Bolsa EE.UU. (Top US)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgAllowSingleShare">Compra Mínima si Cabe en Saldo</label>
-            <select id="cfgAllowSingleShare">
-              <option value="true">Sí — Comprar 1 acción si el saldo alcanza</option>
-              <option value="false">No — Estricto solo por riesgo % (slDist)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cfgCompoundProfits">Reinvertir Beneficios al Capital</label>
-            <select id="cfgCompoundProfits">
-              <option value="true">Sí — Sumar beneficios cerrados al capital</option>
-              <option value="false">No — Mantener base fija sin reinversión</option>
-            </select>
-          </div>
-        </div>
-        <button id="saveConfigBtn" class="primary">Guardar Configuración en el Servidor (GitHub)</button>
-      </div>
-
-      <div class="card">
-        <h2>Control del Worker y Bóveda Cifrada del Perfil</h2>
-        <div class="box-status">
-          <div><strong>Estado en servidor (<code>worker/data/state.json</code>):</strong> <span id="workerEnabledText">--</span></div>
-          <div class="small" style="margin-top:4px;"><strong>Plan Inteligente Twelve Data (800/día):</strong> 47 pasadas programadas en sesión US (cada 5 min en apertura, cada 15 min al mediodía y cada 10 min al cierre) con pausa automática de 65s cada 7 empresas para no superar 8 req/min.</div>
-          <div class="small" style="margin-top:4px;">Para guardar cambios de perfil o arrancar/parar el worker desde esta pantalla, pega una vez tu Personal Access Token de GitHub (con permiso <code>Contents: Read &amp; Write</code> y <code>Actions: Read &amp; Write</code>).</div>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <button id="enableWorkerBtn" class="success">ARRANCAR Worker</button>
-          <button id="disableWorkerBtn" class="danger">PARAR Worker</button>
-        </div>
-        <div class="row" style="margin-bottom:12px;">
-          <button id="triggerGhBtn" class="primary">Ejecutar Worker en GitHub Ahora</button>
-          <button id="refreshNowBtn">Consultar Estado Ahora</button>
-        </div>
-        <div class="small">
-          <label for="ghTokenInput"><strong>Token de GitHub del Perfil <span id="vaultProfileName" style="color:var(--accent);">--</span> (cifrado AES-256 en este perfil):</strong></label>
-          <input id="ghTokenInput" type="password" placeholder="ghp_... o github_pat_..." style="margin-top:4px;" />
-          <div class="row" style="margin-top:8px;">
-            <button id="saveGhTokenBtn" class="success">Cifrar y Guardar en mi Perfil</button>
-            <button id="clearGhTokenBtn">Borrar de mi Perfil</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-    </div><!-- /#tabSettings -->
-  </div>
+    </section>
+  </main>
 
   <script>
-    const DEFAULT_WATCHLISTS = {
-      ES_BME: ['SAN', 'BBVA', 'IBE', 'ITX', 'REP', 'TEF', 'CABK', 'BKT', 'FER', 'ACS', 'AMS', 'ELE'],
-      US_NYSE: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'V', 'XOM', 'SPY', 'QQQ']
-    };
+    const DEFAULT_SYMBOLS = [
+      'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
+      'META', 'TSLA', 'JPM', 'V', 'XOM',
+      'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH'
+    ];
 
-    const PASSWORDS = { 'Giggo': '050283', 'Fertxu': '123456', 'Socio 3': '789012' };
-    const REPO_OWNER = 'pgop83-cell';
-    const REPO_NAME = 'Trading-Islaritos';
-    const BRANCH = 'main';
-    const STATE_PATH = 'worker/data/state.json';
-    const LOGS_PATH = 'worker/data/logs.json';
-    const COMPANY_HISTORY_PATH = 'worker/data/company_history.json';
-    const USER_LEDGER_PATH = 'worker/data/user_ledger.json';
-    const WORKFLOW_FILE = 'hourly-worker.yml';
-
-    const ASSET_NAMES = {
-      SAN: 'Banco Santander', BBVA: 'BBVA', IBE: 'Iberdrola', ITX: 'Inditex',
-      REP: 'Repsol', TEF: 'Telefónica', CABK: 'CaixaBank', BKT: 'Bankinter',
-      FER: 'Ferrovial', ACS: 'ACS', AMS: 'Amadeus', ELE: 'Endesa',
-      SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF', AAPL: 'Apple', MSFT: 'Microsoft',
-      NVDA: 'NVIDIA', AMZN: 'Amazon', GOOGL: 'Alphabet', META: 'Meta',
-      TSLA: 'Tesla', JPM: 'JPMorgan', V: 'Visa', XOM: 'ExxonMobil'
-    };
-
-    let activeUser = null;
-    let activeDecryptedToken = '';
-    let currentState = null;
-    let currentCompanyHistory = { schemaVersion: '1.8.0', updatedAt: null, symbols: {} };
-    let currentUserLedger = { schemaVersion: '1.8.0', updatedAt: null, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] };
-    let pollTimer = null;
-    let tickTimer = null;
-    let pulseCount = 0;
-    let livePrice = 4.85;
-    let prevLivePrice = 4.85;
-    let formInitialized = false;
-    let selectedBoardSymbol = null;
-    let autoCycleBoard = false;
-    let lastBoardSwitchMs = Date.now();
-    let priceSeries = [4.85, 4.86, 4.84, 4.87, 4.88, 4.86, 4.89, 4.87, 4.90, 4.88, 4.89, 4.85];
-
-    function profileVaultKey(user) {
-      return `hourly_pwa_profile_vault_v1_${user}`;
-    }
-
-    function bufToB64(buf) {
-      const bytes = new Uint8Array(buf);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    }
-
-    async function deriveProfileCryptoKey(user, saltBytes) {
-      const enc = new TextEncoder();
-      const secretMaterial = `${user}::${PASSWORDS[user] || ''}::HourlyPWA-Vault-2026`;
-      const baseKey = await crypto.subtle.importKey(
-        'raw', enc.encode(secretMaterial), { name: 'PBKDF2' }, false, ['deriveKey']
-      );
-      return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
-        baseKey,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
-    }
-
-    async function saveEncryptedTokenForProfile(user, plainToken) {
-      const clean = (plainToken || '').trim();
-      if (!user || !clean) return false;
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveProfileCryptoKey(user, salt);
-      const cipherBuf = await crypto.subtle.encrypt(
-        { name: 'AES-GCM', iv },
-        key,
-        new TextEncoder().encode(clean)
-      );
-      const vaultPayload = {
-        alg: 'AES-GCM-256',
-        profile: user,
-        updatedAt: new Date().toISOString(),
-        salt: bufToB64(salt),
-        iv: bufToB64(iv),
-        cipher: bufToB64(cipherBuf)
-      };
-      localStorage.setItem(profileVaultKey(user), JSON.stringify(vaultPayload));
-      // Eliminar cualquier resto sin cifrar de versiones anteriores
-      localStorage.removeItem('hourly_pwa_gh_token_shared');
-      localStorage.removeItem(`hourly_pwa_gh_token_${user}`);
-      activeDecryptedToken = clean;
-      return true;
-    }
-
-    async function loadDecryptedTokenForProfile(user) {
-      if (!user) return '';
-      try {
-        const rawVault = localStorage.getItem(profileVaultKey(user));
-        if (rawVault) {
-          const parsed = JSON.parse(rawVault);
-          const salt = b64ToBuf(parsed.salt);
-          const iv = b64ToBuf(parsed.iv);
-          const cipher = b64ToBuf(parsed.cipher);
-          const key = await deriveProfileCryptoKey(user, salt);
-          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-          return new TextDecoder().decode(plainBuf);
-        }
-        // Migración automática si el usuario tenía un token antiguo sin cifrar en su perfil
-        const legacy = localStorage.getItem(`hourly_pwa_gh_token_${user}`);
-        if (legacy && legacy.trim()) {
-          await saveEncryptedTokenForProfile(user, legacy.trim());
-          return legacy.trim();
-        }
-      } catch (e) {
-        console.warn('No se pudo descifrar bóveda del perfil:', e.message);
-      }
-      return '';
-    }
-
-    function clearEncryptedTokenForProfile(user) {
-      if (!user) return;
-      localStorage.removeItem(profileVaultKey(user));
-      localStorage.removeItem(`hourly_pwa_gh_token_${user}`);
-      localStorage.removeItem('hourly_pwa_gh_token_shared');
-      if (activeUser === user) activeDecryptedToken = '';
-    }
-
-    function getGhToken() {
-      return activeDecryptedToken || '';
-    }
-
-    function updatePermissionBanner() {
-      const hasToken = Boolean(getGhToken());
-      const box = document.getElementById('permissionStatusBox');
-      const vaultNameEl = document.getElementById('vaultProfileName');
-      if (vaultNameEl) vaultNameEl.textContent = activeUser || '--';
-      if (!box) return;
-      box.innerHTML = hasToken
-        ? `<span class="pos"><strong>Bóveda cifrada activa en el perfil ${activeUser}:</strong></span> token descifrado en sesión (AES-256). Puedes guardar cambios en GitHub.`
-        : `<span class="warn"><strong>Perfil ${activeUser || '--'} sin token cifrado:</strong></span> pega tu Token de GitHub en el panel de la derecha y pulsa <em>Cifrar y Guardar en mi Perfil</em>.`;
-    }
-
-    let selectedHistorySymbol = null;
-    let lastMarketIsOpen = false;
-
-    function switchMainTab(tabName) {
-      const isDash = tabName === 'dashboard';
-      const isHist = tabName === 'history';
-      const isGate = tabName === 'gateway';
-      const isSet = tabName === 'settings';
-
-      document.getElementById('tabDashboard').classList.toggle('hidden', !isDash);
-      document.getElementById('tabHistory').classList.toggle('hidden', !isHist);
-      document.getElementById('tabGateway').classList.toggle('hidden', !isGate);
-      document.getElementById('tabSettings').classList.toggle('hidden', !isSet);
-
-      const btnDash = document.getElementById('tabBtnDashboard');
-      const btnHist = document.getElementById('tabBtnHistory');
-      const btnGate = document.getElementById('tabBtnGateway');
-      const btnSet = document.getElementById('tabBtnSettings');
-
-      btnDash.classList.toggle('active', isDash);
-      btnDash.setAttribute('aria-selected', String(isDash));
-      btnHist.classList.toggle('active', isHist);
-      btnHist.setAttribute('aria-selected', String(isHist));
-      btnGate.classList.toggle('active', isGate);
-      btnGate.setAttribute('aria-selected', String(isGate));
-      btnSet.classList.toggle('active', isSet);
-      btnSet.setAttribute('aria-selected', String(isSet));
-
-      if (isHist && currentState) {
-        renderCompanyHistoryTab(currentState);
-      }
-      if (isGate && currentState) {
-        renderGatewayTab(currentState);
+    function switchView(viewName, highlightSymbol = null) {
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view').forEach((v) => {
+        v.classList.toggle('active', v.id === `view-${viewName}`);
+      });
+      if (highlightSymbol) {
+        document.querySelectorAll('#insiders-tbody tr').forEach((tr) => {
+          tr.classList.toggle('highlight', tr.dataset.symbol === highlightSymbol);
+        });
       }
     }
 
-    function renderGatewayTab(state) {
-      if (!state) return;
-      const base = Number(state.initialCapital || 1000);
-      const trades = Array.isArray(state.trades) ? state.trades : [];
-      const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
-      const compoundProfits = state.compoundProfits !== false;
-      const totalEquity = Number((base + (compoundProfits ? netPnl : 0)).toFixed(2));
-      const openList = getOpenPositionsList(state);
-      const invested = Number(openList.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0).toFixed(2));
-      const available = Number(Math.max(0, totalEquity - invested).toFixed(2));
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
 
-      document.getElementById('gwTotalEquity').textContent = `${totalEquity.toFixed(2)} €`;
-      document.getElementById('gwBaseCapital').textContent = compoundProfits
-        ? `Base ${base.toFixed(2)} € + PnL ${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`
-        : `Capital base fijo: ${base.toFixed(2)} € (sin reinversión)`;
-      document.getElementById('gwInvested').textContent = `${invested.toFixed(2)} €`;
-      const availEl = document.getElementById('gwAvailable');
-      availEl.textContent = `${available.toFixed(2)} €`;
-      availEl.className = `kpi-value ${available > 0 ? 'pos' : 'neg'}`;
-
-      const moves = Array.isArray(currentUserLedger?.gatewayTransactions) && currentUserLedger.gatewayTransactions.length
-        ? currentUserLedger.gatewayTransactions
-        : (Array.isArray(state.gatewayTransactions) ? state.gatewayTransactions : []);
-      const tbody = document.getElementById('gwHistoryTbody');
-      if (tbody) {
-        if (!moves.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="small">Aún no se han registrado ingresos ni retiradas ficticias.</td></tr>';
-        } else {
-          tbody.innerHTML = moves.slice().reverse().map(m => {
-            const isDep = m.type === 'DEPOSIT';
-            return `
-              <tr>
-                <td data-label="Fecha / Hora">${formatMadridDateTime(m.ts)}</td>
-                <td data-label="Usuario"><strong>${m.user || 'Sistema'}</strong></td>
-                <td data-label="Movimiento"><strong class="${isDep ? 'pos' : 'neg'}">${isDep ? '＋ Ingreso en cuenta' : '－ Retirada de inversión'}</strong></td>
-                <td data-label="Importe"><strong>${isDep ? '+' : '-'}${Number(m.amount || 0).toFixed(2)} €</strong></td>
-                <td data-label="Método / Destino" class="small">${m.method || '--'}</td>
-                <td data-label="Nota" class="small">${m.note || '--'}</td>
-                <td data-label="Estado"><span class="badge badge-warn">FICTICIO · OK</span></td>
-              </tr>
-            `;
-          }).join('');
-        }
-      }
-
-      const actionsTbody = document.getElementById('userActionsTbody');
-      const actions = Array.isArray(currentUserLedger?.userActions) ? currentUserLedger.userActions : [];
-      if (actionsTbody) {
-        if (!actions.length) {
-          actionsTbody.innerHTML = '<tr><td colspan="4" class="small">Aún no hay acciones de usuario registradas en <code>user_ledger.json</code>.</td></tr>';
-        } else {
-          actionsTbody.innerHTML = actions.slice().reverse().slice(0, 60).map(a => `
-            <tr>
-              <td data-label="Fecha / Hora">${formatMadridDateTime(a.ts)}</td>
-              <td data-label="Usuario"><strong>${a.user || '--'}</strong></td>
-              <td data-label="Acción"><strong>${a.action || '--'}</strong></td>
-              <td data-label="Detalle" class="small">${a.detail || '--'}</td>
-            </tr>
-          `).join('');
-        }
-      }
+    function formatBias(val) {
+      const num = Number(val || 0);
+      const sign = num > 0 ? '+' : '';
+      return `${sign}${num.toFixed(2)}`;
     }
 
-    async function runGatewayTransaction(txType) {
-      const isDep = txType === 'DEPOSIT';
-      const amtInput = document.getElementById(isDep ? 'gwDepositAmount' : 'gwWithdrawAmount');
-      const methSelect = document.getElementById(isDep ? 'gwDepositMethod' : 'gwWithdrawMethod');
-      const noteInput = document.getElementById(isDep ? 'gwDepositNote' : 'gwWithdrawNote');
-      const fbEl = document.getElementById('gwFeedbackMsg');
+    function biasClass(val) {
+      const num = Number(val || 0);
+      if (num >= 0.25) return 'pos';
+      if (num <= -0.25) return 'neg';
+      return 'neu';
+    }
 
-      const amount = Number(amtInput.value || 0);
-      if (!Number.isFinite(amount) || amount <= 0) {
-        fbEl.innerHTML = '<span class="neg">Introduce un importe mayor que 0 €.</span>';
-        return;
-      }
-
-      const base = Number(currentState?.initialCapital || 1000);
-      const trades = Array.isArray(currentState?.trades) ? currentState.trades : [];
-      const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
-      const compoundProfits = currentState?.compoundProfits !== false;
-      const totalEquity = Number((base + (compoundProfits ? netPnl : 0)).toFixed(2));
-      const openList = getOpenPositionsList(currentState);
-      const invested = openList.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
-      const available = Math.max(0, totalEquity - invested);
-
-      if (!isDep && amount > available + 1e-9) {
-        fbEl.innerHTML = `<span class="neg">No puedes retirar ${amount.toFixed(2)} €: solo tienes ${available.toFixed(2)} € libres sin invertir.</span>`;
-        return;
-      }
-
-      const operator = activeUser || 'Desconocido';
-      const txRecord = {
-        id: 'GW-' + Date.now(),
-        ts: new Date().toISOString(),
-        user: operator,
-        type: txType,
-        amount: Number(amount.toFixed(2)),
-        method: methSelect.value,
-        note: (noteInput.value || '').trim() || (isDep ? 'Ingreso simulado en cuenta' : 'Retirada simulada de inversión'),
-        simulated: true
-      };
-
-      const delta = isDep ? amount : -amount;
-      const nextInitialCapital = Math.max(0, Number((base + delta).toFixed(2)));
-
-      if (!getGhToken()) {
-        if (currentState) {
-          currentState.initialCapital = nextInitialCapital;
-          currentState.gatewayTransactions = [...(currentState.gatewayTransactions || []), txRecord];
-          currentUserLedger.gatewayTransactions = [...(currentUserLedger.gatewayTransactions || []), txRecord];
-          renderServerData(currentState, []);
-          renderGatewayTab(currentState);
-        }
-        noteInput.value = '';
-        fbEl.innerHTML = `<span class="warn">Movimiento ficticio aplicado en pantalla (${isDep ? '+' : '-'}${amount.toFixed(2)} €) por ${operator}. Guarda tu Token de GitHub en Ajustes para persistirlo en el repo.</span>`;
-        return;
-      }
+    async function loadDashboard() {
+      let state = { cash: 1000, positions: [], watchlist: DEFAULT_SYMBOLS, quotes: {}, contextBySymbol: {}, narrativeContext: {} };
+      let logs = [];
 
       try {
-        const ok = await updateStateInRepo(s => {
-          const curCap = Number(s.initialCapital || 1000);
-          const updatedCap = Math.max(0, Number((curCap + delta).toFixed(2)));
-          const prevTx = Array.isArray(s.gatewayTransactions) ? s.gatewayTransactions : [];
-          return {
-            ...s,
-            initialCapital: updatedCap,
-            lastModifiedBy: operator,
-            gatewayTransactions: [...prevTx, txRecord]
-          };
-        }, `chore(pwa): simulated ${isDep ? 'deposit' : 'withdrawal'} ${amount.toFixed(2)} EUR by ${operator}`);
-        if (ok) {
-          await appendUserLedgerEntry({
-            gatewayTx: txRecord,
-            action: isDep ? 'INGRESO_SIMULADO' : 'RETIRADA_SIMULADA',
-            detail: `${isDep ? '+' : '-'}${amount.toFixed(2)} € · ${txRecord.method} (${txRecord.note})`
-          });
-          noteInput.value = '';
-          fbEl.innerHTML = `<span class="pos">Movimiento guardado en GitHub (<code>user_ledger.json</code>) por <strong>${operator}</strong>: ${isDep ? 'Ingreso' : 'Retirada'} de ${amount.toFixed(2)} €.</span>`;
-          await syncFromServer();
-        }
-      } catch (e) {
-        fbEl.innerHTML = `<span class="neg">Error al guardar en GitHub: ${e.message}</span>`;
-      }
-    }
+        const resState = await fetch('./state.json?t=' + Date.now());
+        if (resState.ok) state = await resState.json();
+      } catch {}
 
-    function getCompanyHistoryBundle(state, sym) {
-      const histEntry = currentCompanyHistory?.symbols?.[sym] || state?.historyBySymbol?.[sym] || {};
-      const candles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
-      const points = Array.isArray(histEntry.points) && histEntry.points.length
-        ? histEntry.points
-        : candles.map(c => ({
-            ts: c.timestamp,
-            open: Number(c.open),
-            high: Number(c.high),
-            low: Number(c.low),
-            close: Number(c.close),
-            signal: 'HOLD',
-            score: 0
-          }));
+      try {
+        const resLogs = await fetch('./logs.json?t=' + Date.now());
+        if (resLogs.ok) logs = await resLogs.json();
+      } catch {}
 
-      // Reconstruct buy/sell events from both historyBySymbol.events and state.trades / state.openPositions
-      const closedTrades = (Array.isArray(state?.trades) ? state.trades : []).filter(t => String(t.symbol).toUpperCase() === sym);
-      const openPosList = getOpenPositionsList(state).filter(p => String(p.symbol).toUpperCase() === sym);
+      const symbols = (Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : DEFAULT_SYMBOLS).slice(0, 15);
+      document.getElementById('kpi-cash').textContent = `${Number(state.cash ?? 1000).toFixed(2)} €`;
+      document.getElementById('kpi-pos').textContent = `${(state.positions || []).length} / 5`;
+      document.getElementById('kpi-count').textContent = String(symbols.length);
+      document.getElementById('kpi-updated').textContent = state.updatedAt ? new Date(state.updatedAt).toLocaleString('es-ES') : 'Sin ciclo aún';
 
-      const opsRows = [];
-      for (const t of closedTrades) {
-        const entry = Number(t.entryPrice || 0);
-        const exit = Number(t.exitPrice || 0);
-        const qty = Number(t.qty || 0);
-        const net = Number(t.netPnl || 0);
-        const base = Math.max(0.01, entry * qty);
-        const marginPct = t.marginPct != null ? Number(t.marginPct) : Number(((net / base) * 100).toFixed(2));
-        opsRows.push({
-          status: 'CLOSED',
-          openedAt: t.openedAt || t.closedAt,
-          closedAt: t.closedAt,
-          side: t.side || 'BUY',
-          qty,
-          entryPrice: entry,
-          exitPrice: exit,
-          netPnl: net,
-          marginPct,
-          reason: t.reason || 'CIERRE'
-        });
-      }
-      for (const p of openPosList) {
-        const entry = Number(p.entryPrice || 0);
-        const qty = Number(p.qty || 0);
-        const lastPrice = points.length ? Number(points.at(-1).close) : entry;
-        const latent = (p.side === 'SELL' ? (entry - lastPrice) : (lastPrice - entry)) * qty;
-        const base = Math.max(0.01, entry * qty);
-        const marginPct = Number(((latent / base) * 100).toFixed(2));
-        opsRows.push({
-          status: 'OPEN',
-          openedAt: p.openedAt,
-          closedAt: null,
-          side: p.side || 'BUY',
-          qty,
-          entryPrice: entry,
-          exitPrice: lastPrice,
-          netPnl: Number(latent.toFixed(2)),
-          marginPct,
-          reason: `En juego (TP ${Number(p.takeProfit || 0).toFixed(2)} € / SL ${Number(p.stopLoss || 0).toFixed(2)} €)`
-        });
-      }
+      const grid = document.getElementById('online-grid');
+      grid.innerHTML = '';
+      symbols.forEach((sym) => {
+        const q = (state.quotes || {})[sym] || {};
+        const ctx = (state.contextBySymbol || {})[sym] || { bias: 0 };
+        const bias = Number(q.contextBias ?? ctx.bias ?? 0);
+        const card = document.createElement('div');
+        card.className = 'stock-card';
+        card.innerHTML = `
+          <div class="stock-head">
+            <span class="ticker">${sym}</span>
+            <span class="pill ${biasClass(bias)}" title="Ver detalle de insiders y prensa para ${sym}">${formatBias(bias)}</span>
+          </div>
+          <div class="price-line">
+            <span class="price">${q.price ? q.price.toFixed(2) + ' $' : 'Pendiente'}</span>
+            <span class="sig ${q.signal || 'HOLD'}">${q.signal || 'HOLD'}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted);">
+            Score: <strong>${Number(q.score || 0).toFixed(2)}</strong> · Var: ${q.changePct ? (q.changePct > 0 ? '+' : '') + q.changePct + '%' : '0.00%'}
+          </div>
+        `;
+        card.querySelector('.pill').addEventListener('click', () => switchView('insiders', sym));
+        grid.appendChild(card);
+      });
 
-      const closedOnly = opsRows.filter(o => o.status === 'CLOSED');
-      const totalNet = closedOnly.reduce((a, o) => a + o.netPnl, 0);
-      const avgMargin = closedOnly.length
-        ? closedOnly.reduce((a, o) => a + o.marginPct, 0) / closedOnly.length
-        : 0;
-      const wins = closedOnly.filter(o => o.netPnl > 0).length;
-      const winRate = closedOnly.length ? (wins / closedOnly.length) * 100 : null;
-      const boost = Number(histEntry.stats?.dynamicScoreBoost || 0);
+      const nar = state.narrativeContext || {};
+      document.getElementById('narrative-text').textContent = nar.text || 'Todavía no se ha generado un resumen de contexto. Ejecuta el worker para obtener la explicación.';
+      document.getElementById('narrative-meta').textContent = nar.updatedAt
+        ? `Fuente: ${nar.source || 'Gemini'} · Actualizado: ${new Date(nar.updatedAt).toLocaleString('es-ES')}`
+        : '';
 
-      return { sym, points, opsRows, closedOnly, openPosList, totalNet, avgMargin, winRate, boost };
-    }
-
-    function renderCompanyHistoryTab(state) {
-      if (!state) return;
-      const mkt = state.market || 'US_NYSE';
-      const wl = Array.isArray(state.watchlist) && state.watchlist.length
-        ? state.watchlist
-        : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.ES_BME);
-      const allSyms = [...new Set([...wl, ...Object.keys(currentCompanyHistory?.symbols || {}), ...Object.keys(state.historyBySymbol || {})])];
-      if (!allSyms.length) return;
-
-      if (!selectedHistorySymbol || !allSyms.includes(selectedHistorySymbol)) {
-        selectedHistorySymbol = selectedBoardSymbol && allSyms.includes(selectedBoardSymbol)
-          ? selectedBoardSymbol
-          : allSyms[0];
-      }
-
-      // Render company pills
-      const pillsEl = document.getElementById('histCompanyPills');
-      if (pillsEl) {
-        pillsEl.innerHTML = allSyms.map(sym => {
-          const b = getCompanyHistoryBundle(state, sym);
-          const lastP = b.points.length ? Number(b.points.at(-1).close) : 0;
-          const activeCls = sym === selectedHistorySymbol ? 'active' : '';
-          const pnlTag = b.totalNet !== 0
-            ? `<span class="${b.totalNet >= 0 ? 'pos' : 'neg'}">${b.totalNet >= 0 ? '+' : ''}${b.totalNet.toFixed(2)}€</span>`
-            : `<span>${b.opsRows.length} op.</span>`;
-          return `
-            <button type="button" class="hist-pill ${activeCls}" data-hsym="${sym}">
-              <div class="hist-pill-top">
-                <span>${sym}</span>
-                <span>${lastP > 0 ? lastP.toFixed(2) + '€' : '--'}</span>
-              </div>
-              <div class="hist-pill-sub">
-                <span>${(ASSET_NAMES[sym] || sym).slice(0, 10)}</span>
-                ${pnlTag}
-              </div>
-            </button>
-          `;
-        }).join('');
-
-        pillsEl.querySelectorAll('.hist-pill').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedHistorySymbol = btn.getAttribute('data-hsym');
-            renderCompanyHistoryTab(currentState);
-          });
-        });
-      }
-
-      const bundle = getCompanyHistoryBundle(state, selectedHistorySymbol);
-      const name = ASSET_NAMES[bundle.sym] || bundle.sym;
-
-      document.getElementById('histSymbolBadge').textContent = `${bundle.sym} · ${name}`;
-      document.getElementById('histChartTitle').textContent = `${bundle.sym} (${name}) — Histórico de Precios y Operaciones`;
-      document.getElementById('histTableCompanyLabel').textContent = `${bundle.sym} (${name})`;
-
-      const buysCount = bundle.opsRows.length;
-      const sellsCount = bundle.closedOnly.length;
-      document.getElementById('histKpiOps').textContent = `${buysCount} comp. / ${sellsCount} vent.`;
-      document.getElementById('histKpiOpenState').textContent = bundle.openPosList.length
-        ? `${bundle.openPosList.length} posición(es) abierta(s) ahora`
-        : 'Sin posición abierta ahora';
-
-      const netEl = document.getElementById('histKpiNetPnl');
-      netEl.textContent = `${bundle.totalNet >= 0 ? '+' : ''}${bundle.totalNet.toFixed(2)} €`;
-      netEl.className = `kpi-value ${bundle.totalNet >= 0 ? 'pos' : 'neg'}`;
-      document.getElementById('histKpiAvgMargin').textContent = `Margen medio cierre: ${bundle.avgMargin >= 0 ? '+' : ''}${bundle.avgMargin.toFixed(2)}%`;
-
-      const closes = bundle.points.map(p => Number(p.close)).filter(v => v > 0);
-      const minP = closes.length ? Math.min(...closes) : 0;
-      const maxP = closes.length ? Math.max(...closes) : 0;
-      document.getElementById('histKpiRange').textContent = closes.length ? `${minP.toFixed(2)} / ${maxP.toFixed(2)} €` : '-- / -- €';
-      document.getElementById('histKpiPointsCount').textContent = `${bundle.points.length} velas registradas`;
-
-      const boostEl = document.getElementById('histKpiBoost');
-      boostEl.textContent = `${bundle.boost >= 0 ? '+' : ''}${bundle.boost.toFixed(2)} pts`;
-      boostEl.className = `kpi-value ${bundle.boost >= 0 ? 'pos' : 'neg'}`;
-      document.getElementById('histKpiWinRate').textContent = bundle.winRate !== null
-        ? `Acierto histórico: ${bundle.winRate.toFixed(0)}%`
-        : 'Sin cierres aún para calibrar';
-
-      // Render SVG chart
-      const gridLayer = document.getElementById('histGridLayer');
-      const areaPoly = document.getElementById('histAreaPoly');
-      const priceLine = document.getElementById('histPriceLine');
-      const emaLine = document.getElementById('histEmaLine');
-      const segLayer = document.getElementById('histTradeSegmentsLayer');
-      const markersLayer = document.getElementById('histMarkersLayer');
-
-      gridLayer.innerHTML = '';
-      segLayer.innerHTML = '';
-      markersLayer.innerHTML = '';
-
-      if (bundle.points.length < 2) {
-        areaPoly.setAttribute('points', '');
-        priceLine.setAttribute('points', '');
-        emaLine.setAttribute('points', '');
-        document.getElementById('histLastMoveInfo').textContent = 'Aún sin suficientes velas históricas; ejecuta el worker.';
-      } else {
-        const pts = bundle.points;
-        const allPrices = pts.flatMap(p => [Number(p.high || p.close), Number(p.low || p.close), Number(p.close)]);
-        for (const op of bundle.opsRows) {
-          if (op.entryPrice > 0) allPrices.push(op.entryPrice);
-          if (op.exitPrice > 0) allPrices.push(op.exitPrice);
-        }
-        const rawMin = Math.min(...allPrices);
-        const rawMax = Math.max(...allPrices);
-        const pad = Math.max(0.02, (rawMax - rawMin) * 0.12);
-        const vMin = rawMin - pad;
-        const vMax = rawMax + pad;
-        const span = Math.max(0.01, vMax - vMin);
-
-        const W = 640, H = 230, padL = 46, padR = 16, padT = 18, padB = 26;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-
-        const toX = (idx) => padL + (idx / Math.max(1, pts.length - 1)) * plotW;
-        const toY = (val) => padT + plotH - ((val - vMin) / span) * plotH;
-
-        // Horizontal grid & price labels
-        const steps = 4;
-        let gridHtml = '';
-        for (let s = 0; s <= steps; s++) {
-          const val = vMin + (span * s) / steps;
-          const y = toY(val).toFixed(1);
-          gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#152b4d" stroke-dasharray="3 3" />`;
-          gridHtml += `<text x="${padL - 6}" y="${Number(y) + 3}" fill="#7dd3fc" font-size="10" text-anchor="end">${val.toFixed(2)}</text>`;
-        }
-        // Start & end date labels
-        const firstDate = (pts[0].ts || '').slice(5, 16).replace('T', ' ');
-        const lastDate = (pts.at(-1).ts || '').slice(5, 16).replace('T', ' ');
-        gridHtml += `<text x="${padL}" y="${H - 6}" fill="#93c5fd" font-size="10" text-anchor="start">${firstDate}</text>`;
-        gridHtml += `<text x="${W - padR}" y="${H - 6}" fill="#93c5fd" font-size="10" text-anchor="end">${lastDate}</text>`;
-        gridLayer.innerHTML = gridHtml;
-
-        // Price polyline & area
-        const lineCoords = pts.map((p, i) => `${toX(i).toFixed(1)},${toY(Number(p.close)).toFixed(1)}`);
-        priceLine.setAttribute('points', lineCoords.join(' '));
-        areaPoly.setAttribute('points', `${padL},${padT + plotH} ${lineCoords.join(' ')} ${W - padR},${padT + plotH}`);
-
-        // Simple EMA-9 overlay
-        const k = 2 / (9 + 1);
-        let ema = Number(pts[0].close);
-        const emaCoords = pts.map((p, i) => {
-          ema = Number(p.close) * k + ema * (1 - k);
-          return `${toX(i).toFixed(1)},${toY(ema).toFixed(1)}`;
-        });
-        emaLine.setAttribute('points', emaCoords.join(' '));
-
-        const firstClose = Number(pts[0].close);
-        const lastClose = Number(pts.at(-1).close);
-        const varPct = firstClose > 0 ? ((lastClose - firstClose) / firstClose) * 100 : 0;
-        document.getElementById('histLastMoveInfo').innerHTML =
-          `Último: <strong>${lastClose.toFixed(2)} €</strong> (${varPct >= 0 ? '+' : ''}${varPct.toFixed(2)}% en ventana)`;
-
-        // Helper to find closest X index for an ISO timestamp
-        const findClosestIdx = (isoStr) => {
-          if (!isoStr) return pts.length - 1;
-          const target = Date.parse(isoStr);
-          if (Number.isNaN(target)) return pts.length - 1;
-          let bestIdx = 0;
-          let bestDiff = Infinity;
-          pts.forEach((p, idx) => {
-            const t = Date.parse(p.ts);
-            if (!Number.isNaN(t)) {
-              const d = Math.abs(t - target);
-              if (d < bestDiff) { bestDiff = d; bestIdx = idx; }
-            }
-          });
-          return bestIdx;
+      const tbody = document.getElementById('insiders-tbody');
+      tbody.innerHTML = '';
+      symbols.forEach((sym) => {
+        const ctx = (state.contextBySymbol || {})[sym] || {
+          bias: 0,
+          label: 'NEUTRAL',
+          summary: 'Sin noticias clave ni movimientos recientes de insiders',
+          evidence: []
         };
-
-        // Draw buy/sell markers and margin connectors
-        let segHtml = '';
-        let markHtml = '';
-        bundle.opsRows.forEach(op => {
-          const idxIn = findClosestIdx(op.openedAt);
-          const xIn = toX(idxIn);
-          const yIn = toY(op.entryPrice);
-
-          // Buy marker (green triangle up)
-          markHtml += `
-            <g>
-              <polygon points="${xIn.toFixed(1)},${(yIn - 7).toFixed(1)} ${(xIn - 6).toFixed(1)},${(yIn + 5).toFixed(1)} ${(xIn + 6).toFixed(1)},${(yIn + 5).toFixed(1)}" fill="#22c55e" stroke="#052e16" stroke-width="1.2" />
-              <text x="${xIn.toFixed(1)}" y="${(yIn - 10).toFixed(1)}" fill="#4ade80" font-size="9.5" font-weight="700" text-anchor="middle">C ${op.entryPrice.toFixed(2)}</text>
-            </g>
-          `;
-
-          if (op.status === 'CLOSED') {
-            const idxOut = findClosestIdx(op.closedAt);
-            const xOut = toX(idxOut);
-            const yOut = toY(op.exitPrice);
-            const isWin = op.netPnl >= 0;
-            const segColor = isWin ? '#22c55e' : '#ef4444';
-
-            segHtml += `<line x1="${xIn.toFixed(1)}" y1="${yIn.toFixed(1)}" x2="${xOut.toFixed(1)}" y2="${yOut.toFixed(1)}" stroke="${segColor}" stroke-width="1.8" stroke-dasharray="3 2" />`;
-            markHtml += `
-              <g>
-                <polygon points="${xOut.toFixed(1)},${(yOut + 7).toFixed(1)} ${(xOut - 6).toFixed(1)},${(yOut - 5).toFixed(1)} ${(xOut + 6).toFixed(1)},${(yOut - 5).toFixed(1)}" fill="#ef4444" stroke="#450a0a" stroke-width="1.2" />
-                <text x="${xOut.toFixed(1)}" y="${(yOut + 17).toFixed(1)}" fill="${isWin ? '#4ade80' : '#f87171'}" font-size="9.5" font-weight="700" text-anchor="middle">V ${op.marginPct >= 0 ? '+' : ''}${op.marginPct.toFixed(1)}%</text>
-              </g>
-            `;
-          }
-        });
-
-        segLayer.innerHTML = segHtml;
-        markersLayer.innerHTML = markHtml;
-      }
-
-      // Render operations & margins table (organic cards on mobile)
-      const tbody = document.getElementById('histEventsTbody');
-      if (!bundle.opsRows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="small">Todavía no se han ejecutado compras ni ventas en <strong>${bundle.sym}</strong>. Cuando el motor abra o cierre una operación en este valor aparecerá aquí con su margen.</td></tr>`;
-      } else {
-        tbody.innerHTML = bundle.opsRows.slice().reverse().map(op => {
-          const isClosed = op.status === 'CLOSED';
-          const isPos = op.netPnl >= 0;
-          const badgeCls = !isClosed ? 'margin-badge-open' : (isPos ? 'margin-badge-pos' : 'margin-badge-neg');
-          const evLabel = isClosed
-            ? `<span class="neg">▼ Compra → Venta</span>`
-            : `<span class="pos">▲ Compra en Juego</span>`;
-          const dateLabel = isClosed
-            ? `${formatMadridDateTime(op.openedAt)} → ${formatMadridDateTime(op.closedAt)}`
-            : formatMadridDateTime(op.openedAt);
-          return `
-            <tr>
-              <td data-label="Fecha / Hora">${dateLabel}</td>
-              <td data-label="Evento"><strong>${evLabel}</strong></td>
-              <td data-label="Cant.">${op.qty} acc.</td>
-              <td data-label="Entrada">${op.entryPrice.toFixed(2)} €</td>
-              <td data-label="${isClosed ? 'Venta' : 'Actual'}">${op.exitPrice.toFixed(2)} €</td>
-              <td data-label="Margen"><span class="${badgeCls}">${op.netPnl >= 0 ? '+' : ''}${op.netPnl.toFixed(2)} € (${op.marginPct >= 0 ? '+' : ''}${op.marginPct.toFixed(2)}%)</span></td>
-              <td data-label="Motivo" class="small">${op.reason}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    function formatMinutesDuration(totalMins) {
-      const m = Math.max(0, Math.round(totalMins));
-      const h = Math.floor(m / 60);
-      const rem = m % 60;
-      if (h > 0 && rem > 0) return `${h}h ${rem}min`;
-      if (h > 0) return `${h}h`;
-      return `${rem} min`;
-    }
-
-    function updateMarketSessionBar() {
-      const barEl = document.getElementById('marketSessionBar');
-      if (!barEl || !activeUser) return;
-      barEl.classList.remove('hidden');
-
-      const mkt = currentState?.market || 'US_NYSE';
-      const now = new Date();
-
-      const mktConfigs = {
-        US_NYSE: {
-          title: 'BOLSA EE.UU. (NYSE / NASDAQ · US_NYSE)',
-          tz: 'America/New_York',
-          openMin: 9 * 60 + 30,   // 09:30 ET
-          closeMin: 16 * 60,      // 16:00 ET
-          scheduleText: '09:30 – 16:00 ET (15:30 – 22:00 hora España)'
-        },
-        ES_BME: {
-          title: 'BOLSA ESPAÑOLA (BME · IBEX · ES_BME)',
-          tz: 'Europe/Madrid',
-          openMin: 9 * 60,        // 09:00 ES
-          closeMin: 17 * 60 + 30, // 17:30 ES
-          scheduleText: '09:00 – 17:30 hora España (CET)'
-        }
-      };
-
-      const cfg = mktConfigs[mkt] || mktConfigs.US_NYSE;
-      const fmt = new Intl.DateTimeFormat('en-US', {
-        timeZone: cfg.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-      });
-      const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
-      const curMinExact = Number(parts.hour) * 60 + Number(parts.minute) + Number(parts.second) / 60;
-      const isWeekend = ['Sat', 'Sun'].includes(parts.weekday);
-      const totalSessionMins = cfg.closeMin - cfg.openMin;
-
-      document.getElementById('msMarketName').textContent = cfg.title;
-      document.getElementById('msScheduleLabel').textContent = `Horario: ${cfg.scheduleText} · Ahora: ${parts.hour}:${parts.minute}`;
-
-      const badgeEl = document.getElementById('msStatusBadge');
-      const fillEl = document.getElementById('msProgressFill');
-      const elapEl = document.getElementById('msElapsedLabel');
-      const pctEl = document.getElementById('msPctLabel');
-      const remEl = document.getElementById('msRemainingLabel');
-
-      const isMarketActive = (!isWeekend && curMinExact >= cfg.openMin && curMinExact <= cfg.closeMin) && (currentState?.enabled !== false);
-      const dashEl = document.getElementById('tabDashboard');
-      barEl.classList.toggle('market-closed-alert', !isMarketActive);
-      dashEl?.classList.toggle('market-closed-alert', !isMarketActive);
-      if (isMarketActive !== lastMarketIsOpen) {
-        lastMarketIsOpen = isMarketActive;
-        if (currentState) renderBmeBoard(currentState, false);
-      }
-
-      if (!isWeekend && curMinExact >= cfg.openMin && curMinExact <= cfg.closeMin) {
-        const elapsed = curMinExact - cfg.openMin;
-        const remaining = cfg.closeMin - curMinExact;
-        const pct = Math.min(100, Math.max(0, (elapsed / totalSessionMins) * 100));
-
-        badgeEl.textContent = isMarketActive ? 'SESIÓN ABIERTA (OPERANDO)' : 'SESIÓN ABIERTA · WORKER PARADO';
-        badgeEl.className = isMarketActive ? 'badge badge-on' : 'badge badge-off';
-        fillEl.style.width = `${pct.toFixed(1)}%`;
-        elapEl.innerHTML = `Transcurrido desde apertura: <strong>${formatMinutesDuration(elapsed)}</strong>`;
-        pctEl.innerHTML = `<strong>${pct.toFixed(1)}%</strong> de la sesión completada`;
-        remEl.innerHTML = `Quedan para el cierre: <strong>${formatMinutesDuration(remaining)}</strong>`;
-      } else {
-        badgeEl.textContent = isWeekend ? 'CERRADO (FIN DE SEMANA)' : 'MERCADO CERRADO';
-        badgeEl.className = 'badge badge-off';
-
-        let minsUntilOpen = 0;
-        if (!isWeekend && curMinExact < cfg.openMin) {
-          minsUntilOpen = cfg.openMin - curMinExact;
-          fillEl.style.width = '0%';
-          elapEl.textContent = 'Pre-apertura · Aún no ha abierto la sesión';
-          pctEl.innerHTML = '<strong>0%</strong> de la sesión';
-          remEl.innerHTML = `Abre en: <strong>${formatMinutesDuration(minsUntilOpen)}</strong>`;
-        } else {
-          // Post-close or weekend
-          fillEl.style.width = '100%';
-          elapEl.textContent = 'Sesión finalizada (100% completada)';
-          pctEl.innerHTML = '<strong>100%</strong> · Esperando próxima apertura';
-          if (!isWeekend && parts.weekday !== 'Fri') {
-            minsUntilOpen = (24 * 60 - curMinExact) + cfg.openMin;
-            remEl.innerHTML = `Próxima apertura en: <strong>${formatMinutesDuration(minsUntilOpen)}</strong>`;
-          } else {
-            remEl.textContent = 'Próxima apertura: Lunes';
-          }
-        }
-      }
-    }
-
-    function getCandleProgressInfo() {
-      const tf = currentState?.timeframe || '1h';
-      const periodHours = tf === '2h' ? 2 : 1;
-      const now = new Date();
-      const start = new Date(now);
-      if (periodHours === 2) {
-        const evenHour = now.getHours() - (now.getHours() % 2);
-        start.setHours(evenHour, 0, 0, 0);
-      } else {
-        start.setMinutes(0, 0, 0);
-      }
-      const end = new Date(start.getTime() + periodHours * 3600 * 1000 + 5000);
-      const totalMs = Math.max(1000, end - start);
-      const elapsedMs = Math.max(0, Math.min(totalMs, now - start));
-      const remainingMs = Math.max(0, end - now);
-      const pct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
-
-      const totalSec = Math.floor(remainingMs / 1000);
-      const hh = Math.floor(totalSec / 3600);
-      const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-      const ss = String(totalSec % 60).padStart(2, '0');
-      const remLabel = hh > 0 ? `${hh}:${mm}:${ss}` : `${mm}:${ss}`;
-      const closeClockStr = end.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES';
-
-      return { tf, pct, remLabel, closeClockStr };
-    }
-
-    function updateCountdownAndProgressBar() {
-      const info = getCandleProgressInfo();
-      const elTop = document.getElementById('nextCandleCountdown');
-      if (elTop) elTop.textContent = `${info.remLabel} (${info.closeClockStr})`;
-
-      const elTable = document.getElementById('openTableCountdown');
-      if (elTable) elTable.textContent = info.remLabel;
-
-      const elCloseClk = document.getElementById('candleCloseClock');
-      if (elCloseClk) elCloseClk.textContent = info.closeClockStr;
-
-      const elTf = document.getElementById('candleTfBadge');
-      if (elTf) elTf.textContent = info.tf;
-
-      const elPct = document.getElementById('candleProgressPct');
-      if (elPct) elPct.textContent = `${info.pct.toFixed(0)}%`;
-
-      const elRemBar = document.getElementById('candleRemainingBar');
-      if (elRemBar) elRemBar.textContent = info.remLabel;
-
-      const elFill = document.getElementById('candleProgressFill');
-      if (elFill) elFill.style.width = `${info.pct.toFixed(1)}%`;
-
-      document.querySelectorAll('.live-row-countdown').forEach(cell => {
-        cell.textContent = info.remLabel;
-      });
-    }
-
-
-    // === MOTOR ONLINE EN TIEMPO REAL (COTIZACIONES + ESTADO SIN CACHÉ CDN) v1.9.5 ===
-    let liveQuotesMap = {};
-    let lastLiveQuotesFetchMs = 0;
-    let isFetchingQuotes = false;
-
-    function toYahooSymbol(sym, market) {
-      const clean = String(sym || '').trim().toUpperCase().split(':')[0];
-      if (!clean) return '';
-      if (market === 'ES_BME' && !clean.includes('.')) return `${clean}.MC`;
-      return clean;
-    }
-
-    async function fetchJsonWithCorsFallback(targetUrl) {
-      try {
-        const r = await fetch(targetUrl, { cache: 'no-store' });
-        if (r.ok) return await r.json();
-      } catch (_) {}
-      const proxy1 = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-      try {
-        const r1 = await fetch(proxy1, { cache: 'no-store' });
-        if (r1.ok) return await r1.json();
-      } catch (_) {}
-      const proxy2 = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
-      const r2 = await fetch(proxy2, { cache: 'no-store' });
-      if (!r2.ok) throw new Error(`HTTP ${r2.status}`);
-      return await r2.json();
-    }
-
-    async function fetchSingleYahooQuote(sym, market) {
-      const ySym = toYahooSymbol(sym, market);
-      if (!ySym) return null;
-      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ySym)}?interval=1m&range=1d&_t=${Date.now()}`;
-      const data = await fetchJsonWithCorsFallback(url);
-      const res = data?.chart?.result?.[0];
-      const meta = res?.meta || {};
-      const quote = res?.indicators?.quote?.[0] || {};
-      const closes = Array.isArray(quote.close) ? quote.close.filter(v => v != null) : [];
-      const highs = Array.isArray(quote.high) ? quote.high.filter(v => v != null) : [];
-      const lows = Array.isArray(quote.low) ? quote.low.filter(v => v != null) : [];
-      const opens = Array.isArray(quote.open) ? quote.open.filter(v => v != null) : [];
-
-      const liveP = Number(meta.regularMarketPrice ?? closes.at(-1) ?? 0);
-      if (!liveP || Number.isNaN(liveP)) return null;
-      const prevClose = Number(meta.chartPreviousClose ?? meta.previousClose ?? opens[0] ?? liveP);
-      const dayHigh = Number(meta.regularMarketDayHigh ?? (highs.length ? Math.max(...highs) : liveP));
-      const dayLow = Number(meta.regularMarketDayLow ?? (lows.length ? Math.min(...lows) : liveP));
-      const dayOpen = Number(meta.regularMarketOpen ?? opens[0] ?? prevClose);
-      const changePct = prevClose > 0 ? ((liveP - prevClose) / prevClose) * 100 : 0;
-
-      // Fix v1.9.5 (moneda): el worker guarda todo en EUR; la cotización USD de Yahoo se convierte con el tipo de state.fx
-      const fxRate = Number(currentState?.fx?.rate);
-      const fxM = (market === 'US_NYSE' && Number.isFinite(fxRate) && fxRate > 0) ? 1 / fxRate : 1;
-
-      return {
-        symbol: sym,
-        // price: Number(liveP.toFixed(4)),
-        // prevClose: Number(prevClose.toFixed(4)),
-        // open: Number(dayOpen.toFixed(4)),
-        // high: Number(dayHigh.toFixed(4)),
-        // low: Number(dayLow.toFixed(4)),
-        price: Number((liveP * fxM).toFixed(4)),
-        prevClose: Number((prevClose * fxM).toFixed(4)),
-        open: Number((dayOpen * fxM).toFixed(4)),
-        high: Number((dayHigh * fxM).toFixed(4)),
-        low: Number((dayLow * fxM).toFixed(4)),
-        changePct: Number(changePct.toFixed(2)),
-        updatedAt: Date.now(),
-        source: 'Yahoo Live'
-      };
-    }
-
-    async function refreshAllLiveQuotes(force = false) {
-      if (!currentState || !activeUser || isFetchingQuotes) return;
-      const now = Date.now();
-      if (!force && (now - lastLiveQuotesFetchMs) < 9000) return;
-      isFetchingQuotes = true;
-
-      const qBadge = document.getElementById('liveQuotesBadge');
-      try {
-        const mkt = currentState.market || 'US_NYSE';
-        const wl = Array.isArray(currentState.watchlist) && currentState.watchlist.length
-          ? currentState.watchlist
-          : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.US_NYSE);
-        const openSyms = getOpenPositionsList(currentState).map(p => String(p.symbol || '').toUpperCase()).filter(Boolean);
-        const allSyms = [...new Set([...openSyms, ...wl])];
-
-        const results = await Promise.allSettled(allSyms.map(s => fetchSingleYahooQuote(s, mkt)));
-        let okCount = 0;
-        results.forEach((r, idx) => {
-          if (r.status === 'fulfilled' && r.value) {
-            liveQuotesMap[allSyms[idx]] = r.value;
-            okCount += 1;
-          }
-        });
-        lastLiveQuotesFetchMs = Date.now();
-
-        if (qBadge) {
-          if (okCount > 0) {
-            const hhmmss = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            qBadge.textContent = `ONLINE: ${okCount}/${allSyms.length} VALORES · ${hhmmss}`;
-            qBadge.className = 'badge badge-on';
-          } else {
-            qBadge.textContent = 'COTIZACIONES: CACHÉ VELA';
-            qBadge.className = 'badge badge-warn';
-          }
-        }
-
-        if (okCount > 0 && currentState) {
-          renderServerData(currentState, window.__latestWorkerLogs || []);
-        }
-      } catch (e) {
-        if (qBadge) {
-          qBadge.textContent = 'COTIZACIONES: REINTENTANDO';
-          qBadge.className = 'badge badge-warn';
-        }
-      } finally {
-        isFetchingQuotes = false;
-      }
-    }
-
-    async function fetchRepoJsonDirect(filePath, fallback) {
-      const token = getGhToken();
-      const ts = Date.now();
-      // 1) Si hay token de GitHub, leer directo de la API Contents sin caché CDN de GitHub Pages
-      if (token) {
-        try {
-          const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${filePath}?ref=${BRANCH}&_t=${ts}`;
-          const res = await fetch(apiUrl, {
-            cache: 'no-store',
-            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-          });
-          if (res.ok) {
-            const info = await res.json();
-            if (info && info.content) {
-              return JSON.parse(decodeURIComponent(escape(atob(info.content.replace(/\n/g, '')))));
-            }
-          }
-        } catch (_) {}
-      }
-      // 2) Fallback a raw.githubusercontent.com (también sin caché de GitHub Pages)
-      try {
-        const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${filePath}?t=${ts}`;
-        const rawRes = await fetch(rawUrl, { cache: 'no-store' });
-        if (rawRes.ok) return await rawRes.json();
-      } catch (_) {}
-      // 3) Último respaldo: ruta relativa local
-      const locRes = await fetch(`./${filePath}?t=${ts}`, { cache: 'no-store' });
-      if (locRes.ok) return await locRes.json();
-      if (fallback !== undefined) return fallback;
-      throw new Error(`HTTP ${locRes.status}`);
-    }
-
-    function getEvaluatedBoardItems(state) {
-      const mkt = state?.market || 'US_NYSE';
-      const wl = Array.isArray(state?.watchlist) && state.watchlist.length
-        ? state.watchlist
-        : (DEFAULT_WATCHLISTS[mkt] || DEFAULT_WATCHLISTS.ES_BME);
-      const evals = Array.isArray(state?.lastEvaluations) ? state.lastEvaluations : [];
-      const evalMap = new Map(evals.map(e => [e.symbol, e]));
-
-      const orderedSymbols = evals.length
-        ? [...new Set([...evals.map(e => e.symbol), ...wl])]
-        : wl;
-
-      return orderedSymbols.map((sym, idx) => {
-        const ev = evalMap.get(sym);
-        const rawCandles = Array.isArray(state?.candlesBySymbol?.[sym]) ? state.candlesBySymbol[sym] : [];
-        const candles = rawCandles.map(c => ({ ...c }));
-        const liveQ = liveQuotesMap[sym];
-        if (liveQ && liveQ.price > 0) {
-          if (candles.length > 0) {
-            const last = candles[candles.length - 1];
-            last.close = liveQ.price;
-            last.high = Math.max(Number(last.high || liveQ.price), liveQ.price);
-            last.low = Math.min(Number(last.low || liveQ.price), liveQ.price);
-          } else {
-            candles.push({
-              symbol: sym,
-              timestamp: new Date().toISOString(),
-              open: liveQ.open || liveQ.price,
-              high: liveQ.high || liveQ.price,
-              low: liveQ.low || liveQ.price,
-              close: liveQ.price
-            });
-          }
-        }
-        const lastC = candles.at(-1);
-        const prevC = candles.length >= 2 ? candles[candles.length - 2] : lastC;
-        const price = Number((liveQ && liveQ.price > 0) ? liveQ.price : (ev?.price ?? lastC?.close ?? 0));
-        const refOpen = Number(lastC?.open ?? prevC?.close ?? price);
-        const pct = (liveQ && Number.isFinite(liveQ.changePct))
-          ? liveQ.changePct
-          : (refOpen > 0 ? ((price - refOpen) / refOpen) * 100 : 0);
-        const high = candles.length ? Math.max(...candles.slice(-12).map(c => Number(c.high || c.close))) : price;
-        const low = candles.length ? Math.min(...candles.slice(-12).map(c => Number(c.low || c.close))) : price;
-        return {
-          rank: idx + 1,
-          symbol: sym,
-          name: ASSET_NAMES[sym] || sym,
-          price,
-          isLive: Boolean(liveQ && liveQ.price > 0),
-          pct,
-          high,
-          low,
-          signal: ev?.signal || 'HOLD',
-          score: Number(ev?.score || 0),
-          reason: ev?.reason || 'Pendiente de evaluación en próximo ciclo',
-          candles
-        };
-      });
-    }
-
-    function renderBmeBoard(state, forceResetSeries = false) {
-      const items = getEvaluatedBoardItems(state);
-      if (!items.length) return;
-
-      if (!selectedBoardSymbol || !items.some(i => i.symbol === selectedBoardSymbol)) {
-        selectedBoardSymbol = state?.lastSignal?.symbol || items[0].symbol;
-      }
-
-      const activeItem = items.find(i => i.symbol === selectedBoardSymbol) || items[0];
-      const mktNow = state?.market || 'US_NYSE';
-      const tfNow = state?.timeframe || '1h';
-
-      // Cinta ticker superior con todas las empresas evaluadas
-      const stripEl = document.getElementById('bmeTickerStrip');
-      if (stripEl) {
-        stripEl.innerHTML = items.map(it => {
-          const isUp = it.pct > 0.02;
-          const isDown = it.pct < -0.02;
-          const arrow = isUp ? '↗' : (isDown ? '↘' : '→');
-          const pctCls = isUp ? 'bme-pct-up' : (isDown ? 'bme-pct-down' : 'bme-pct-flat');
-          const sigColor = it.signal === 'BUY' ? '#4ade80' : (it.signal === 'SELL' ? '#f87171' : '#93c5fd');
-          const isActive = it.symbol === activeItem.symbol;
-          return `
-            <div class="bme-ticker-item ${isActive ? 'active' : ''}" data-sym="${it.symbol}">
-              <div class="bme-t-top">
-                <span>${arrow} ${it.symbol}</span>
-                <span style="color:${sigColor};">${it.signal}</span>
-              </div>
-              <div class="bme-t-mid">
-                <span class="bme-t-price">${it.price > 0 ? it.price.toFixed(2) : '--'}</span>
-                <span class="bme-t-pct ${pctCls}">${it.pct >= 0 ? '+' : ''}${it.pct.toFixed(2)}%</span>
-              </div>
-              <div class="bme-t-sub">
-                <span>#${it.rank} · Sc ${it.score.toFixed(2)}</span>
-                <span>${it.name.slice(0, 11)}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        stripEl.querySelectorAll('.bme-ticker-item').forEach(el => {
-          el.addEventListener('click', () => {
-            selectedBoardSymbol = el.getAttribute('data-sym');
-            autoCycleBoard = false;
-            const autoBtn = document.getElementById('bmeAutoCycleBtn');
-            if (autoBtn) {
-              autoBtn.textContent = 'Rotación Auto: OFF (Fijo)';
-              autoBtn.classList.remove('bme-btn-active');
-            }
-            renderBmeBoard(currentState, true);
-          });
-        });
-      }
-
-      // Desplegable de empresas
-      const selEl = document.getElementById('bmeSymbolSelect');
-      if (selEl) {
-        selEl.innerHTML = items.map(it =>
-          `<option value="${it.symbol}" ${it.symbol === activeItem.symbol ? 'selected' : ''}>#${it.rank} ${it.symbol} (${it.name}) · ${it.signal} (${it.score.toFixed(2)})</option>`
-        ).join('');
-      }
-
-      document.getElementById('bmeMarketTag').textContent = `${mktNow} · ${tfNow}`;
-      document.getElementById('liveSymbolLabel').textContent = `${activeItem.symbol} (${activeItem.name} · ${mktNow})`;
-
-      const candles = Array.isArray(activeItem.candles) ? activeItem.candles : [];
-      const lastC = candles.at(-1);
-      const prevC = candles.length >= 2 ? candles[candles.length - 2] : lastC;
-      const curPrice = Number(activeItem.price || lastC?.close || 0);
-
-      const priceEl = document.getElementById('livePriceText');
-      if (priceEl) priceEl.textContent = curPrice > 0 ? `${curPrice.toFixed(2)} €` : '-- €';
-
-      const deltaBadge = document.getElementById('liveDeltaPctBadge');
-      if (deltaBadge) {
-        deltaBadge.textContent = `${activeItem.pct >= 0 ? '+' : ''}${activeItem.pct.toFixed(2)}%`;
-        deltaBadge.className = `bme-t-pct ${activeItem.pct > 0.02 ? 'bme-pct-up' : (activeItem.pct < -0.02 ? 'bme-pct-down' : 'bme-pct-flat')}`;
-      }
-
-      // Análisis de la vela actual y del tramo de últimas 12 velas
-      const cOpen = Number(lastC?.open ?? curPrice);
-      const cHigh = Number(lastC?.high ?? curPrice);
-      const cLow = Number(lastC?.low ?? curPrice);
-      const cClose = Number(lastC?.close ?? curPrice);
-      const candleSpan = Math.max(0.0001, cHigh - cLow);
-      const candleBody = Math.abs(cClose - cOpen);
-      const bodyRatio = (candleBody / candleSpan) * 100;
-      const posInCandlePct = ((cClose - cLow) / candleSpan) * 100;
-
-      let candleStateLabel = '• VELA LATERAL / DOJI';
-      let candleStateClass = 'warn';
-      if (cClose > cOpen && bodyRatio >= 45) {
-        candleStateLabel = '▲ VELA ALCISTA SÓLIDA';
-        candleStateClass = 'pos';
-      } else if (cClose > cOpen) {
-        candleStateLabel = '↗ VELA ALCISTA MODERADA';
-        candleStateClass = 'pos';
-      } else if (cClose < cOpen && bodyRatio >= 45) {
-        candleStateLabel = '▼ VELA BAJISTA SÓLIDA';
-        candleStateClass = 'neg';
-      } else if (cClose < cOpen) {
-        candleStateLabel = '↘ VELA BAJISTA MODERADA';
-        candleStateClass = 'neg';
-      }
-
-      const dirEl = document.getElementById('liveDirectionText');
-      if (dirEl) {
-        dirEl.textContent = candleStateLabel;
-        dirEl.className = candleStateClass;
-      }
-
-      const sigBadgeColor = activeItem.signal === 'BUY' ? '#4ade80' : (activeItem.signal === 'SELL' ? '#f87171' : '#fbbf24');
-      document.getElementById('assetContextBanner').innerHTML =
-        `Empresa: <strong>${activeItem.symbol}</strong> (${activeItem.name}) · Lectura motor: <strong style="color:${sigBadgeColor};">${activeItem.signal}</strong> (Score <strong>${activeItem.score.toFixed(2)}</strong>) · <em>${activeItem.reason}</em>`;
-
-      // Rellenar las 4 cajas de situación de vela y tramo
-      const slice12 = candles.slice(-12);
-      const segHigh = slice12.length ? Math.max(...slice12.map(c => Number(c.high || c.close))) : curPrice;
-      const segLow = slice12.length ? Math.min(...slice12.map(c => Number(c.low || c.close))) : curPrice;
-      const segSpan = Math.max(0.0001, segHigh - segLow);
-      const posInSegPct = Math.min(100, Math.max(0, ((curPrice - segLow) / segSpan) * 100));
-
-      // EMA-21 sobre velas disponibles
-      const closesAll = candles.map(c => Number(c.close)).filter(v => v > 0);
-      let ema21 = closesAll.length ? closesAll[0] : curPrice;
-      const k21 = 2 / (21 + 1);
-      for (let i = 1; i < closesAll.length; i++) ema21 = closesAll[i] * k21 + ema21 * (1 - k21);
-      const emaDiffPct = ema21 > 0 ? ((curPrice - ema21) / ema21) * 100 : 0;
-
-      document.getElementById('bmeCandleOC').textContent = `${cOpen.toFixed(2)} → ${cClose.toFixed(2)} €`;
-      document.getElementById('bmeCandleBodyType').textContent = `Cuerpo: ${bodyRatio.toFixed(0)}% del rango`;
-      document.getElementById('bmeCandleHL').textContent = `${cLow.toFixed(2)} / ${cHigh.toFixed(2)} €`;
-      document.getElementById('bmeCandlePosInRange').textContent = `Cierre al ${posInCandlePct.toFixed(0)}% de la vela`;
-      document.getElementById('bmeSegmentRange').textContent = `${segLow.toFixed(2)} / ${segHigh.toFixed(2)} €`;
-      document.getElementById('bmeSegmentPosPct').textContent = `Situado al ${posInSegPct.toFixed(0)}% del tramo`;
-      document.getElementById('bmeSignalScoreVal').innerHTML = `<span style="color:${sigBadgeColor};">${activeItem.signal}</span> · ${activeItem.score.toFixed(2)}`;
-      document.getElementById('bmeEmaDiffSub').textContent = `EMA21: ${ema21.toFixed(2)} € (${emaDiffPct >= 0 ? '+' : ''}${emaDiffPct.toFixed(2)}%)`;
-
-      let zoneDesc = 'zona media/neutral';
-      if (posInSegPct >= 75) zoneDesc = 'zona alta (cerca de resistencia del tramo)';
-      else if (posInSegPct <= 25) zoneDesc = 'zona baja (cerca de soporte del tramo)';
-
-      const prevClose = Number(prevC?.close ?? cOpen);
-      const vsPrevPct = prevClose > 0 ? ((cClose - prevClose) / prevClose) * 100 : 0;
-      document.getElementById('segmentDiagnosticBox').innerHTML =
-        `<strong>Situación técnica del tramo (${slice12.length || 1} velas):</strong> El precio (${curPrice.toFixed(2)} €) se encuentra en <strong>${zoneDesc}</strong> (${posInSegPct.toFixed(0)}% entre mínimo ${segLow.toFixed(2)} € y máximo ${segHigh.toFixed(2)} €). Respecto a la vela anterior varía <strong>${vsPrevPct >= 0 ? '+' : ''}${vsPrevPct.toFixed(2)}%</strong> y cotiza <strong>${emaDiffPct >= 0 ? 'por encima' : 'por debajo'}</strong> de su media EMA21.`;
-
-      // Render gráfico estable con las velas reales de la empresa (sin movimientos inventados)
-      const isMarketActive = Boolean(state?.enabled !== false && (document.getElementById('msStatusBadge')?.textContent || '').includes('ABIERTA'));
-      const seriesCandles = candles.slice(-24);
-      const gridEl = document.getElementById('bmeChartGrid');
-      const lineEl = document.getElementById('liveChartLine');
-      const emaLineEl = document.getElementById('bmeEmaLine');
-      const areaEl = document.getElementById('liveChartArea');
-      const dotLayer = document.getElementById('bmeLastDotLayer');
-
-      if (seriesCandles.length >= 2) {
-        const vals = seriesCandles.map(c => Number(c.close));
-        const minV = Math.min(...vals) * 0.9985;
-        const maxV = Math.max(...vals) * 1.0015;
-        const span = Math.max(0.01, maxV - minV);
-        const padL = 44, padR = 14, padT = 14, padB = 22;
-        const plotW = 600 - padL - padR;
-        const plotH = 165 - padT - padB;
-
-        const toX = (i) => padL + (i / (vals.length - 1)) * plotW;
-        const toY = (v) => padT + plotH - ((v - minV) / span) * plotH;
-
-        let gHtml = '';
-        for (let s = 0; s <= 3; s++) {
-          const gv = minV + (span * s) / 3;
-          const gy = toY(gv).toFixed(1);
-          gHtml += `<line x1="${padL}" y1="${gy}" x2="${600 - padR}" y2="${gy}" stroke="#163059" stroke-dasharray="3 3" />`;
-          gHtml += `<text x="${padL - 5}" y="${Number(gy) + 3}" fill="#7dd3fc" font-size="9.5" text-anchor="end">${gv.toFixed(2)}</text>`;
-        }
-        const t0 = (seriesCandles[0].timestamp || '').slice(11, 16);
-        const t1 = (seriesCandles.at(-1).timestamp || '').slice(11, 16);
-        gHtml += `<text x="${padL}" y="159" fill="#93c5fd" font-size="9.5">${t0}</text>`;
-        gHtml += `<text x="${600 - padR}" y="159" fill="#93c5fd" font-size="9.5" text-anchor="end">${t1} (última vela)</text>`;
-        if (gridEl) gridEl.innerHTML = gHtml;
-
-        const pts = vals.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`);
-        if (lineEl) lineEl.setAttribute('points', pts.join(' '));
-        if (areaEl) areaEl.setAttribute('points', `${padL},${padT + plotH} ${pts.join(' ')} ${600 - padR},${padT + plotH}`);
-
-        let emaLocal = vals[0];
-        const k9 = 2 / (9 + 1);
-        const emaPts = vals.map((v, i) => {
-          emaLocal = v * k9 + emaLocal * (1 - k9);
-          return `${toX(i).toFixed(1)},${toY(emaLocal).toFixed(1)}`;
-        });
-        if (emaLineEl) emaLineEl.setAttribute('points', emaPts.join(' '));
-
-        const lx = toX(vals.length - 1).toFixed(1);
-        const ly = toY(vals.at(-1)).toFixed(1);
-        if (dotLayer) {
-          dotLayer.innerHTML = `<circle cx="${lx}" cy="${ly}" r="4.5" fill="${!isMarketActive ? '#ef4444' : '#38bdf8'}" stroke="#ffffff" stroke-width="1.5" />`;
-        }
-      } else {
-        if (gridEl) gridEl.innerHTML = '';
-        if (lineEl) lineEl.setAttribute('points', '');
-        if (emaLineEl) emaLineEl.setAttribute('points', '');
-        if (areaEl) areaEl.setAttribute('points', '');
-        if (dotLayer) dotLayer.innerHTML = '';
-      }
-
-      // Actualizar tarjeta superior #2 con datos reales de la vela seleccionada
-      const moveWaitEl = document.getElementById('answerMoveWait');
-      const moveWaitDet = document.getElementById('answerMoveWaitDetail');
-      const enabled = state?.enabled !== false;
-      const info = getCandleProgressInfo();
-      if (moveWaitEl) {
-        moveWaitEl.textContent = `${candleStateLabel} · ${info.remLabel}`;
-        moveWaitEl.className = `kpi-value ${candleStateClass}`;
-      }
-      if (moveWaitDet) {
-        moveWaitDet.textContent = enabled
-          ? `${activeItem.symbol}: tramo al ${posInSegPct.toFixed(0)}% · Vela ${info.tf} al ${info.pct.toFixed(0)}%.`
-          : 'Worker en pausa (enabled = false); no abrirá ni cerrará órdenes.';
-      }
-    }
-
-    function stepLiveTicker() {
-      pulseCount += 1;
-      const pEl = document.getElementById('pulseCounter');
-      if (pEl) pEl.textContent = String(pulseCount);
-      updateCountdownAndProgressBar();
-      updateMarketSessionBar();
-      if (pulseCount % 10 === 0) refreshAllLiveQuotes(false);
-
-      // Rotación automática solo si el usuario la activa explícitamente
-      if (autoCycleBoard && currentState && (Date.now() - lastBoardSwitchMs) >= 8000) {
-        const items = getEvaluatedBoardItems(currentState);
-        if (items.length > 1) {
-          const curIdx = items.findIndex(i => i.symbol === selectedBoardSymbol);
-          const nextItem = items[(curIdx + 1) % items.length];
-          selectedBoardSymbol = nextItem.symbol;
-          lastBoardSwitchMs = Date.now();
-          renderBmeBoard(currentState, false);
-        }
-      }
-    }
-
-    function getOpenPositionsList(state) {
-      if (!state) return [];
-      if (Array.isArray(state.openPositions)) return state.openPositions;
-      return state.openPosition ? [state.openPosition] : [];
-    }
-
-    async function updateStateInRepo(mutatorFn, commitMessage) {
-      const token = getGhToken();
-      if (!token) {
-        alert('Activa primero tus permisos pegando tu Token de GitHub en el panel de control.');
-        return false;
-      }
-      const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${STATE_PATH}?ref=${BRANCH}`;
-      const res = await fetch(apiUrl, {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-      });
-      if (!res.ok) throw new Error(`No se pudo leer state.json desde GitHub (${res.status})`);
-      const fileInfo = await res.json();
-      const decoded = JSON.parse(decodeURIComponent(escape(atob(fileInfo.content.replace(/\n/g, '')))));
-      const nextState = mutatorFn(decoded);
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(nextState, null, 2) + '\n')));
-
-      const putRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${STATE_PATH}`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: commitMessage,
-          content: encoded,
-          sha: fileInfo.sha,
-          branch: BRANCH
-        })
-      });
-      if (!putRes.ok) throw new Error(`No se pudo guardar state.json en GitHub (${putRes.status})`);
-      return true;
-    }
-
-    async function appendUserLedgerEntry({ gatewayTx = null, action = '', detail = '' }) {
-      const token = getGhToken();
-      if (!token) return false;
-      const operator = activeUser || 'Desconocido';
-      const nowIso = new Date().toISOString();
-      const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${USER_LEDGER_PATH}?ref=${BRANCH}`;
-      let ledger = { schemaVersion: '1.8.0', updatedAt: nowIso, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] };
-      let sha = null;
-      try {
-        const res = await fetch(apiUrl, {
-          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-        });
-        if (res.ok) {
-          const info = await res.json();
-          sha = info.sha;
-          ledger = JSON.parse(decodeURIComponent(escape(atob(info.content.replace(/\n/g, '')))));
-        }
-      } catch (e) {
-        console.warn('Creando user_ledger.json inicial:', e.message);
-      }
-      if (!Array.isArray(ledger.trades)) ledger.trades = [];
-      if (!Array.isArray(ledger.openPositions)) ledger.openPositions = [];
-      if (!Array.isArray(ledger.gatewayTransactions)) ledger.gatewayTransactions = [];
-      if (!Array.isArray(ledger.userActions)) ledger.userActions = [];
-
-      if (gatewayTx) {
-        ledger.gatewayTransactions.push(gatewayTx);
-      }
-      if (action) {
-        ledger.userActions.push({
-          id: 'ACT-' + Date.now(),
-          ts: nowIso,
-          user: operator,
-          action,
-          detail
-        });
-        if (ledger.userActions.length > 500) {
-          ledger.userActions.splice(0, ledger.userActions.length - 500);
-        }
-      }
-      ledger.updatedAt = nowIso;
-      currentUserLedger = ledger;
-
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(ledger, null, 2) + '\n')));
-      const body = {
-        message: `chore(ledger): ${action || 'update'} by ${operator}`,
-        content: encoded,
-        branch: BRANCH
-      };
-      if (sha) body.sha = sha;
-
-      const putRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${USER_LEDGER_PATH}`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      });
-      return putRes.ok;
-    }
-
-    async function triggerWorkflowDispatch() {
-      const token = getGhToken();
-      if (!token) {
-        alert('Configura tu Token de GitHub para lanzar el workflow desde la PWA (o lánzalo desde Actions en GitHub).');
-        return;
-      }
-      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ref: BRANCH })
-      });
-      if (!res.ok) {
-        alert(`No se pudo lanzar el workflow (${res.status}). Revisa los permisos del token.`);
-        return;
-      }
-      alert('Ejecución del worker solicitada en GitHub Actions.');
-      setTimeout(syncFromServer, 5000);
-    }
-
-    async function syncFromServer() {
-      if (!activeUser) return;
-      const syncBadge = document.getElementById('syncBadge');
-      try {
-        const [state, logs, compHist, userLedg] = await Promise.all([
-          fetchRepoJsonDirect(STATE_PATH),
-          fetchRepoJsonDirect(LOGS_PATH, []),
-          fetchRepoJsonDirect(COMPANY_HISTORY_PATH, { schemaVersion: '1.8.0', updatedAt: null, symbols: {} }),
-          fetchRepoJsonDirect(USER_LEDGER_PATH, { schemaVersion: '1.8.0', updatedAt: null, trades: [], openPositions: [], gatewayTransactions: [], userActions: [] })
-        ]);
-
-        currentCompanyHistory = compHist;
-        currentUserLedger = userLedg;
-
-        // Merge permanent ledger trades & openPositions into runtime state view so nothing is ever lost
-        if (Array.isArray(userLedg.trades) && userLedg.trades.length > 0) {
-          const mapById = new Map();
-          for (const t of (Array.isArray(state.trades) ? state.trades : [])) { if (t?.id) mapById.set(t.id, t); }
-          for (const t of userLedg.trades) { if (t?.id) mapById.set(t.id, t); }
-          state.trades = Array.from(mapById.values());
-        }
-        if ((!Array.isArray(state.openPositions) || !state.openPositions.length) && Array.isArray(userLedg.openPositions) && userLedg.openPositions.length) {
-          state.openPositions = userLedg.openPositions;
-        }
-        if (Array.isArray(userLedg.gatewayTransactions) && userLedg.gatewayTransactions.length > 0) {
-          const txMap = new Map();
-          for (const tx of (Array.isArray(state.gatewayTransactions) ? state.gatewayTransactions : [])) { if (tx?.id) txMap.set(tx.id, tx); }
-          for (const tx of userLedg.gatewayTransactions) { if (tx?.id) txMap.set(tx.id, tx); }
-          state.gatewayTransactions = Array.from(txMap.values());
-        }
-
-        currentState = state;
-        renderServerData(state, logs);
-        refreshAllLiveQuotes(false);
-        if (!document.getElementById('tabHistory').classList.contains('hidden')) {
-          renderCompanyHistoryTab(state);
-        }
-        if (!document.getElementById('tabGateway').classList.contains('hidden')) {
-          renderGatewayTab(state);
-        }
-        syncBadge.innerHTML = `<span class="pulse-dot"></span> EN VIVO · ${new Date().toLocaleTimeString('es-ES')}`;
-        syncBadge.className = 'badge badge-on';
-      } catch (err) {
-        syncBadge.textContent = 'SIN CONEXIÓN AL SERVIDOR';
-        syncBadge.className = 'badge badge-off';
-        document.getElementById('kpiLastRun').textContent = 'Error de lectura';
-        document.getElementById('kpiSignal').textContent = err.message;
-      }
-    }
-
-    function formatMadridDateTime(isoStr) {
-      if (!isoStr) return '--';
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return isoStr;
-      return d.toLocaleString('es-ES', {
-        timeZone: 'Europe/Madrid',
-        day: '2-digit', month: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit'
-      }) + ' ES';
-    }
-
-    function updateHeaderValidationPanel(state, logs, quotesOkOverride = null) {
-      const strip = document.getElementById('headerValidationStrip');
-      if (!strip) return;
-      const enabled = state.enabled !== false;
-      const wStatus = state.workerStatus || {};
-      const isRunningNow = wStatus.phase === 'RUNNING';
-      const lastRunMs = state.lastRun ? Date.parse(state.lastRun) : 0;
-      const minsSinceRun = lastRunMs && !isNaN(lastRunMs) ? Math.max(0, Math.floor((Date.now() - lastRunMs) / 60000)) : null;
-
-      const candlesMap = state.candlesBySymbol || {};
-      const loadedSymbols = Object.values(candlesMap).filter(arr => Array.isArray(arr) && arr.length > 0).length;
-      const wl = Array.isArray(state.watchlist) && state.watchlist.length
-        ? state.watchlist
-        : (DEFAULT_WATCHLISTS[state.market || 'US_NYSE'] || DEFAULT_WATCHLISTS.US_NYSE);
-      const totalSymbols = wl.length || loadedSymbols;
-
-      const recentLogs = Array.isArray(logs) ? logs.slice(-25) : [];
-      const fallbackUsed = Boolean(wStatus.fallbackUsed) || recentLogs.some(l => l.category === 'CANDLES_FALLBACK' || l.category === 'DATA_FALLBACK');
-
-      const openList = getOpenPositionsList(state);
-      const sig = state.lastSignal?.signal || 'HOLD';
-      const sigSym = state.lastSignal?.symbol || '';
-      const actionText = openList.length > 0
-        ? `${openList[0].side === 'BUY' ? 'COMPRA' : 'VENTA'} EN JUEGO (${openList.map(p => p.symbol).join(', ')})`
-        : (sig === 'BUY'
-            ? `COMPRA (${sigSym})`
-            : sig === 'SELL'
-              ? `VENTA (${sigSym})`
-              : 'A LA ESPERA (HOLD)');
-
-      const webOk = quotesOkOverride !== null ? Boolean(quotesOkOverride) : (loadedSymbols > 0 || wStatus.dataSourceOk === true);
-      const workerOk = enabled && (isRunningNow || (minsSinceRun !== null && minsSinceRun <= 90));
-      const recoveryOk = loadedSymbols > 0 && !fallbackUsed;
-
-      strip.className = `header-validation-strip ${!enabled || !webOk ? 'val-err' : (!workerOk || !recoveryOk ? 'val-warn' : '')}`;
-
-      const headlineEl = document.getElementById('headerValHeadlineText');
-      if (headlineEl) {
-        if (!enabled) {
-          headlineEl.textContent = 'Worker detenido manualmente · Sin recuperación activa ni órdenes';
-        } else if (isRunningNow) {
-          headlineEl.textContent = 'Worker arrancado y ejecutándose ahora · Recuperando datos en vivo y evaluando señales';
-        } else if (workerOk) {
-          headlineEl.textContent = `Worker arrancado y operativo (último ciclo hace ${minsSinceRun ?? 0} min) · Recuperando datos · Estado: ${actionText}`;
-        } else {
-          headlineEl.textContent = `Worker arrancado · Esperando apertura/próxima vela (${minsSinceRun !== null ? `último ciclo hace ${minsSinceRun} min` : 'sin ciclo previo'}) · Estado: ${actionText}`;
-        }
-      }
-
-      const setCheck = (id, text, cls) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = text;
-        el.className = cls;
-      };
-
-      setCheck('chkWebSource', `● Web datos: ${webOk ? 'OK (conectada)' : 'Sin respuesta'}`, webOk ? 'val-ok' : 'val-err');
-      setCheck('chkWorkerAlive', `● Worker: ${!enabled ? 'Parado' : (isRunningNow ? 'Ejecutando ciclo' : (workerOk ? 'Arrancado y activo' : 'Arrancado (en espera)'))}`, !enabled ? 'val-err' : (workerOk ? 'val-ok' : 'val-warn'));
-      setCheck('chkDataRecovery', `● Recuperación datos: ${loadedSymbols}/${totalSymbols} valores${fallbackUsed ? ' (fallback)' : ''}`, loadedSymbols > 0 ? (recoveryOk ? 'val-ok' : 'val-warn') : 'val-err');
-      setCheck('chkTradeAction', `● Operativa: ${actionText}`, (openList.length > 0 || sig === 'BUY' || sig === 'SELL') ? 'val-ok' : 'val-warn');
-    }
-
-    function renderServerData(state, logs) {
-      updateHeaderValidationPanel(state, logs);
-      const enabled = state.enabled !== false;
-      const wBadge = document.getElementById('workerBadge');
-      wBadge.textContent = enabled ? 'WORKER: ARRANCADO' : 'WORKER: PARADO';
-      wBadge.className = `badge ${enabled ? 'badge-on' : 'badge-off'}`;
-      document.getElementById('workerEnabledText').innerHTML = enabled
-        ? '<span class="pos"><strong>ARRANCADO (Activo para operar)</strong></span>'
-        : '<span class="neg"><strong>NO ARRANCADO / PARADO</strong></span>';
-      document.getElementById('sideEnabled').textContent = enabled ? 'ARRANCADO' : 'PARADO';
-      document.getElementById('sideProfile').textContent = state.strategyProfile || 'conservative';
-      document.getElementById('sideRisk').textContent = state.riskMode || 'prudent';
-
-      if (!formInitialized) {
-        document.getElementById('cfgProfile').value = state.strategyProfile || 'conservative';
-        document.getElementById('cfgRisk').value = state.riskMode || 'prudent';
-        document.getElementById('cfgActionMode').value = state.actionMode || 'autopilot';
-        document.getElementById('cfgMarket').value = state.market || 'US_NYSE';
-        document.getElementById('cfgSymbol').value = state.symbol || 'NVDA';
-        document.getElementById('cfgTimeframe').value = state.timeframe || '1h';
-        document.getElementById('cfgMaxConcurrent').value = state.maxConcurrentPositions || 1;
-        document.getElementById('cfgMaxBarsHold').value = state.maxBarsHold || 4;
-        document.getElementById('cfgAllowSingleShare').value = String(state.allowSingleShareIfAffordable !== false);
-        document.getElementById('cfgCompoundProfits').value = String(state.compoundProfits !== false);
-        const defaultList = DEFAULT_WATCHLISTS[state.market || 'US_NYSE'] || DEFAULT_WATCHLISTS.US_NYSE;
-        const wList = Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : defaultList;
-        document.getElementById('cfgWatchlist').value = wList.join(', ');
-        formInitialized = true;
-      }
-
-      const openList = getOpenPositionsList(state);
-      const totalShares = openList.reduce((acc, p) => acc + Number(p.qty || 0), 0);
-      const totalCommitted = openList.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
-
-      const hBadge = document.getElementById('holdingsBadge');
-      const hasStockEl = document.getElementById('answerHasStock');
-      const hasStockDet = document.getElementById('answerHasStockDetail');
-
-      if (openList.length > 0) {
-        hBadge.textContent = `EN JUEGO: ${openList.length} POS. (${totalShares} ACC.)`;
-        hBadge.className = 'badge badge-on';
-        hasStockEl.textContent = `SÍ · ${openList.length} pos. (${totalShares} acc.)`;
-        hasStockEl.className = 'kpi-value pos';
-        hasStockDet.textContent = `Capital comprometido: ${totalCommitted.toFixed(2)} € · Ver detalle en tabla "Posiciones Abiertas".`;
-      } else {
-        hBadge.textContent = 'EN JUEGO: 0 POSICIONES';
-        hBadge.className = 'badge badge-info';
-        hasStockEl.textContent = 'NO · 0 posiciones en juego';
-        hasStockEl.className = 'kpi-value';
-        hasStockDet.textContent = 'Todo el capital está disponible / sin posición abierta ahora mismo.';
-      }
-
-      const sig = state.lastSignal?.signal || 'HOLD';
-      const perspEl = document.getElementById('answerPerspective');
-      const perspDet = document.getElementById('answerPerspectiveDetail');
-      if (sig === 'BUY') {
-        perspEl.textContent = 'PERSPECTIVA: COMPRAR';
-        perspEl.className = 'kpi-value pos';
-      } else if (sig === 'SELL') {
-        perspEl.textContent = 'PERSPECTIVA: VENDER';
-        perspEl.className = 'kpi-value neg';
-      } else {
-        perspEl.textContent = 'PERSPECTIVA: ESPERAR';
-        perspEl.className = 'kpi-value warn';
-      }
-      perspDet.textContent = state.lastSignal?.reason || 'Esperando señal en cierre de vela';
-
-      const symNow = state.lastSignal?.symbol || state.symbol || 'SAN';
-      const mktNow = state.market || 'US_NYSE';
-      const tfNow = state.timeframe || '1h';
-      renderBmeBoard(state, false);
-
-      const lastRunDate = state.lastRun ? new Date(state.lastRun) : null;
-      const decisionTimeStr = lastRunDate && !isNaN(lastRunDate.getTime())
-        ? lastRunDate.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ES'
-        : 'Pendiente';
-      const candleInfo = getCandleProgressInfo();
-      document.getElementById('answerDecisionTimes').innerHTML =
-        `<strong>Decisión tomada:</strong> ${decisionTimeStr} · <strong>Reevaluación:</strong> ${candleInfo.closeClockStr}`;
-
-      const doingEl = document.getElementById('answerWorkerDoing');
-      const doingDet = document.getElementById('answerWorkerDoingDetail');
-      const actSum = document.getElementById('workerActivitySummary');
-      const lastLog = Array.isArray(logs) && logs.length ? logs.at(-1) : null;
-
-      if (!enabled) {
-        doingEl.textContent = 'Pausado por el usuario';
-        doingEl.className = 'kpi-value neg';
-        doingDet.textContent = 'No abre ni cierra operaciones hasta que lo arranques.';
-        actSum.textContent = 'En pausa (enabled = false). No ejecuta compras ni ventas.';
-      } else if (!state.lastRun) {
-        doingEl.textContent = 'Esperando ejecución en GitHub';
-        doingEl.className = 'kpi-value warn';
-        doingDet.textContent = 'Pulsa "Ejecutar Worker en GitHub Ahora" o espera al cierre de vela.';
-        actSum.textContent = 'Listo para correr en GitHub Actions.';
-      } else {
-        const cfgMaxConc = Math.max(1, Math.min(15, Number(state.maxConcurrentPositions || 1)));
-        const rawLastMsg = lastLog ? `[${lastLog.category}] ${lastLog.message}` : 'Activo y vigilando el mercado.';
-        const normalizedMsg = rawLastMsg.replace(/Posiciones abiertas al cerrar:\s*(\d+)\/\d+/g, `Posiciones abiertas: $1/${cfgMaxConc} (cupo config.)`);
-        doingEl.textContent = openList.length > 0 ? `Vigilando ${openList.length}/${cfgMaxConc} pos. en juego` : `Buscando señal (${sig}) en ${symNow}`;
-        doingEl.className = 'kpi-value pos';
-        doingDet.textContent = lastLog ? `Cupo activo: ${openList.length}/${cfgMaxConc} · ${lastLog.message.replace(/Posiciones abiertas al cerrar:\s*(\d+)\/\d+/g, 'Posiciones: $1/' + cfgMaxConc)}` : 'Evaluando velas y filtros de riesgo.';
-        actSum.textContent = normalizedMsg;
-      }
-
-      const base = Number(state.initialCapital || 1000);
-      const trades = Array.isArray(state.trades) ? state.trades : [];
-      const netPnl = trades.reduce((a, t) => a + Number(t.netPnl || 0), 0);
-      const compoundProfits = state.compoundProfits !== false;
-      const equity = compoundProfits ? (base + netPnl) : base;
-      const retPct = base > 0 ? (netPnl / base) * 100 : 0;
-
-      // Calcular PnL latente en vivo de las posiciones abiertas con precios online
-      const totalLatentLive = openList.reduce((acc, p) => {
-        const sU = String(p.symbol || '').toUpperCase();
-        const lq = liveQuotesMap[sU];
-        const sc = state.candlesBySymbol?.[sU];
-        const cp = Array.isArray(sc) && sc.length ? Number(sc.at(-1).close) : Number(p.entryPrice);
-        const curP = (lq && lq.price > 0) ? Number(lq.price) : cp;
-        const diff = p.side === 'SELL' ? (Number(p.entryPrice) - curP) : (curP - Number(p.entryPrice));
-        return acc + diff * Number(p.qty || 0);
-      }, 0);
-      const liveTotalEquity = equity + totalLatentLive;
-
-      document.getElementById('kpiEquity').textContent = `${liveTotalEquity.toFixed(2)} €`;
-      document.getElementById('kpiCashAvail').innerHTML = openList.length > 0
-        ? `Consolidado: ${equity.toFixed(2)} € · Latente online: <strong class="${totalLatentLive >= 0 ? 'pos' : 'neg'}">${totalLatentLive >= 0 ? '+' : ''}${totalLatentLive.toFixed(2)} €</strong>`
-        : (compoundProfits ? `Base ${base.toFixed(2)} € · Beneficios sumados al capital` : `Capital base fijo: ${base.toFixed(2)} €`);
-
-      const pnlEl = document.getElementById('kpiNetPnl');
-      pnlEl.textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
-      pnlEl.className = `kpi-value ${netPnl >= 0 ? 'pos' : 'neg'}`;
-      document.getElementById('kpiReturn').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${retPct.toFixed(2)} %`;
-
-      document.getElementById('kpiCounts').textContent = `${openList.length} / ${trades.length}`;
-      document.getElementById('kpiOpenCount').textContent = `En juego: ${totalCommitted.toFixed(2)} € (${totalShares} acc.)`;
-
-      const lastRunLabel = state.lastRun ? state.lastRun.replace('T', ' ').slice(11, 19) + ' UTC' : 'Pendiente';
-      document.getElementById('kpiLastRun').textContent = lastRunLabel;
-      document.getElementById('sideLastRun').textContent = lastRunLabel;
-      document.getElementById('kpiSignal').textContent = `Señal: ${sig} · ${symNow}`;
-
-      // 4 nuevos indicadores de cartera y rendimiento reciente
-      const investedNow = Math.max(0, totalCommitted);
-      const investedPct = equity > 0 ? (investedNow / equity) * 100 : 0;
-      const liquidCash = Math.max(0, equity - investedNow);
-      const liquidPct = equity > 0 ? (liquidCash / equity) * 100 : 0;
-
-      document.getElementById('kpiInvestedNow').textContent = `${investedNow.toFixed(2)} €`;
-      document.getElementById('kpiInvestedPct').textContent = `${investedPct.toFixed(1)} % de la cartera · ${totalShares} acc.`;
-
-      document.getElementById('kpiLiquidCash').textContent = `${liquidCash.toFixed(2)} €`;
-      document.getElementById('kpiLiquidPct').textContent = `${liquidPct.toFixed(1)} % libre sin invertir`;
-
-      const nowMs = Date.now();
-      const dayCutoffMs = nowMs - (24 * 3600 * 1000);
-      const monthCutoffMs = nowMs - (30 * 24 * 3600 * 1000);
-      const todayIso = new Date().toISOString().slice(0, 10);
-
-      let dayPnl = 0;
-      let dayTradesCount = 0;
-      let monthPnl = 0;
-      let monthTradesCount = 0;
-
-      for (const t of trades) {
-        const closedTs = t.closedAt ? Date.parse(t.closedAt) : NaN;
-        const val = Number(t.netPnl || 0);
-        const isLastDay = !Number.isNaN(closedTs)
-          ? closedTs >= dayCutoffMs
-          : (typeof t.closedAt === 'string' && t.closedAt.slice(0, 10) === todayIso);
-        const isLastMonth = !Number.isNaN(closedTs)
-          ? closedTs >= monthCutoffMs
-          : true;
-
-        if (isLastDay) {
-          dayPnl += val;
-          dayTradesCount += 1;
-        }
-        if (isLastMonth) {
-          monthPnl += val;
-          monthTradesCount += 1;
-        }
-      }
-
-      if (trades.length === 0 && state.daily && state.daily.date === todayIso) {
-        dayPnl = Number(state.daily.pnl || 0);
-      }
-
-      const dayEl = document.getElementById('kpiDayPnl');
-      dayEl.textContent = `${dayPnl >= 0 ? '+' : ''}${dayPnl.toFixed(2)} €`;
-      dayEl.className = `kpi-value ${dayPnl >= 0 ? 'pos' : 'neg'}`;
-      document.getElementById('kpiDayMeta').textContent = `Últimas 24h · ${dayTradesCount} cierre(s)`;
-
-      const monthEl = document.getElementById('kpiMonthPnl');
-      monthEl.textContent = `${monthPnl >= 0 ? '+' : ''}${monthPnl.toFixed(2)} €`;
-      monthEl.className = `kpi-value ${monthPnl >= 0 ? 'pos' : 'neg'}`;
-      document.getElementById('kpiMonthMeta').textContent = `Últimos 30 días · ${monthTradesCount} cierre(s)`;
-
-      // Render tabla de posiciones abiertas en juego (1 a 15+)
-      document.getElementById('openPositionsSummary').innerHTML = openList.length > 0
-        ? `<strong>Posiciones en juego ahora mismo:</strong> <strong>${openList.length}</strong> operación(es) abierta(s) sumando <strong>${totalShares} acciones</strong> (${totalCommitted.toFixed(2)} € comprometidos). El cierre automático se ejecutará al tocar <strong>Take Profit</strong>, <strong>Stop Loss</strong> o al cumplirse el límite de velas / cierre de sesión.`
-        : '<strong>Sin posiciones en juego ahora mismo (0 abiertas).</strong> Cuando el worker abra 1 o hasta 15 posiciones simultáneas, aparecerán listadas aquí con su hora de compra, previsión de venta y cuenta atrás.';
-
-      const openTbody = document.getElementById('openPositionsTbody');
-      const stepHours = tfNow === '2h' ? 2 : 1;
-      openTbody.innerHTML = openList.length > 0
-        ? openList.map(p => {
-            const symUpper = String(p.symbol || '').toUpperCase();
-            const liveQ = liveQuotesMap[symUpper];
-            const symCandles = state.candlesBySymbol?.[symUpper];
-            const candlePrice = Array.isArray(symCandles) && symCandles.length ? Number(symCandles.at(-1).close) : null;
-            const evalMatch = Array.isArray(state.lastEvaluations) ? state.lastEvaluations.find(e => e.symbol === symUpper) : null;
-            const refPrice = (liveQ && liveQ.price > 0)
-              ? Number(liveQ.price)
-              : (candlePrice ?? (evalMatch ? Number(evalMatch.price) : (symUpper === symNow ? Number(state.lastSignal?.price || p.entryPrice) : Number(p.entryPrice))));
-            const isLivePrice = Boolean(liveQ && liveQ.price > 0);
-            const entryP = Number(p.entryPrice || 0);
-            const qtyNum = Number(p.qty || 0);
-            const totalCostBase = Math.max(0.01, entryP * qtyNum);
-            const isBuySide = p.side === 'BUY';
-            const latentPnl = isBuySide
-              ? (refPrice - entryP) * qtyNum
-              : (entryP - refPrice) * qtyNum;
-            const currentBase100Pct = 100 + ((latentPnl / totalCostBase) * 100);
-
-            const tpPrice = Number(p.takeProfit || entryP);
-            const slPrice = Number(p.stopLoss || entryP);
-            const expectedGainEur = isBuySide ? (tpPrice - entryP) * qtyNum : (entryP - tpPrice) * qtyNum;
-            const expectedLossEur = isBuySide ? (slPrice - entryP) * qtyNum : (entryP - slPrice) * qtyNum;
-            const tpBase100Pct = 100 + ((expectedGainEur / totalCostBase) * 100);
-            const slBase100Pct = 100 + ((expectedLossEur / totalCostBase) * 100);
-
-            const logOpenMatch = Array.isArray(logs)
-              ? logs.slice().reverse().find(l => l.category === 'EVAL_SIGNAL' && l.meta?.symbol === p.symbol && l.meta?.reason)
-              : null;
-            const entryReasonText = p.reason
-              || evalMatch?.reason
-              || logOpenMatch?.meta?.reason
-              || `Señal ${p.side} con puntuación ${Number(p.score || 0).toFixed(2)} en cierre de vela.`;
-
-            const barsHeld = Number(p.barsHeld || 0);
-            const maxBars = Number(p.maxBarsHold || state.maxBarsHold || 4);
-            const openedDate = p.openedAt ? new Date(p.openedAt) : new Date();
-            const estMaxClose = new Date(openedDate.getTime() + maxBars * stepHours * 3600 * 1000);
-            const estCloseStr = estMaxClose.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }) + ' ES';
-            return `
-              <tr>
-                <td data-label="Compra">${formatMadridDateTime(p.openedAt)}</td>
-                <td data-label="Activo"><strong>${p.symbol}</strong></td>
-                <td data-label="Tipo">${p.side}</td>
-                <td data-label="Cant."><strong>${qtyNum}</strong></td>
-                <td data-label="Precio Compra"><strong>${entryP.toFixed(2)} €</strong><br/><span class="small">Total: ${(entryP * qtyNum).toFixed(2)} €</span></td>
-                <td data-label="Estado (Base 100%)" class="${latentPnl >= 0 ? 'pos' : 'neg'}">
-                  ${refPrice.toFixed(2)} € ${isLivePrice ? '<span class="badge badge-on" style="font-size:0.65rem;padding:1px 5px;">ONLINE</span>' : ''} (<strong>${latentPnl >= 0 ? '+' : ''}${latentPnl.toFixed(2)} €</strong>)<br/>
-                  <span class="${currentBase100Pct >= 100 ? 'margin-badge-pos' : 'margin-badge-neg'}">${currentBase100Pct.toFixed(2)}%</span>
-                </td>
-                <td data-label="Perspectiva € / %">
-                  <span class="pos">Ganancia TP: <strong>+${Math.max(0, expectedGainEur).toFixed(2)} €</strong> (${tpBase100Pct.toFixed(2)}%)</span> · <span class="small">Obj. ${tpPrice.toFixed(2)} €</span><br/>
-                  <span class="neg">Pérdida SL: <strong>${expectedLossEur.toFixed(2)} €</strong> (${slBase100Pct.toFixed(2)}%)</span> · <span class="small">Stop ${slPrice.toFixed(2)} €</span>
-                </td>
-                <td data-label="Motivo Entrada" class="small" style="max-width:260px; white-space:normal; color:#dbeafe;">${entryReasonText}</td>
-                <td data-label="Previsión / Cierre">Vela ${barsHeld}/${maxBars} · ~<strong>${estCloseStr}</strong><br/><span class="small">Cierre vela: </span><strong class="live-row-countdown">${candleInfo.remLabel}</strong></td>
-              </tr>
-            `;
-          }).join('')
-        : '<tr><td colspan="9" class="small">No hay posiciones abiertas en este momento.</td></tr>';
-
-      // Render tabla de evaluación multi-empresa
-      const wl = Array.isArray(state.watchlist) && state.watchlist.length
-        ? state.watchlist
-        : (DEFAULT_WATCHLISTS[mktNow] || DEFAULT_WATCHLISTS.ES_BME);
-      document.getElementById('watchlistCountBadge').textContent = `${wl.length} empresas en lista (${wl.join(', ')})`;
-      const evals = Array.isArray(state.lastEvaluations) ? state.lastEvaluations : [];
-      document.getElementById('watchlistSummaryBox').innerHTML = evals.length
-        ? `<strong>Último escaneo:</strong> <strong>${evals.length}</strong> empresas evaluadas. Mejor señal detectada: <strong>${state.lastSignal?.symbol || (evals[0]?.symbol || symNow)}</strong> (${sig}).`
-        : `<strong>Lista activa (${wl.length} empresas):</strong> <code>${wl.join(', ')}</code>. Ejecuta el worker para ver el ranking de puntuación de cada empresa.`;
-
-      const evalsTbody = document.getElementById('evalsTbody');
-      evalsTbody.innerHTML = evals.length
-        ? evals.map((ev, idx) => {
-            const symU = String(ev.symbol || '').toUpperCase();
-            const liveQ = liveQuotesMap[symU];
-            const dispPrice = (liveQ && liveQ.price > 0) ? Number(liveQ.price) : Number(ev.price || 0);
-            const liveTag = (liveQ && liveQ.price > 0)
-              ? ` <span class="${liveQ.changePct >= 0 ? 'pos' : 'neg'}" style="font-size:0.74rem;">(${liveQ.changePct >= 0 ? '+' : ''}${liveQ.changePct.toFixed(2)}%)</span>`
-              : '';
-            const sigClass = ev.signal === 'BUY' ? 'pos' : (ev.signal === 'SELL' ? 'neg' : 'warn');
-            return `
-              <tr>
-                <td data-label="Ranking"><strong>#${idx + 1}</strong></td>
-                <td data-label="Empresa"><strong>${ev.symbol}</strong></td>
-                <td data-label="Precio Online"><strong>${dispPrice.toFixed(2)} €</strong>${liveTag}</td>
-                <td data-label="Señal" class="${sigClass}"><strong>${ev.signal}</strong></td>
-                <td data-label="Score"><strong>${Number(ev.score || 0).toFixed(2)}</strong></td>
-                <td data-label="Lectura" class="small">${ev.reason || '--'}</td>
-              </tr>
-            `;
-          }).join('')
-        : '<tr><td colspan="6" class="small">Aún no hay resultados de escaneo multi-empresa guardados en el servidor.</td></tr>';
-
-      // Render tabla de cerradas
-      document.getElementById('portfolioActionSummary').innerHTML =
-        `<strong>Operaciones ya cerradas/vendidas:</strong> <strong>${trades.length}</strong> · PnL neto realizado acumulado: <strong class="${netPnl >= 0 ? 'pos' : 'neg'}">${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €</strong>.`;
-
-      const tbody = document.getElementById('tradesTbody');
-      tbody.innerHTML = trades.length
-        ? trades.slice().reverse().map(t => `
-            <tr>
-              <td data-label="Cierre">${formatMadridDateTime(t.closedAt)}</td>
-              <td data-label="Activo"><strong>${t.symbol}</strong></td>
-              <td data-label="Tipo">${t.side}</td>
-              <td data-label="Cant.">${t.qty}</td>
-              <td data-label="Compra">${Number(t.entryPrice).toFixed(2)} €</td>
-              <td data-label="Venta">${Number(t.exitPrice).toFixed(2)} €</td>
-              <td data-label="Motivo">${t.reason}</td>
-              <td data-label="Costes">${Number(t.cost || 0).toFixed(2)} €</td>
-              <td data-label="PnL Neto" class="${t.netPnl >= 0 ? 'pos' : 'neg'}"><strong>${t.netPnl >= 0 ? '+' : ''}${Number(t.netPnl).toFixed(2)} €</strong></td>
-            </tr>
-          `).join('')
-        : '<tr><td colspan="9" class="small">Aún no hay compras ni ventas cerradas en este estado del servidor.</td></tr>';
-
-      if (!document.getElementById('tabHistory').classList.contains('hidden')) {
-        renderCompanyHistoryTab(state);
-      }
-
-      window.__latestWorkerLogs = Array.isArray(logs) ? logs : [];
-      renderFilteredLogs();
-    }
-
-    function renderFilteredLogs() {
-      const preEl = document.getElementById('logsPre');
-      const countEl = document.getElementById('logsSummaryCount');
-      if (!preEl) return;
-      const allLogs = Array.isArray(window.__latestWorkerLogs) ? window.__latestWorkerLogs : [];
-      const catFilter = document.getElementById('logFilterSelect')?.value || 'ALL';
-      const q = (document.getElementById('logSearchInput')?.value || '').trim().toLowerCase();
-
-      const filtered = allLogs.filter(e => {
-        const cat = String(e.category || '');
-        if (catFilter === 'EVAL' && !['EVAL_SIGNAL', 'EVAL_HOLD', 'SCAN_SUMMARY', 'CANDLES_LOADED'].includes(cat)) return false;
-        if (catFilter === 'DECISION' && !['TRADE_OPEN', 'TRADE_CLOSE', 'POSITION_HOLD', 'DECISION_NO_TRADE', 'CAPITAL_SKIP', 'COST_SKIP', 'KILL_SWITCH', 'CANDIDATES_SELECTED', 'TRADE_SKIP_LIMIT'].includes(cat)) return false;
-        if (catFilter === 'ALERTS' && !cat.includes('WARN') && !cat.includes('ERROR') && !cat.includes('FALLBACK') && !cat.includes('FILE_HEALTH_WARN')) return false;
-        if (q) {
-          const hay = `${e.ts || ''} ${cat} ${e.message || ''} ${e.meta ? JSON.stringify(e.meta) : ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
+        const tr = document.createElement('tr');
+        tr.dataset.symbol = sym;
+        const linksHtml = (ctx.evidence && ctx.evidence.length)
+          ? ctx.evidence.map((ev) => ev.url
+              ? `<div><a class="news-link" href="${ev.url}" target="_blank" rel="noopener noreferrer">↗ ${ev.title || ev.source}</a></div>`
+              : `<div style="color:var(--muted);">${ev.title || ev.source}</div>`
+            ).join('')
+          : '<span style="color:var(--muted);">—</span>';
+
+        tr.innerHTML = `
+          <td><strong>${sym}</strong></td>
+          <td><span class="pill ${biasClass(ctx.bias)}">${formatBias(ctx.bias)}</span></td>
+          <td>${ctx.label || 'NEUTRAL'}</td>
+          <td>${ctx.summary || 'Sin datos'}</td>
+          <td>${linksHtml}</td>
+        `;
+        tbody.appendChild(tr);
       });
 
-      if (countEl) countEl.textContent = `${filtered.length} / ${allLogs.length} entradas`;
-      preEl.textContent = filtered
-        .slice().reverse()
-        .map(e => `[${e.ts}] [${e.category}] ${e.message}${e.meta ? ' | ' + JSON.stringify(e.meta) : ''}`)
-        .join('\n');
+      const logsList = document.getElementById('logs-list');
+      logsList.innerHTML = logs.length
+        ? logs.slice(0, 60).map((l) => `<div class="log-item">[${l.ts}] ${l.msg}</div>`).join('')
+        : '<div class="log-item">Sin registros todavía.</div>';
     }
 
-    function getFilteredLogEntries() {
-      const allLogs = Array.isArray(window.__latestWorkerLogs) ? window.__latestWorkerLogs : [];
-      const catFilter = document.getElementById('logFilterSelect')?.value || 'ALL';
-      const q = (document.getElementById('logSearchInput')?.value || '').trim().toLowerCase();
-      return allLogs.filter(e => {
-        const cat = String(e.category || '');
-        if (catFilter === 'EVAL' && !['EVAL_SIGNAL', 'EVAL_HOLD', 'SCAN_SUMMARY', 'CANDLES_LOADED'].includes(cat)) return false;
-        if (catFilter === 'DECISION' && !['TRADE_OPEN', 'TRADE_CLOSE', 'POSITION_HOLD', 'DECISION_NO_TRADE', 'CAPITAL_SKIP', 'COST_SKIP', 'KILL_SWITCH', 'CANDIDATES_SELECTED', 'TRADE_SKIP_LIMIT'].includes(cat)) return false;
-        if (catFilter === 'ALERTS' && !cat.includes('WARN') && !cat.includes('ERROR') && !cat.includes('FALLBACK') && !cat.includes('FILE_HEALTH_WARN')) return false;
-        if (q) {
-          const hay = `${e.ts || ''} ${cat} ${e.message || ''} ${e.meta ? JSON.stringify(e.meta) : ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-    }
-
-    document.getElementById('copyLogsBtn')?.addEventListener('click', async () => {
-      const preEl = document.getElementById('logsPre');
-      const fbEl = document.getElementById('copyLogsFeedback');
-      const btn = document.getElementById('copyLogsBtn');
-      const text = preEl?.textContent || '';
-      if (!text.trim()) {
-        if (fbEl) fbEl.innerHTML = '<span class="warn">No hay entradas visibles en el log para copiar.</span>';
-        return;
-      }
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        const linesCount = text.split('\n').length;
-        if (btn) btn.textContent = '✅ ¡Copiado!';
-        if (fbEl) fbEl.innerHTML = `<span class="pos">Copiadas <strong>${linesCount}</strong> líneas del log al portapapeles. Ya puedes pegarlo directamente en el chat.</span>`;
-        setTimeout(() => { if (btn) btn.textContent = '📋 Copiar Log'; }, 2500);
-      } catch (err) {
-        if (fbEl) fbEl.innerHTML = `<span class="neg">No se pudo copiar automáticamente (${err.message}). Usa el botón "Exportar .TXT".</span>`;
-      }
-    });
-
-    document.getElementById('exportLogsTxtBtn')?.addEventListener('click', () => {
-      const preEl = document.getElementById('logsPre');
-      const fbEl = document.getElementById('copyLogsFeedback');
-      const text = preEl?.textContent || '';
-      if (!text.trim()) {
-        if (fbEl) fbEl.innerHTML = '<span class="warn">No hay entradas visibles para exportar.</span>';
-        return;
-      }
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `IslaritosFinantials-Log-${stamp}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      if (fbEl) fbEl.innerHTML = '<span class="pos">Archivo <strong>.TXT</strong> del log descargado.</span>';
-    });
-
-    document.getElementById('exportLogsJsonBtn')?.addEventListener('click', () => {
-      const entries = getFilteredLogEntries();
-      const fbEl = document.getElementById('copyLogsFeedback');
-      if (!entries.length) {
-        if (fbEl) fbEl.innerHTML = '<span class="warn">No hay entradas visibles para exportar.</span>';
-        return;
-      }
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const blob = new Blob([JSON.stringify(entries, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `IslaritosFinantials-Log-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      if (fbEl) fbEl.innerHTML = `<span class="pos">Archivo <strong>.JSON</strong> descargado (${entries.length} entradas).</span>`;
-    });
-
-    document.getElementById('logFilterSelect')?.addEventListener('change', renderFilteredLogs);
-    document.getElementById('logSearchInput')?.addEventListener('input', renderFilteredLogs);
-
-    document.getElementById('tabBtnDashboard').addEventListener('click', () => switchMainTab('dashboard'));
-    document.getElementById('tabBtnHistory').addEventListener('click', () => switchMainTab('history'));
-    document.getElementById('tabBtnGateway').addEventListener('click', () => switchMainTab('gateway'));
-    document.getElementById('tabBtnSettings').addEventListener('click', () => switchMainTab('settings'));
-    document.getElementById('gwDepositBtn').addEventListener('click', () => runGatewayTransaction('DEPOSIT'));
-    document.getElementById('gwWithdrawBtn').addEventListener('click', () => runGatewayTransaction('WITHDRAW'));
-
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      const u = document.getElementById('loginUserSelect').value;
-      const p = document.getElementById('loginPassInput').value;
-      if (PASSWORDS[u] !== p) {
-        document.getElementById('loginError').textContent = 'Usuario o contraseña incorrectos.';
-        return;
-      }
-      activeUser = u;
-      activeDecryptedToken = await loadDecryptedTokenForProfile(u);
-      formInitialized = false;
-      document.getElementById('loginError').textContent = '';
-      document.getElementById('loginModal').classList.add('hidden');
-      document.getElementById('appBody').classList.remove('hidden');
-      switchMainTab('dashboard');
-      document.getElementById('userLabel').textContent = `Perfil: ${activeUser}${activeDecryptedToken ? ' 🔒' : ''}`;
-      document.getElementById('ghTokenInput').value = activeDecryptedToken;
-      updatePermissionBanner();
-      stepLiveTicker();
-      if (tickTimer) clearInterval(tickTimer);
-      tickTimer = setInterval(stepLiveTicker, 1000);
-      await syncFromServer();
-      refreshAllLiveQuotes(true);
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(syncFromServer, 10000);
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      document.getElementById('marketSessionBar')?.classList.add('hidden');
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
-      activeUser = null;
-      activeDecryptedToken = '';
-      document.getElementById('ghTokenInput').value = '';
-      document.getElementById('loginPassInput').value = '';
-      document.getElementById('appBody').classList.add('hidden');
-      document.getElementById('loginModal').classList.remove('hidden');
-    });
-
-    document.getElementById('saveGhTokenBtn').addEventListener('click', async () => {
-      if (!activeUser) return;
-      const val = document.getElementById('ghTokenInput').value.trim();
-      if (!val) {
-        alert('La casilla del Token está vacía. Pega primero tu token de GitHub (ghp_... o github_pat_...) antes de guardarlo en tu perfil.');
-        document.getElementById('ghTokenInput').focus();
-        return;
-      }
-      try {
-        await saveEncryptedTokenForProfile(activeUser, val);
-        document.getElementById('userLabel').textContent = `Perfil: ${activeUser} 🔒`;
-        updatePermissionBanner();
-        alert(`Token cifrado con AES-256 y guardado dentro del perfil "${activeUser}".`);
-      } catch (err) {
-        alert(`Error al cifrar el token en el perfil: ${err.message}`);
-      }
-    });
-
-    document.getElementById('clearGhTokenBtn').addEventListener('click', () => {
-      if (!activeUser) return;
-      clearEncryptedTokenForProfile(activeUser);
-      document.getElementById('ghTokenInput').value = '';
-      document.getElementById('userLabel').textContent = `Perfil: ${activeUser}`;
-      updatePermissionBanner();
-      alert(`Token cifrado eliminado del perfil "${activeUser}".`);
-    });
-
-    document.getElementById('bmeSymbolSelect').addEventListener('change', (e) => {
-      selectedBoardSymbol = e.target.value;
-      autoCycleBoard = false;
-      const autoBtn = document.getElementById('bmeAutoCycleBtn');
-      autoBtn.textContent = 'Rotación Auto: OFF (Fijo)';
-      autoBtn.classList.remove('bme-btn-active');
-      renderBmeBoard(currentState, true);
-    });
-
-    document.getElementById('bmeAutoCycleBtn').addEventListener('click', () => {
-      autoCycleBoard = !autoCycleBoard;
-      lastBoardSwitchMs = Date.now();
-      const autoBtn = document.getElementById('bmeAutoCycleBtn');
-      autoBtn.textContent = autoCycleBoard ? 'Rotación Auto: ON (6s)' : 'Rotación Auto: OFF (Fijo)';
-      autoBtn.classList.toggle('bme-btn-active', autoCycleBoard);
-    });
-
-    document.getElementById('bmeBestSignalBtn').addEventListener('click', () => {
-      if (!currentState) return;
-      const items = getEvaluatedBoardItems(currentState);
-      const best = items.find(i => i.signal === 'BUY' || i.signal === 'SELL') || items[0];
-      if (best) {
-        selectedBoardSymbol = best.symbol;
-        autoCycleBoard = false;
-        const autoBtn = document.getElementById('bmeAutoCycleBtn');
-        autoBtn.textContent = 'Rotación Auto: OFF (Fijo)';
-        autoBtn.classList.remove('bme-btn-active');
-        renderBmeBoard(currentState, true);
-      }
-    });
-
-
-    document.getElementById('cfgWatchlistPreset').addEventListener('change', (e) => {
-      const m = e.target.value;
-      if (DEFAULT_WATCHLISTS[m]) {
-        document.getElementById('cfgWatchlist').value = DEFAULT_WATCHLISTS[m].join(', ');
-      }
-    });
-
-    document.getElementById('saveConfigBtn').addEventListener('click', async () => {
-      try {
-        const strategyProfile = document.getElementById('cfgProfile').value;
-        const riskMode = document.getElementById('cfgRisk').value;
-        const actionMode = document.getElementById('cfgActionMode').value;
-        const market = document.getElementById('cfgMarket').value;
-        const symbol = (document.getElementById('cfgSymbol').value || 'SAN').trim().toUpperCase();
-        const timeframe = document.getElementById('cfgTimeframe').value;
-        const maxConcurrentPositions = Math.max(1, Math.min(15, Number(document.getElementById('cfgMaxConcurrent').value || 1)));
-        const maxBarsHold = Math.max(1, Math.min(24, Number(document.getElementById('cfgMaxBarsHold').value || 4)));
-        const allowSingleShareIfAffordable = document.getElementById('cfgAllowSingleShare').value === 'true';
-        const compoundProfits = document.getElementById('cfgCompoundProfits').value === 'true';
-        const rawWatch = document.getElementById('cfgWatchlist').value || '';
-        const parsedWatch = [...new Set(rawWatch.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))].slice(0, 15);
-        const watchlist = parsedWatch.length > 0 ? parsedWatch : [symbol];
-
-
-        const operator = activeUser || 'Desconocido';
-        const ok = await updateStateInRepo(s => ({
-          ...s,
-          strategyProfile,
-          riskMode,
-          actionMode,
-          market,
-          symbol,
-          timeframe,
-          maxConcurrentPositions,
-          maxBarsHold,
-          allowSingleShareIfAffordable,
-          compoundProfits,
-          watchlist,
-          lastModifiedBy: operator
-        }), `chore(pwa): update config (${strategyProfile}/${riskMode}/${symbol}) by ${operator}`);
-
-        if (ok) {
-          await appendUserLedgerEntry({
-            action: 'CAMBIO_CONFIGURACION',
-            detail: `Perfil=${strategyProfile}, Riesgo=${riskMode}, Mercado=${market}, Activo=${symbol}, PosMax=${maxConcurrentPositions}, Lista=[${watchlist.join(',')}]`
-          });
-          alert(`Configuración guardada en GitHub por ${operator}: perfil ${strategyProfile}, riesgo ${riskMode}, activo ${symbol}, máx. ${maxConcurrentPositions} pos.`);
-          await syncFromServer();
-        }
-      } catch (e) {
-        alert(e.message);
-      }
-    });
-
-    document.getElementById('enableWorkerBtn').addEventListener('click', async () => {
-      try {
-        const operator = activeUser || 'Desconocido';
-        const ok = await updateStateInRepo(s => ({ ...s, enabled: true, lastModifiedBy: operator }), `chore(pwa): enable worker by ${operator}`);
-        if (ok) {
-          await appendUserLedgerEntry({ action: 'ARRANCAR_WORKER', detail: 'Worker activado (enabled = true)' });
-          alert(`Worker marcado como ARRANCADO por ${operator}.`);
-          await syncFromServer();
-        }
-      } catch (e) { alert(e.message); }
-    });
-
-    document.getElementById('disableWorkerBtn').addEventListener('click', async () => {
-      try {
-        const operator = activeUser || 'Desconocido';
-        const ok = await updateStateInRepo(s => ({ ...s, enabled: false, lastModifiedBy: operator }), `chore(pwa): pause worker by ${operator}`);
-        if (ok) {
-          await appendUserLedgerEntry({ action: 'PARAR_WORKER', detail: 'Worker pausado (enabled = false)' });
-          alert(`Worker marcado como PARADO por ${operator}.`);
-          await syncFromServer();
-        }
-      } catch (e) { alert(e.message); }
-    });
-
-    document.getElementById('triggerGhBtn').addEventListener('click', async () => {
-      if (getGhToken()) {
-        appendUserLedgerEntry({ action: 'EJECUCION_MANUAL_WORKER', detail: 'Disparo manual de GitHub Actions desde la PWA' }).catch(() => {});
-      }
-      await triggerWorkflowDispatch();
-    });
-
-    document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
-      const backup = {
-        exportedAt: new Date().toISOString(),
-        exportedBy: activeUser || 'Desconocido',
-        version: LOCAL_APP_VERSION,
-        state: currentState,
-        companyHistory: currentCompanyHistory,
-        userLedger: currentUserLedger
-      };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `IslaritosFinantials-Backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
-    document.getElementById('refreshNowBtn').addEventListener('click', syncFromServer);
-
-    const LOCAL_APP_VERSION = 'v1.9.5';
-    let hasCheckedLoginVersion = false;
-
-    function extractVersionFromHtml(htmlText) {
-      const m = (htmlText || '').match(/v\d+\.\d+\.\d+(?:-[A-Za-z0-9._-]+)?/);
-      return m ? m[0] : null;
-    }
-
-    async function checkServerVersionOnceOnLogin() {
-      if (hasCheckedLoginVersion) return;
-      hasCheckedLoginVersion = true;
-
-      const box = document.getElementById('loginVersionBanner');
-      const statusEl = document.getElementById('loginVersionStatus');
-      const actionsEl = document.getElementById('loginVersionActions');
-      if (!box || !statusEl || !actionsEl) return;
-
-      try {
-        const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/index.html?t=${Date.now()}`;
-        const res = await fetch(rawUrl, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const remoteHtml = await res.text();
-        const serverVer = extractVersionFromHtml(remoteHtml);
-
-        if (!serverVer) {
-          box.className = 'version-check-box';
-          statusEl.innerHTML = `Versión local: <strong>${LOCAL_APP_VERSION}</strong> · Servidor sin etiqueta de versión detectada.`;
-          actionsEl.classList.add('hidden');
-          return;
-        }
-
-        if (serverVer !== LOCAL_APP_VERSION) {
-          box.className = 'version-check-box mismatch';
-          statusEl.innerHTML = `<span class="warn"><strong>Versión distinta detectada:</strong></span> estás en <strong>${LOCAL_APP_VERSION}</strong> y en GitHub hay <strong>${serverVer}</strong>.`;
-          actionsEl.classList.remove('hidden');
-        } else {
-          box.className = 'version-check-box ok';
-          statusEl.innerHTML = `<span class="pos"><strong>Versión al día (${LOCAL_APP_VERSION})</strong></span> coincidente con el servidor de GitHub.`;
-          actionsEl.classList.add('hidden');
-        }
-      } catch (err) {
-        box.className = 'version-check-box';
-        statusEl.innerHTML = `Versión local: <strong>${LOCAL_APP_VERSION}</strong> · No se pudo verificar GitHub (${err.message}).`;
-        actionsEl.classList.add('hidden');
-      }
-    }
-
-    async function clearAppCachesAndReload(forceCacheBust = false) {
-      try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister()));
-        }
-      } catch (e) {
-        console.warn('Error limpiando caché:', e);
-      }
-      const url = new URL(window.location.href);
-      if (forceCacheBust) {
-        url.searchParams.set('v', String(Date.now()));
-      } else {
-        url.searchParams.delete('v');
-      }
-      window.location.replace(url.toString());
-    }
-
-    document.getElementById('loginUpdateBtn')?.addEventListener('click', () => {
-      clearAppCachesAndReload(true);
-    });
-
-    document.getElementById('loginClearCacheBtn')?.addEventListener('click', () => {
-      clearAppCachesAndReload(false);
-    });
-
-    // Reset single check flag when returning to login screen
-    const origLogoutHandler = document.getElementById('logoutBtn')?.onclick;
-    document.getElementById('logoutBtn')?.addEventListener('click', () => {
-      hasCheckedLoginVersion = false;
-      checkServerVersionOnceOnLogin();
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-        checkServerVersionOnceOnLogin();
-      });
-    } else {
-      window.addEventListener('load', checkServerVersionOnceOnLogin);
-    }
+    loadDashboard();
   </script>
 </body>
 </html>

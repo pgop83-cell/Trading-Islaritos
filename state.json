@@ -1,34 +1,6 @@
 {
-  "enabled": true,
-  "initialCapital": 1000,
-  "commissionPerSide": 0.05,
-  "spreadPct": 0.03,
-  "strategyProfile": "balanced",
-  "actionMode": "autopilot",
-  "riskMode": "prudent",
-  "market": "US_NYSE",
-  "symbol": "NVDA",
-  "timeframe": "1h",
-  "openPosition": null,
-  "trades": [],
-  "daily": {
-    "date": "2026-12-09",
-    "tradesCount": 0,
-    "pnl": 0,
-    "killTripped": false
-  },
-  "lastRun": null,
-  "lastSignal": {
-    "signal": "HOLD",
-    "symbol": "NVDA",
-    "score": 0,
-    "reason": "Configurado para Bolsa EE.UU. (US_NYSE \u00b7 15:30-22:00 ES)",
-    "price": 142.0
-  },
-  "lastCandles": [],
-  "maxTotalExposurePct": 1.0,
-  "maxPerPositionPct": 1.0,
-  "maxConcurrentPositions": 1,
+  "cash": 1000,
+  "positions": [],
   "watchlist": [
     "AAPL",
     "MSFT",
@@ -41,8 +13,16 @@
     "V",
     "XOM",
     "SPY",
-    "QQQ"
+    "QQQ",
+    "AMD",
+    "NFLX",
+    "UNH"
   ],
-  "maxBarsHold": 4,
-  "openPositions": []
+  "quotes": {},
+  "contextBySymbol": {},
+  "narrativeContext": {
+    "text": "Sistema v3 listo. Ejecuta el ciclo del worker con el mercado abierto para generar el análisis verbal con Gemini y la puntuación de prensa e insiders.",
+    "source": "init-v3",
+    "updatedAt": "2026-12-13T11:20:00.000Z"
+  }
 }

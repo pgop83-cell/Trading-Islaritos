@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IslaritosFinantials v3.3.1 — Terminal Gráfico, Perfiles de Riesgo y Contexto</title>
+  <title>IslaritosFinantials v3.3.2 — Terminal Gráfico, Perfiles de Riesgo y Contexto</title>
   <style>
     :root {
       --bg: #070d19;
@@ -27,7 +27,7 @@
       color: var(--text);
     }
 
-    /* LOGIN & CONTROL DE VERSIÓN */
+    /* PANTALLA DE ACCESO */
     .login-overlay {
       position: fixed;
       inset: 0;
@@ -35,10 +35,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 100;
+      z-index: 9999;
       padding: 16px;
     }
-    .login-overlay.hidden { display: none; }
+    .login-overlay.is-closed {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
     .login-box {
       width: 100%;
       max-width: 440px;
@@ -46,7 +50,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
     }
     .login-title {
       font-size: 1.3rem;
@@ -65,7 +69,6 @@
       font-size: 0.82rem;
     }
     .version-status-ok { color: var(--green); font-weight: 700; }
-    .version-status-new { color: var(--amber); font-weight: 700; }
     .field-group { margin-bottom: 12px; }
     .field-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
     .field-group input, .field-group select {
@@ -599,34 +602,34 @@
 </head>
 <body>
 
-  <!-- PANTALLA DE LOGIN CON REVISIÓN DE VERSIÓN Y LIMPIEZA DE CACHÉ -->
-  <div id="login-screen" class="login-overlay">
+  <!-- PANTALLA DE ACCESO -->
+  <div id="login-screen" class="login-overlay" role="dialog" aria-modal="true" aria-label="Acceso al panel">
     <div class="login-box">
       <div class="login-title">
         <span>IslaritosFinantials</span>
-        <span class="ver-pill" id="login-local-ver">v3.3.1</span>
+        <span class="ver-pill" id="login-local-ver">v3.3.2</span>
       </div>
       <div style="font-size:0.82rem; color:var(--muted);">Acceso al panel de control y motor autónomo</div>
 
       <div class="version-banner" id="version-check-box">
-        <div class="version-status-ok">Versión local lista: v3.3.1</div>
-        <div style="color:var(--muted); margin-top:3px;">Puedes entrar directamente o pulsar "Limpiar Caché".</div>
+        <div class="version-status-ok">Versión local lista: v3.3.2</div>
+        <div style="color:var(--muted); margin-top:3px;">Escribe tu usuario/clave y pulsa "Entrar al Panel" para abrir sin recargar.</div>
       </div>
 
-      <form id="login-form">
+      <div id="login-form">
         <div class="field-group">
-          <label>Usuario</label>
-          <input type="text" id="login-user" placeholder="Tu usuario" value="pablo" />
+          <label for="login-user">Usuario</label>
+          <input type="text" id="login-user" placeholder="Tu usuario" autocomplete="username" />
         </div>
         <div class="field-group">
-          <label>Clave de acceso</label>
-          <input type="password" id="login-pass" placeholder="••••••••" value="islaritos" />
+          <label for="login-pass">Clave de acceso</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
         </div>
         <div class="btn-row">
-          <button type="submit" class="btn-primary" id="btn-enter-panel">Entrar al Panel</button>
-          <button type="button" class="btn-cache" id="btn-clear-cache-login" title="Borra caché del navegador y recarga la última versión">Limpiar Caché</button>
+          <button type="button" class="btn-primary" id="btn-enter-panel" onclick="unlockPanelNow(event)">Entrar al Panel</button>
+          <button type="button" class="btn-cache" id="btn-clear-cache-login" onclick="clearAllCachesAndReload(event)" title="Borra caché del navegador y recarga la última versión">Limpiar Caché</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -641,9 +644,9 @@
       </div>
       <div class="top-actions">
         <span class="profile-pill" id="header-profile-badge">Perfil: Moderado</span>
-        <span class="ver-pill" id="header-ver-badge">v3.3.1</span>
-        <button class="btn-cache" id="btn-clear-cache-top" style="padding:6px 10px; font-size:0.76rem;">Limpiar Caché</button>
-        <button class="btn-sm" id="btn-logout">Salir</button>
+        <span class="ver-pill" id="header-ver-badge">v3.3.2</span>
+        <button class="btn-cache" id="btn-clear-cache-top" onclick="clearAllCachesAndReload(event)" style="padding:6px 10px; font-size:0.76rem;">Limpiar Caché</button>
+        <button class="btn-sm" id="btn-logout" onclick="lockPanelNow(event)">Salir</button>
       </div>
     </div>
   </header>
@@ -1028,7 +1031,7 @@
         <div class="btn-row">
           <button type="button" class="btn-primary" id="btn-apply-risk-ui">Aplicar en Panel y Descargar state.json</button>
           <button type="button" class="btn-sm" id="btn-copy-risk-env">Copiar Variables GitHub (.ENV)</button>
-          <button type="button" class="btn-cache" id="btn-clear-cache-settings">Limpiar Caché y Recargar</button>
+          <button type="button" class="btn-cache" id="btn-clear-cache-settings" onclick="clearAllCachesAndReload(event)">Limpiar Caché y Recargar</button>
         </div>
         <div id="risk-save-feedback" style="margin-top:8px; font-size:0.8rem; color:var(--green);"></div>
       </div>
@@ -1036,8 +1039,8 @@
       <!-- PARÁMETROS DEL MOTOR -->
       <div class="box-panel">
         <div class="box-title-row">
-          <div class="box-title">Parámetros activos del motor v3.3.1</div>
-          <span class="ver-pill" id="settings-ver-text">v3.3.1</span>
+          <div class="box-title">Parámetros activos del motor v3.3.2</div>
+          <span class="ver-pill" id="settings-ver-text">v3.3.2</span>
         </div>
         <ul style="line-height:1.8; color:#cbd5e1; font-size:0.88rem;">
           <li><strong>Horario de ejecución (Cron):</strong> Lunes a viernes, 14:30 – 21:00 UTC (15:30 – 22:00 ES), cada 30 min.</li>
@@ -1078,7 +1081,68 @@
   </main>
 
   <script>
-    const APP_VERSION = '3.3.1';
+    const APP_VERSION = '3.3.2';
+
+    function unlockPanelNow(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      try {
+        const u = document.getElementById('login-user')?.value?.trim() || 'pablo';
+        localStorage.setItem('ti_last_user', u);
+        sessionStorage.setItem('ti_auth', '1');
+      } catch (_) {}
+      const overlay = document.getElementById('login-screen');
+      if (overlay) {
+        overlay.classList.add('is-closed');
+        overlay.style.display = 'none';
+      }
+      if (typeof initDashboard === 'function' && !window.__tiDashboardLoaded) {
+        window.__tiDashboardLoaded = true;
+        initDashboard();
+      }
+    }
+
+    function lockPanelNow(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      try { sessionStorage.removeItem('ti_auth'); } catch (_) {}
+      const overlay = document.getElementById('login-screen');
+      if (overlay) {
+        overlay.classList.remove('is-closed');
+        overlay.style.display = 'flex';
+      }
+    }
+
+    async function clearAllCachesAndReload(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch (_) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('nocache', String(Date.now()));
+      window.location.replace(url.toString());
+    }
+
+    (function hydrateSavedUsername() {
+      try {
+        const savedUser = localStorage.getItem('ti_last_user');
+        const input = document.getElementById('login-user');
+        if (savedUser && input && !input.value) input.value = savedUser;
+        if (sessionStorage.getItem('ti_auth') === '1') {
+          const overlay = document.getElementById('login-screen');
+          if (overlay) {
+            overlay.classList.add('is-closed');
+            overlay.style.display = 'none';
+          }
+        }
+      } catch (_) {}
+    })();
+
     const DEFAULT_SYMBOLS = [
       'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
       'META', 'TSLA', 'JPM', 'V', 'XOM',
@@ -1243,87 +1307,6 @@
       navigator.clipboard?.writeText(envText);
       document.getElementById('risk-save-feedback').textContent = 'Variables de riesgo copiadas al portapapeles.';
     });
-
-    function closeLoginScreen() {
-      sessionStorage.setItem('ti_auth', '1');
-      document.getElementById('login-screen').classList.add('hidden');
-    }
-
-    async function clearAllCachesAndReload() {
-      try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((k) => caches.delete(k)));
-        }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.unregister()));
-        }
-        localStorage.removeItem('ti_cached_version');
-        sessionStorage.clear();
-      } catch (e) {}
-      const url = new URL(window.location.href);
-      url.searchParams.set('nocache', String(Date.now()));
-      window.location.replace(url.toString());
-    }
-
-    async function fetchWithTimeout(url, timeoutMs = 2500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { cache: 'no-store', signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function checkRemoteVersion() {
-      const box = document.getElementById('version-check-box');
-      try {
-        const res = await fetchWithTimeout('./version.json?t=' + Date.now(), 2500);
-        if (!res.ok) throw new Error('Sin version.json');
-        const remote = await res.json();
-        const remoteVer = remote.version || APP_VERSION;
-        const storedVer = localStorage.getItem('ti_cached_version');
-
-        if (remoteVer !== APP_VERSION || (storedVer && storedVer !== remoteVer)) {
-          box.innerHTML = `<div class="version-status-new">Nueva versión disponible: v${remoteVer} (local: v${APP_VERSION})</div>
-            <div style="color:var(--muted); margin-top:4px;">Pulsa "Limpiar Caché" o entra directamente al panel.</div>`;
-        } else {
-          box.innerHTML = `<div class="version-status-ok">Versión verificada al día: v${remoteVer}</div>
-            <div style="color:var(--muted); margin-top:3px;">${remote.notes || 'Sincronizado con el repositorio'}</div>`;
-        }
-        localStorage.setItem('ti_cached_version', remoteVer);
-      } catch {
-        box.innerHTML = `<div class="version-status-ok">Versión local activa: v${APP_VERSION}</div>
-          <div style="color:var(--muted); margin-top:3px;">Modo local/offline listo. Pulsa "Entrar al Panel" para continuar.</div>`;
-      }
-    }
-
-    document.getElementById('btn-clear-cache-login').addEventListener('click', clearAllCachesAndReload);
-    document.getElementById('btn-clear-cache-top').addEventListener('click', clearAllCachesAndReload);
-    document.getElementById('btn-clear-cache-settings').addEventListener('click', clearAllCachesAndReload);
-
-    document.getElementById('login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      closeLoginScreen();
-    });
-
-    document.getElementById('btn-enter-panel').addEventListener('click', () => {
-      closeLoginScreen();
-    });
-
-    document.getElementById('btn-logout').addEventListener('click', () => {
-      sessionStorage.removeItem('ti_auth');
-      document.getElementById('login-screen').classList.remove('hidden');
-      checkRemoteVersion();
-    });
-
-    if (sessionStorage.getItem('ti_auth') === '1') {
-      document.getElementById('login-screen').classList.add('hidden');
-    } else {
-      checkRemoteVersion();
-    }
 
     function switchView(viewName, highlightSymbol = null) {
       document.querySelectorAll('.nav-btn').forEach((b) => {
@@ -1630,26 +1613,28 @@
       a.click();
     });
 
+    async function fetchJsonSilent(url) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1800);
+        const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch {
+        return null;
+      }
+    }
+
     async function initDashboard() {
       const marketInfo = updateUsMarketBanner();
       setInterval(updateUsMarketBanner, 30000);
 
-      let state = { cash: 1000, positions: [], watchlist: DEFAULT_SYMBOLS, riskConfig: { ...RISK_PRESETS.moderado }, quotes: {}, contextBySymbol: {}, narrativeContext: {} };
-      let logs = [];
-      let ledger = { trades: [] };
-
-      try {
-        const r = await fetchWithTimeout('./state.json?t=' + Date.now(), 2500);
-        if (r.ok) state = await r.json();
-      } catch {}
-      try {
-        const r = await fetchWithTimeout('./logs.json?t=' + Date.now(), 2500);
-        if (r.ok) logs = await r.json();
-      } catch {}
-      try {
-        const r = await fetchWithTimeout('./worker/data/user_ledger.json?t=' + Date.now(), 2500);
-        if (r.ok) ledger = await r.json();
-      } catch {}
+      const state = (await fetchJsonSilent('./state.json?t=' + Date.now())) || {
+        cash: 1000, positions: [], watchlist: DEFAULT_SYMBOLS, riskConfig: { ...RISK_PRESETS.moderado }, quotes: {}, contextBySymbol: {}, narrativeContext: {}
+      };
+      const logs = (await fetchJsonSilent('./logs.json?t=' + Date.now())) || [];
+      const ledger = (await fetchJsonSilent('./worker/data/user_ledger.json?t=' + Date.now())) || { trades: [] };
 
       globalState = state;
       globalLogs = Array.isArray(logs) ? logs : [];
@@ -1810,7 +1795,10 @@
       renderProTerminal(defaultSel);
     }
 
-    initDashboard();
+    if (sessionStorage.getItem('ti_auth') === '1') {
+      window.__tiDashboardLoaded = true;
+      initDashboard();
+    }
   </script>
 </body>
 </html>

@@ -29,6 +29,11 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
           ALPACA_BASE_URL: ${{ vars.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets' }}
+          RISK_PROFILE: ${{ vars.RISK_PROFILE || '' }}
+          MAX_CONCURRENT: ${{ vars.MAX_CONCURRENT || '' }}
+          MAX_BARS_HOLD: ${{ vars.MAX_BARS_HOLD || '' }}
+          MIN_NOTIONAL: ${{ vars.MIN_NOTIONAL || '' }}
+          BREAKOUT_BARS: ${{ vars.BREAKOUT_BARS || '' }}
         run: node worker/run.js
 
       - name: Commit and push updated state and data
@@ -39,6 +44,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "Sin cambios en datos persistentes"
           else
-            git commit -m "chore(worker): actualizar ciclo v3.2, velas OHLCV y contexto"
+            git commit -m "chore(worker): actualizar ciclo v3.3, perfiles de riesgo y velas"
             git push
           fi

@@ -1,0 +1,45 @@
+name: Trading Islaritos Worker
+
+on:
+  schedule:
+    # Lunes a viernes, de 14:30 a 21:00 UTC cada 30 min (15:30 - 22:00 CET / horario US_NYSE)
+    - cron: '0,30 14-21 * * 1-5'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  run-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Trading Worker
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+          ALPACA_BASE_URL: ${{ vars.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets' }}
+        run: node worker/run.js
+
+      - name: Commit and push updated state and data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker/data/ state.json logs.json || true
+          if git diff --staged --quiet; then
+            echo "Sin cambios en datos persistentes"
+          else
+            git commit -m "chore(worker): actualizar ciclo v3, contexto Gemini e insiders"
+            git push
+          fi

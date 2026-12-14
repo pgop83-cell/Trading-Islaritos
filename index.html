@@ -598,6 +598,113 @@
       color: #cbd5e1;
     }
     .log-line { padding: 5px 0; border-bottom: 1px solid rgba(30, 49, 77, 0.5); word-break: break-word; }
+
+    /* ===== ADAPTACIÓN A MÓVIL Y TABLET ===== */
+    .lbl-short { display: none; }
+    .nav-ico { display: none; }
+
+    @media (max-width: 900px) {
+      main { padding: 12px; }
+      .wallet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .quick-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      html { -webkit-text-size-adjust: 100%; }
+      body { font-size: 15px; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+      main { padding: 10px 10px 18px; }
+
+      /* Cabecera compacta y pestañas como barra inferior fija (al alcance del pulgar) */
+      header { padding: 8px 12px; }
+      .top-bar { flex-wrap: nowrap; }
+      .top-actions { margin-left: auto; flex-wrap: nowrap; }
+      #header-ver-badge, #btn-clear-cache-top { display: none; }
+      .nav-tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+        background: #060b14; border-top: 1px solid var(--border);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+      }
+      .nav-btn {
+        border: none; background: transparent; border-radius: 10px;
+        padding: 6px 2px; font-size: 0.72rem; line-height: 1.15;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center;
+      }
+      .nav-btn.active { background: rgba(3, 105, 161, 0.35); box-shadow: none; color: #fff; }
+      .nav-ico { display: block; font-size: 1.15rem; }
+      .lbl-long { display: none; }
+      .lbl-short { display: inline; }
+
+      /* Banner de sesión */
+      .session-banner { padding: 12px; margin-bottom: 12px; }
+      .session-top { font-size: 0.8rem; }
+      .session-foot { flex-direction: column; gap: 2px; }
+      #session-foot-mid { display: none; }
+
+      /* Secciones y paneles */
+      .sec-header { margin: 14px 0 8px; }
+      .sec-header h3 { font-size: 1.05rem; }
+      .box-panel { padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+      .box-title { font-size: 0.95rem; }
+
+      /* Cartera: 2 columnas legibles */
+      .wallet-card { padding: 11px; }
+      .w-label { font-size: 0.68rem; }
+      .w-val { font-size: 1.15rem; word-break: break-word; }
+      .w-sub { font-size: 0.72rem; }
+      .q-main { font-size: 1rem; }
+      .q-desc { font-size: 0.85rem; }
+
+      /* Tablas convertidas en tarjetas: cada fila es una tarjeta con "etiqueta: valor" */
+      .table-wrap { overflow-x: visible; }
+      .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+      .table-wrap thead { display: none; }
+      .table-wrap tr {
+        background: var(--card-inner); border: 1px solid var(--border); border-radius: 10px;
+        padding: 8px 12px; margin-bottom: 8px;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px;
+      }
+      .table-wrap td {
+        border: none; padding: 4px 0; font-size: 0.9rem; width: auto;
+        display: flex; flex-direction: column; gap: 1px; word-break: break-word;
+      }
+      .table-wrap td > .bias-pill { align-self: flex-start; }
+      .table-wrap td::before { content: attr(data-label); color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
+      .table-wrap td:not([data-label])::before, .table-wrap td[colspan]::before { content: none; }
+      .table-wrap td[colspan], .table-wrap td[data-wide] { grid-column: 1 / -1; }
+      .table-wrap td[data-wide] { font-size: 0.82rem; color: #cbd5e1; border-top: 1px solid rgba(30, 49, 77, 0.6); margin-top: 4px; padding-top: 6px; }
+
+      /* Terminal gráfico */
+      .prt-topbar { padding: 8px; }
+      .prt-top-left, .prt-top-right { width: 100%; }
+      .prt-body { grid-template-columns: 1fr; }
+      .prt-left-tools { display: none; }
+      .prt-right-sidebar { border-left: none; border-top: 1px solid var(--border); }
+      .prt-search-pill { flex: 1 1 100%; justify-content: space-between; }
+      .prt-order-boxes { flex: 1 1 100%; }
+      .prt-ob-lbl { white-space: nowrap; }
+      .prt-sell-box, .prt-buy-box { flex: 1; min-width: 0; }
+      .prt-top-right { justify-content: space-between; }
+      .prt-canvas-wrap { min-height: 240px; height: 240px; }
+      .prt-watermark { display: none; }
+      .prt-wl-list { max-height: 320px; }
+      .prt-wl-row { padding: 10px; font-size: 0.85rem; }
+      .prt-ftab { font-size: 0.78rem; padding: 6px 10px; }
+
+      /* Formularios y registro */
+      .profile-cards, .risk-form-grid { grid-template-columns: 1fr; }
+      .field-group input, .field-group select, .log-controls select, .log-controls input { font-size: 16px; } /* evita zoom en iOS */
+      .log-controls input { min-width: 0; width: 100%; }
+      .log-controls select { width: 100%; }
+      .log-console { max-height: 60vh; font-size: 0.78rem; }
+      .btn-row > button { flex: 1 1 100%; }
+      .narrative-box { font-size: 1rem; padding: 14px; }
+    }
+
+    @media (max-width: 380px) {
+      .wallet-grid { grid-template-columns: 1fr; }
+      .w-val { font-size: 1.25rem; }
+    }
   </style>
 </head>
 <body>
@@ -637,10 +744,10 @@
   <header>
     <div class="top-bar">
       <div class="nav-tabs">
-        <button class="nav-btn active" data-view="online">Online · Panel en Vivo</button>
-        <button class="nav-btn" data-view="contexto">Contexto (Gemini)</button>
-        <button class="nav-btn" data-view="insiders">Insiders &amp; Prensa (15)</button>
-        <button class="nav-btn" data-view="settings">Settings, Riesgo &amp; Log</button>
+        <button class="nav-btn active" data-view="online"><span class="nav-ico">📊</span><span class="lbl-long">Online · Panel en Vivo</span><span class="lbl-short">Panel</span></button>
+        <button class="nav-btn" data-view="contexto"><span class="nav-ico">💬</span><span class="lbl-long">Contexto (Gemini)</span><span class="lbl-short">Contexto</span></button>
+        <button class="nav-btn" data-view="insiders"><span class="nav-ico">📰</span><span class="lbl-long">Insiders &amp; Prensa (15)</span><span class="lbl-short">Prensa</span></button>
+        <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙️</span><span class="lbl-long">Settings, Riesgo &amp; Log</span><span class="lbl-short">Ajustes</span></button>
       </div>
       <div class="top-actions">
         <span class="profile-pill" id="header-profile-badge">Perfil: Moderado</span>
@@ -1793,6 +1900,26 @@
       renderWatchlistSidebar(ranked);
       renderProTerminal(defaultSel);
     }
+
+    // Móvil: etiqueta cada celda con el título de su columna para mostrar las filas como tarjetas.
+    (function labelTableCells() {
+      const label = (table) => {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+          [...tr.children].forEach((td, i) => {
+            if (td.hasAttribute('colspan') || !heads[i]) return;
+            td.setAttribute('data-label', heads[i]);
+            if (/motivo|fuentes|lectura/i.test(heads[i])) td.setAttribute('data-wide', '');
+          });
+        });
+      };
+      const tables = document.querySelectorAll('.table-wrap table');
+      tables.forEach((t) => {
+        label(t);
+        const body = t.querySelector('tbody');
+        if (body) new MutationObserver(() => label(t)).observe(body, { childList: true });
+      });
+    })();
 
     if (sessionStorage.getItem('ti_auth') === '1') {
       window.__tiDashboardLoaded = true;

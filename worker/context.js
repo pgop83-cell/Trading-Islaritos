@@ -254,7 +254,7 @@ async function recommendationTrend(symbol, key) {
 // ---------- Combinación ----------
 export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs, { companyName } = {}) {
   const nowMs = Date.now();
-  if (previousContext?.updatedAt && nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs && previousContext.schema === 2) {
+  if (previousContext?.updatedAt && nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs && previousContext.schema === 3) {
     return previousContext;
   }
 
@@ -375,7 +375,7 @@ export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs,
   evidence.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
 
   return {
-    schema: 2,
+    schema: 3,
     symbol,
     bias,
     label,

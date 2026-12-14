@@ -43,10 +43,14 @@ jobs:
 
       - name: Run IslaritosFinantials Worker
         env:
-          TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY || secrets.TWELVE_DATA_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          RISK_PROFILE: ${{ vars.RISK_PROFILE || '' }}
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
-          ALPACA_BASE_URL: ${{ secrets.ALPACA_BASE_URL }}
+          ALPACA_BASE_URL: ${{ secrets.ALPACA_BASE_URL || vars.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets' }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: node worker/run.js
@@ -55,26 +59,18 @@ jobs:
         run: |
           git config user.name "IslaritosFinantials Bot"
           git config user.email "bot@islaritosfinantials.local"
-
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(worker): automated market scan & state update"
+          git add state.json logs.json worker/data/
+          if git diff --cached --quiet; then
+            echo "Sin cambios en datos persistentes"
+            exit 0
           fi
-
-          STASHED=0
-          if ! git diff --quiet || ! git diff --cached --quiet || [ -n "$(git status --porcelain)" ]; then
-            git stash push --include-untracked -m "worker-autostash"
-            STASHED=1
-          fi
-
-          git pull --rebase origin main
-
-          if [ "$STASHED" -eq 1 ]; then
-            git stash pop || true
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "chore(worker): apply local worker updates after rebase"
-            fi
-          fi
-
-          git push origin main
+          git commit -m "chore(worker): automated market scan & state update"
+          # Reintentos: otro workflow puede haber subido cambios mientras tanto.
+          # En conflicto en los datos gana la versión de este ciclo (-X theirs al rebasar).
+          for i in 1 2 3 4; do
+            if git pull --rebase --autostash -X theirs origin main && git push origin main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "No se pudo subir el estado tras 4 intentos" >&2
+          exit 1

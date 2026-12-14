@@ -9,6 +9,9 @@ permissions:
 jobs:
   seed:
     runs-on: ubuntu-latest
+    concurrency:
+      group: islaritos-worker-state
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,5 +33,6 @@ jobs:
             echo "Sin cambios en company_history.json"
           else
             git commit -m "chore: actualizar histórico 1Y en company_history.json"
-            git push
+            git pull --rebase origin main
+            git push origin main
           fi

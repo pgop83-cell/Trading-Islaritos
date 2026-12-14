@@ -1,18 +1,8 @@
 name: US Market Scanner & Auto-Trader
 
 on:
-  schedule:
-    # Apertura Wall Street (09:30 ET): cubre horario de verano EDT (13:30 UTC) e invierno EST (14:30 UTC)
-    - cron: '30 13 * * 1-5'
-    - cron: '30 14 * * 1-5'
-    # Respaldo de apertura (+8 min por si GitHub Actions retrasa el cron en hora punta)
-    - cron: '38 13 * * 1-5'
-    - cron: '38 14 * * 1-5'
-    # Cierres de vela horaria (1h) durante toda la sesión regular (10:32 a 15:32 ET)
-    - cron: '32 14-20 * * 1-5'
-    # Cierre de sesión intradía (16:02 ET -> 20:02 UTC verano / 21:02 UTC invierno)
-    - cron: '2 20 * * 1-5'
-    - cron: '2 21 * * 1-5'
+  # Programación desactivada: 'IslaritosFinantials Smart US Schedule Worker' (hourly-worker.yml)
+  # es el único worker programado. Ejecutar varios a la vez duplicaba órdenes y provocaba conflictos al subir el estado.
   workflow_dispatch:
 
 permissions:
@@ -22,7 +12,7 @@ jobs:
   run-worker:
     runs-on: ubuntu-latest
     concurrency:
-      group: us-market-worker
+      group: islaritos-worker-state
       cancel-in-progress: false
 
     steps:
@@ -36,7 +26,7 @@ jobs:
 
       - name: Ejecutar ciclo del worker
         env:
-          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY || secrets.TWELVE_DATA_KEY }}
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
           ALPACA_PAPER: ${{ secrets.ALPACA_PAPER || 'true' }}

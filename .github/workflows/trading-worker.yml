@@ -1,8 +1,8 @@
 name: Trading Islaritos Worker
 
 on:
-  schedule:
-    - cron: '0,30 14-21 * * 1-5'
+  # Programación desactivada: 'IslaritosFinantials Smart US Schedule Worker' (hourly-worker.yml)
+  # es el único worker programado. Ejecutar varios a la vez duplicaba órdenes y provocaba conflictos al subir el estado.
   workflow_dispatch: {}
 
 permissions:
@@ -11,6 +11,9 @@ permissions:
 jobs:
   run-worker:
     runs-on: ubuntu-latest
+    concurrency:
+      group: islaritos-worker-state
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

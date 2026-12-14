@@ -122,7 +122,7 @@ function getUsMarketClock(now = new Date()) {
   const isWeekday = !['Sat', 'Sun'].includes(weekday);
   const openMinutes = 9 * 60 + 30;
   const closeMinutes = 16 * 60;
-  const isOpen = isWeekday && totalMinutes >= openMinutes && totalMinutes <= closeMinutes;
+  const isOpen = isWeekday && totalMinutes >= openMinutes && totalMinutes < closeMinutes;
 
   return {
     label: `${parts.hour}:${parts.minute} ET`,
@@ -298,27 +298,82 @@ function evaluateBreakout(candles, cfg, contextBias = 0) {
   };
 }
 
-async function fetchCandles(symbol, history, timeframe) {
-  const tdKey = process.env.TWELVE_DATA_API_KEY;
+function getTwelveDataKey() {
+  // Los workflows han usado dos nombres distintos para el mismo secret.
+  return process.env.TWELVE_DATA_API_KEY || process.env.TWELVE_DATA_KEY || '';
+}
+
+async function fetchTwelveData(symbol, timeframe, tdKey) {
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${timeframe}&outputsize=40&timezone=UTC&apikey=${encodeURIComponent(tdKey)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Twelve Data HTTP ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data?.values) || data.values.length === 0) {
+    throw new Error(`Twelve Data sin velas (${data?.message || data?.status || 'respuesta vacía'})`);
+  }
+  return data.values.slice().reverse().map((v) => ({
+    ts: new Date(String(v.datetime).replace(' ', 'T') + 'Z').toISOString(),
+    open: Number(v.open),
+    high: Number(v.high),
+    low: Number(v.low),
+    close: Number(v.close),
+    volume: Number(v.volume || 0)
+  }));
+}
+
+async function fetchYahooCandles(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=10d&interval=1h`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) throw new Error(`Yahoo HTTP ${res.status}`);
+  const json = await res.json();
+  const result = json?.chart?.result?.[0];
+  const ts = result?.timestamp || [];
+  const q = result?.indicators?.quote?.[0] || {};
+  const candles = [];
+  for (let i = 0; i < ts.length; i++) {
+    const close = q.close?.[i];
+    if (close == null || Number.isNaN(close)) continue;
+    candles.push({
+      ts: new Date(ts[i] * 1000).toISOString(),
+      open: Number(q.open?.[i] ?? close),
+      high: Number(q.high?.[i] ?? close),
+      low: Number(q.low?.[i] ?? close),
+      close: Number(close),
+      volume: Number(q.volume?.[i] ?? 0)
+    });
+  }
+  if (!candles.length) throw new Error('Yahoo sin velas');
+  return candles.slice(-40);
+}
+
+async function fetchCandles(symbol, timeframe, warn) {
+  const tdKey = getTwelveDataKey();
   if (tdKey) {
-    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${timeframe}&outputsize=40&apikey=${encodeURIComponent(tdKey)}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.values) && data.values.length > 0) {
-        return data.values.slice().reverse().map((v) => ({
-          ts: v.datetime,
-          open: Number(v.open),
-          high: Number(v.high),
-          low: Number(v.low),
-          close: Number(v.close),
-          volume: Number(v.volume || 0)
-        }));
-      }
+    try {
+      return { candles: await fetchTwelveData(symbol, timeframe, tdKey), source: 'twelvedata' };
+    } catch (err) {
+      warn(`[DATA_WARN] ${symbol}: ${err.message}; se usa Yahoo Finance`);
     }
   }
-  const localPoints = history?.symbols?.[symbol]?.points || [];
-  return localPoints.slice(-40);
+  try {
+    return { candles: await fetchYahooCandles(symbol), source: 'yahoo' };
+  } catch (err) {
+    warn(`[DATA_ERR] ${symbol}: sin cotización (${err.message})`);
+    return { candles: [], source: 'none' };
+  }
+}
+
+function evaluateExit(position, candles, lastPrice, signal, cfg) {
+  // Solo velas posteriores a la de entrada: una vela anterior no puede activar SL/TP.
+  const after = candles.filter((c) => c.ts > (position.entryBarTs || position.openedAt));
+  for (const c of after) {
+    if (c.low <= position.stopLossPrice) return { reason: 'STOP_LOSS', price: position.stopLossPrice };
+    if (c.high >= position.takeProfitPrice) return { reason: 'TAKE_PROFIT', price: position.takeProfitPrice };
+  }
+  const barsHeld = after.length;
+  if (barsHeld >= cfg.maxBarsHold && lastPrice > 0) return { reason: `MAX_BARS_HOLD (${barsHeld} velas)`, price: lastPrice };
+  if (signal === 'SELL' && lastPrice > 0) return { reason: 'SEÑAL_BAJISTA', price: lastPrice };
+  return null;
 }
 
 async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
@@ -428,15 +483,18 @@ async function run() {
   state.quotes = state.quotes || {};
   state.contextBySymbol = state.contextBySymbol || {};
 
+  const symbolsToScan = [...new Set([...watchlist, ...positions.map((p) => p.symbol)])];
+  const candlesBySymbol = {};
   const evaluations = [];
-  for (let i = 0; i < watchlist.length; i++) {
-    const symbol = watchlist[i];
+  for (let i = 0; i < symbolsToScan.length; i++) {
+    const symbol = symbolsToScan[i];
     const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs);
     state.contextBySymbol[symbol] = ctx;
 
     appendLog('INFO', `[CONTEXT_BIAS] [${symbol}] Sesgo=${ctx.bias >= 0 ? '+' : ''}${ctx.bias.toFixed(2)} (${ctx.label}) · ${ctx.summary}`, ctx);
 
-    const candles = await fetchCandles(symbol, history, cfg.timeframe);
+    const { candles, source: dataSource } = await fetchCandles(symbol, cfg.timeframe, (msg) => appendLog('WARN', msg));
+    candlesBySymbol[symbol] = candles;
     const evalResult = evaluateBreakout(candles, cfg, ctx.bias);
     const lastCandle = candles[candles.length - 1] || {};
     const lastPrice = Number(lastCandle.close || 0);
@@ -465,6 +523,8 @@ async function run() {
       score: evalResult.score,
       contextBias: ctx.bias,
       reason: evalResult.reason,
+      dataSource,
+      lastBarTs: lastCandle.ts || null,
       updatedAt: now.toISOString()
     };
 
@@ -475,9 +535,12 @@ async function run() {
       };
     }
 
-    if (lastPrice > 0) {
+    // Guardar solo velas nuevas (antes se añadía la misma vela en cada ejecución).
+    const pts = history.symbols[symbol].points;
+    const lastStoredTs = pts.length ? pts[pts.length - 1].ts : '';
+    if (lastPrice > 0 && lastCandle.ts && lastCandle.ts > lastStoredTs) {
       history.symbols[symbol].points.push({
-        ts: now.toISOString(),
+        ts: lastCandle.ts,
         open: lastCandle.open ?? lastPrice,
         high: lastCandle.high ?? lastPrice,
         low: lastCandle.low ?? lastPrice,
@@ -493,22 +556,73 @@ async function run() {
 
     evaluations.push({ symbol, lastPrice, ...evalResult });
 
-    if (process.env.TWELVE_DATA_API_KEY && (i + 1) % 7 === 0 && i + 1 < watchlist.length) {
+    if (getTwelveDataKey() && (i + 1) % 7 === 0 && i + 1 < symbolsToScan.length) {
       await new Promise((r) => setTimeout(r, 65000));
     }
   }
 
-  const actionable = evaluations.filter((e) => e.signal !== 'HOLD' && e.lastPrice > 0).sort((a, b) => b.score - a.score);
   const alpacaHeaders = buildAlpacaHeaders();
   const alpacaBaseUrl = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
   const actionsTaken = [];
+  if (!Array.isArray(ledger.trades)) ledger.trades = [];
+
+  const sendAlpacaOrder = async (symbol, qty, side) => {
+    if (!alpacaHeaders) return;
+    try {
+      const res = await fetch(`${alpacaBaseUrl}/v2/orders`, {
+        method: 'POST',
+        headers: alpacaHeaders,
+        body: JSON.stringify({ symbol, qty: String(qty), side, type: 'market', time_in_force: 'day' })
+      });
+      if (!res.ok) appendLog('WARN', `[ALPACA_ORDER_ERR] ${side} ${symbol}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+    } catch (err) {
+      appendLog('WARN', `[ALPACA_ORDER_ERR] ${side} ${symbol}: ${err.message}`);
+    }
+  };
+
+  // --- Cierre de posiciones (antes no existía: las posiciones no se cerraban nunca) ---
+  const evalBySymbol = Object.fromEntries(evaluations.map((e) => [e.symbol, e]));
+  for (let i = positions.length - 1; i >= 0; i--) {
+    const pos = positions[i];
+    const ev = evalBySymbol[pos.symbol];
+    if (!ev) continue;
+    const exit = evaluateExit(pos, candlesBySymbol[pos.symbol] || [], ev.lastPrice, ev.signal, cfg);
+    if (!exit) continue;
+
+    const exitPrice = Number(exit.price);
+    const proceeds = Number((pos.qty * exitPrice).toFixed(2));
+    const pnl = Number((proceeds - pos.notional).toFixed(2));
+    await sendAlpacaOrder(pos.symbol, pos.qty, 'sell');
+
+    availableCash = Number((availableCash + proceeds).toFixed(2));
+    positions.splice(i, 1);
+    const closed = { ...pos, closedAt: now.toISOString(), exitPrice, exitReason: exit.reason, pnl, pnlPct: Number(((pnl / pos.notional) * 100).toFixed(2)) };
+    ledger.trades.push(closed);
+
+    const stats = history.symbols[pos.symbol]?.stats;
+    if (stats) {
+      if (pnl >= 0) stats.wins += 1; else stats.losses += 1;
+      stats.totalNetPnl = Number((stats.totalNetPnl + pnl).toFixed(2));
+    }
+    history.symbols[pos.symbol]?.events.push({ type: 'CLOSE', ts: now.toISOString(), qty: pos.qty, exitPrice, reason: exit.reason, pnl });
+    actionsTaken.push(`Venta de ${pos.qty} acc. de ${pos.symbol} a ${exitPrice} (${exit.reason}, ${pnl >= 0 ? '+' : ''}${pnl})`);
+    appendLog('INFO', `[TRADE_CLOSE] ${pos.symbol}: ${pos.qty} acc. @ ${exitPrice} · ${exit.reason} · PnL ${pnl >= 0 ? '+' : ''}${pnl} · caja ${availableCash}`, closed);
+  }
+
+  // --- Entradas: solo compras (cuenta de contado, sin cortos) y una posición por empresa ---
+  const heldSymbols = new Set(positions.map((p) => p.symbol));
+  const actionable = evaluations
+    .filter((e) => e.signal === 'BUY' && e.lastPrice > 0 && !heldSymbols.has(e.symbol) && watchlist.includes(e.symbol))
+    .sort((a, b) => b.score - a.score);
 
   for (const cand of actionable) {
     if (positions.length >= cfg.maxConcurrent) break;
     const unitPrice = cand.lastPrice;
     const maxBudgetForTrade = Math.max(cfg.minNotional, availableCash * cfg.maxPositionCashPct);
     const allowedCash = Math.min(availableCash, maxBudgetForTrade);
-    const qty = cfg.allowSingleShareIfAffordable ? Math.max(1, Math.floor(allowedCash / unitPrice)) : 0;
+    let qty = Math.floor(allowedCash / unitPrice);
+    // Permitir 1 acción si el presupuesto no llega pero la caja sí.
+    if (qty < 1 && cfg.allowSingleShareIfAffordable && unitPrice <= availableCash) qty = 1;
     const notional = Number((qty * unitPrice).toFixed(2));
     if (qty < 1 || notional > availableCash || notional < cfg.minNotional) continue;
 
@@ -516,9 +630,10 @@ async function run() {
       id: `TI-${Date.now()}-${cand.symbol}`,
       openedAt: now.toISOString(),
       symbol: cand.symbol,
-      side: cand.signal,
+      side: 'BUY',
       qty,
       entryPrice: unitPrice,
+      entryBarTs: state.quotes[cand.symbol]?.lastBarTs || now.toISOString(),
       notional,
       riskProfile: cfg.profile,
       stopLossPrice: Number((unitPrice * (1 - cfg.stopLossPct / 100)).toFixed(2)),
@@ -529,33 +644,17 @@ async function run() {
       independentEvaluation: true
     };
 
-    if (alpacaHeaders) {
-      try {
-        await fetch(`${alpacaBaseUrl}/v2/orders`, {
-          method: 'POST',
-          headers: alpacaHeaders,
-          body: JSON.stringify({
-            symbol: cand.symbol,
-            qty: String(qty),
-            side: cand.signal === 'BUY' ? 'buy' : 'sell',
-            type: 'market',
-            time_in_force: 'day'
-          })
-        });
-      } catch (err) {
-        appendLog('WARN', `[ALPACA_ORDER_ERR] ${cand.symbol}: ${err.message}`);
-      }
-    }
+    await sendAlpacaOrder(cand.symbol, qty, 'buy');
 
     availableCash = Number((availableCash - notional).toFixed(2));
     positions.push(trade);
-    ledger.trades.push(trade);
-    actionsTaken.push(`${cand.signal === 'BUY' ? 'Compra' : 'Venta'} de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
-    history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: cand.signal, qty, entryPrice: unitPrice });
+    heldSymbols.add(cand.symbol);
+    actionsTaken.push(`Compra de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
+    history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: 'BUY', qty, entryPrice: unitPrice });
 
     appendLog(
       'INFO',
-      `[TRADE_OPEN] ${cand.signal} en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, SL -${cfg.stopLossPct}%, TP +${cfg.takeProfitPct}%, perfil ${cfg.profile}, caja restante ${availableCash}€)`,
+      `[TRADE_OPEN] BUY en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, SL -${cfg.stopLossPct}%, TP +${cfg.takeProfitPct}%, perfil ${cfg.profile}, caja restante ${availableCash}€)`,
       trade
     );
   }

@@ -1613,7 +1613,7 @@
     async function fetchJsonSilent(url) {
       try {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 1800);
+        const t = setTimeout(() => ctrl.abort(), 10000);
         const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
         clearTimeout(t);
         if (!r.ok) return null;
@@ -1653,7 +1653,8 @@
       document.getElementById('w-equity').textContent = `${equity.toFixed(2)} €`;
       document.getElementById('w-net-pnl').textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
       document.getElementById('w-return').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${((netPnl / 1000) * 100).toFixed(2)} %`;
-      document.getElementById('w-pos-count').textContent = `${positions.length} / ${trades.length}`;
+      const closedTrades = trades.filter((t) => t.closedAt);
+      document.getElementById('w-pos-count').textContent = `${positions.length} / ${closedTrades.length}`;
       document.getElementById('w-pos-sub').textContent = `En juego: ${invested.toFixed(2)} € (${totalQty} acc.)`;
       document.getElementById('w-last-read').textContent = state.updatedAt ? new Date(state.updatedAt).toISOString().slice(11, 19) + ' UTC' : '--:-- UTC';
       document.getElementById('w-last-sig').textContent = `Perfil: ${riskCfg.profileLabel}`;
@@ -1749,17 +1750,18 @@
         </tr>
       `).join('');
 
-      if (trades.length > 0) {
-        document.getElementById('closed-trades-meta').textContent = `Operaciones registradas: ${trades.length}`;
-        document.getElementById('closed-trades-tbody').innerHTML = trades.slice().reverse().map((t) => `
+      if (closedTrades.length > 0) {
+        const totalPnl = closedTrades.reduce((acc, t) => acc + Number(t.pnl || 0), 0);
+        document.getElementById('closed-trades-meta').textContent = `Operaciones cerradas: ${closedTrades.length} · PnL acumulado: ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}`;
+        document.getElementById('closed-trades-tbody').innerHTML = closedTrades.slice().reverse().map((t) => `
           <tr>
-            <td>${new Date(t.openedAt).toLocaleString('es-ES')}</td>
+            <td>${new Date(t.closedAt).toLocaleString('es-ES')}</td>
             <td><strong>${t.symbol}</strong></td>
             <td>${t.side}</td>
             <td>${t.qty}</td>
             <td>${Number(t.entryPrice).toFixed(2)} €</td>
             <td>${Number(t.notional).toFixed(2)} €</td>
-            <td>${t.reason || 'Operación ejecutada'}</td>
+            <td class="${Number(t.pnl) >= 0 ? 'pos-txt' : 'neg-txt'}">${t.exitReason || 'Cerrada'} · salida ${Number(t.exitPrice).toFixed(2)} · PnL ${Number(t.pnl) >= 0 ? '+' : ''}${Number(t.pnl).toFixed(2)} (${Number(t.pnlPct || 0).toFixed(2)} %)</td>
           </tr>
         `).join('');
       }

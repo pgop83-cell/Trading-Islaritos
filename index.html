@@ -1058,7 +1058,7 @@
           <div class="box-meta">Rango acotado: -1.50 a +1.50</div>
         </div>
         <p style="color:var(--muted); font-size:0.84rem; margin-top:0;">
-          Pincha en cualquier enlace de la última columna para abrir la noticia o fuente concreta que justifica la puntuación.
+          Combina titulares de Yahoo Finance, Google News y Finnhub, compras/ventas de directivos (formularios 4 de la SEC) y cambios en las recomendaciones de analistas. Pincha en cualquier enlace para abrir la fuente concreta.
         </p>
         <div class="table-wrap">
           <table>
@@ -1873,23 +1873,32 @@
         `).join('');
       }
 
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const TYPE_LABEL = { NEWS: 'Prensa', INSIDER: 'Insider', ANALYST: 'Analistas' };
       document.getElementById('insiders-tbody').innerHTML = symbols.map((sym) => {
         const ctx = (state.contextBySymbol || {})[sym] || {
           bias: 0, label: 'NEUTRAL', summary: 'Sin noticias clave ni movimientos recientes de insiders', evidence: []
         };
-        const linksHtml = (ctx.evidence && ctx.evidence.length)
-          ? ctx.evidence.map((ev) => ev.url
-              ? `<div><a class="news-link" href="${ev.url}" target="_blank" rel="noopener noreferrer">↗ ${ev.title || ev.source}</a></div>`
-              : `<div style="color:var(--muted);">${ev.title || ev.source}</div>`
+        const ev = Array.isArray(ctx.evidence) ? ctx.evidence : [];
+        const reasonsHtml = ev.length
+          ? `<div style="margin-top:6px;">${ev.map((e) => `<div style="margin-bottom:3px;"><span class="bias-pill ${e.impact > 0 ? 'pos' : e.impact < 0 ? 'neg' : 'neu'}" style="cursor:default;">${TYPE_LABEL[e.type] || e.type} ${formatBias(e.impact)}</span> ${esc(e.reason)}</div>`).join('')}</div>`
+          : '';
+        const linksHtml = ev.length
+          ? ev.map((e) => e.url
+              ? `<div><a class="news-link" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(e.title || e.source)}</a> <span style="color:var(--muted); font-size:0.75rem;">${esc(e.source || '')}${e.publishedAt ? ' · ' + new Date(e.publishedAt).toLocaleDateString('es-ES') : ''}</span></div>`
+              : `<div style="color:var(--muted);">${esc(e.title || e.source)}</div>`
             ).join('')
           : '<span style="color:var(--muted);">—</span>';
+        const consulted = Array.isArray(ctx.sources) && ctx.sources.length
+          ? `<div style="color:var(--muted); font-size:0.74rem; margin-top:6px;">Fuentes consultadas: ${esc(ctx.sources.join(', '))}${ctx.headlinesScanned != null ? ` · ${ctx.headlinesScanned} titulares revisados` : ''}${ctx.updatedAt ? ` · ${new Date(ctx.updatedAt).toLocaleString('es-ES')}` : ''}</div>`
+          : '';
         return `
           <tr data-symbol="${sym}">
             <td><strong>${sym}</strong></td>
             <td><span class="bias-pill ${biasClass(ctx.bias)}">${formatBias(ctx.bias)}</span></td>
-            <td>${ctx.label || 'NEUTRAL'}</td>
-            <td>${ctx.summary || 'Sin datos'}</td>
-            <td>${linksHtml}</td>
+            <td>${esc(ctx.label || 'NEUTRAL')}</td>
+            <td>${esc(ctx.summary || 'Sin datos')}${reasonsHtml}</td>
+            <td>${linksHtml}${consulted}</td>
           </tr>
         `;
       }).join('');

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { evaluateMarketContext } from './context.js';
 
 const DEFAULT_WATCHLIST = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
@@ -54,15 +55,6 @@ export const RISK_PROFILES = {
     takeProfitPct: 10.0
   }
 };
-
-const BULLISH_KEYWORDS = [
-  'upgrade', 'outperform', 'beat', 'raises guidance', 'record revenue',
-  'contract win', 'buyback', 'partnership', 'surge', 'strong demand'
-];
-const BEARISH_KEYWORDS = [
-  'downgrade', 'underperform', 'miss', 'cuts guidance', 'investigation',
-  'sec probe', 'antitrust', 'lawsuit', 'recall', 'delay', 'slump'
-];
 
 const BASE_PATHS = {
   market: 'US_NYSE',
@@ -162,97 +154,6 @@ function calcEma(values, period = 21) {
     ema = values[i] * k + ema * (1 - k);
   }
   return Number(ema.toFixed(2));
-}
-
-async function evaluateMarketContext(symbol, previousContext, cacheTtlMs) {
-  const nowMs = Date.now();
-  if (
-    previousContext &&
-    previousContext.updatedAt &&
-    nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs
-  ) {
-    return previousContext;
-  }
-
-  let bias = 0;
-  const evidence = [];
-
-  try {
-    const newsUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&newsCount=6`;
-    const res = await fetch(newsUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    if (res.ok) {
-      const data = await res.json();
-      const newsItems = Array.isArray(data.news) ? data.news : [];
-      for (const item of newsItems) {
-        const title = String(item.title || '').trim();
-        const lower = title.toLowerCase();
-        const url = item.link || item.url || '';
-        const publisher = item.publisher || 'Yahoo Finance';
-
-        const bullKw = BULLISH_KEYWORDS.find((k) => lower.includes(k));
-        const bearKw = BEARISH_KEYWORDS.find((k) => lower.includes(k));
-
-        if (bullKw && !bearKw) {
-          bias += 0.2;
-          evidence.push({ type: 'NEWS', impact: 0.2, reason: `Titular alcista (${bullKw})`, title, source: publisher, url });
-        } else if (bearKw && !bullKw) {
-          bias -= 0.25;
-          evidence.push({ type: 'NEWS', impact: -0.25, reason: `Titular de cautela (${bearKw})`, title, source: publisher, url });
-        }
-      }
-    }
-  } catch {}
-
-  const finnhubKey = process.env.FINNHUB_API_KEY;
-  if (finnhubKey) {
-    try {
-      const fromDate = new Date(nowMs - 30 * 86400000).toISOString().slice(0, 10);
-      const url = `https://finnhub.io/api/v1/stock/insider-transactions?symbol=${encodeURIComponent(symbol)}&from=${fromDate}&token=${encodeURIComponent(finnhubKey)}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const json = await res.json();
-        const txs = Array.isArray(json.data) ? json.data : [];
-        const buyers = new Set(txs.filter((t) => t.transactionCode === 'P').map((t) => t.name).filter(Boolean));
-        const sellers = new Set(txs.filter((t) => t.transactionCode === 'S').map((t) => t.name).filter(Boolean));
-
-        if (buyers.size >= 3) {
-          bias += 0.6;
-          evidence.push({
-            type: 'INSIDER', impact: 0.6,
-            reason: `Cluster buying: ${buyers.size} insiders comprando (Form 4)`,
-            title: `Compras abiertas de ${[...buyers].slice(0, 3).join(', ')}`,
-            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
-          });
-        } else if (buyers.size >= 1) {
-          bias += 0.35;
-          evidence.push({
-            type: 'INSIDER', impact: 0.35,
-            reason: `Compra directa de ${buyers.size} insider(s) en 30d`,
-            title: `Compra abierta (P) de ${[...buyers][0]}`,
-            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
-          });
-        }
-
-        if (sellers.size >= 3) {
-          bias -= 0.55;
-          evidence.push({
-            type: 'INSIDER', impact: -0.55,
-            reason: `Cluster selling: ${sellers.size} insiders vendiendo en 30d`,
-            title: `Ventas recientes de ${[...sellers].slice(0, 3).join(', ')}`,
-            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
-          });
-        }
-      }
-    } catch {}
-  }
-
-  const clamped = Number(Math.max(-1.5, Math.min(1.5, bias)).toFixed(2));
-  const label = clamped >= 0.35 ? 'ALCISTA' : clamped <= -0.35 ? 'CAUTELA / BAJISTA' : 'NEUTRAL';
-  const summary = evidence.length > 0
-    ? evidence.map((e) => `${e.impact >= 0 ? '+' : ''}${e.impact.toFixed(2)} ${e.reason}`).join(' · ')
-    : 'Sin noticias clave ni movimientos recientes de insiders';
-
-  return { symbol, bias: clamped, label, summary, evidence: evidence.slice(0, 5), updatedAt: new Date(nowMs).toISOString() };
 }
 
 function evaluateBreakout(candles, cfg, contextBias = 0) {
@@ -488,7 +389,8 @@ async function run() {
   const evaluations = [];
   for (let i = 0; i < symbolsToScan.length; i++) {
     const symbol = symbolsToScan[i];
-    const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs);
+    const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs, { companyName: COMPANY_NAMES[symbol] });
+    if (ctx.sourcesFailed?.length && ctx !== state.contextBySymbol[symbol]) appendLog('WARN', `[CONTEXT_SRC_WARN] [${symbol}] ${ctx.sourcesFailed.join(' | ')}`);
     state.contextBySymbol[symbol] = ctx;
 
     appendLog('INFO', `[CONTEXT_BIAS] [${symbol}] Sesgo=${ctx.bias >= 0 ? '+' : ''}${ctx.bias.toFixed(2)} (${ctx.label}) · ${ctx.summary}`, ctx);

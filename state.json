@@ -35,23 +35,15 @@
     "AAPL": {
       "symbol": "AAPL",
       "name": "Apple Inc.",
-      "price": 331.455,
-      "open": 332.265,
-      "high": 333.035,
-      "low": 331.285,
-      "volume": 277716,
+      "price": 332.02,
+      "open": 331.615,
+      "high": 332.29,
+      "low": 331.31,
+      "volume": 64892,
       "tramoMin": 331.29,
       "tramoMax": 341.82,
-      "ema21": 339.27,
+      "ema21": 338.6,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 348.01001,
-          "high": 348.54001,
-          "low": 347.98001,
-          "close": 348.26999,
-          "volume": 2357709
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 348.26999,
@@ -329,39 +321,39 @@
           "open": 332.265,
           "high": 333.035,
           "low": 331.285,
-          "close": 331.455,
-          "volume": 277716
+          "close": 331.585,
+          "volume": 280804
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 331.615,
+          "high": 332.29,
+          "low": 331.31,
+          "close": 332.02,
+          "volume": 64892
         }
       ],
-      "changePct": -0.23,
-      "signal": "SELL",
-      "score": 2.295,
-      "contextBias": -0.5,
-      "reason": "Ruptura bajista 2v (-0.16% vs mín 331.97) · Umbral 0.80 · Sesgo -0.50",
+      "changePct": 0.13,
+      "signal": "HOLD",
+      "score": 0,
+      "contextBias": -0.65,
+      "reason": "NO OPERAR · Dentro del rango 2v [331.29..334.06] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "MSFT": {
       "symbol": "MSFT",
       "name": "Microsoft Corp.",
-      "price": 428.97,
-      "open": 431.855,
-      "high": 432,
-      "low": 428.61,
-      "volume": 82172,
-      "tramoMin": 428.61,
+      "price": 429.05,
+      "open": 429.36,
+      "high": 429.59,
+      "low": 428.175,
+      "volume": 31921,
+      "tramoMin": 428.18,
       "tramoMax": 443.25,
-      "ema21": 440.85,
+      "ema21": 439.75,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 452.075012,
-          "high": 455.53,
-          "low": 451.19,
-          "close": 455.44501,
-          "volume": 15013048
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 455.44501,
@@ -639,39 +631,39 @@
           "open": 431.855,
           "high": 432,
           "low": 428.61,
-          "close": 428.97,
-          "volume": 82172
+          "close": 429.3,
+          "volume": 84920
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 429.36,
+          "high": 429.59,
+          "low": 428.175,
+          "close": 429.05,
+          "volume": 31921
         }
       ],
-      "changePct": -0.66,
-      "signal": "SELL",
-      "score": 5.355,
-      "contextBias": 0,
-      "reason": "Ruptura bajista 2v (-0.47% vs mín 430.99) · Umbral 0.80 · Sesgo +0.00",
+      "changePct": -0.06,
+      "signal": "HOLD",
+      "score": 0,
+      "contextBias": 0.02,
+      "reason": "NO OPERAR · Dentro del rango 2v [428.61..432.95] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "NVDA": {
       "symbol": "NVDA",
       "name": "NVIDIA Corp.",
-      "price": 125.425,
-      "open": 126.15,
-      "high": 126.475,
-      "low": 125.255,
-      "volume": 613253,
+      "price": 125,
+      "open": 125.46,
+      "high": 125.49,
+      "low": 124.87,
+      "volume": 217001,
       "tramoMin": 124.67,
       "tramoMax": 129.66,
-      "ema21": 127.27,
+      "ema21": 127.07,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 129.24001,
-          "high": 130.42,
-          "low": 129.10001,
-          "close": 130.024994,
-          "volume": 23170067
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 130.024994,
@@ -949,39 +941,39 @@
           "open": 126.15,
           "high": 126.475,
           "low": 125.255,
-          "close": 125.425,
-          "volume": 613253
+          "close": 125.47,
+          "volume": 624057
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 125.46,
+          "high": 125.49,
+          "low": 124.87,
+          "close": 125,
+          "volume": 217001
         }
       ],
-      "changePct": -0.56,
-      "signal": "HOLD",
-      "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [124.67..126.38] · Perfil Moderado",
+      "changePct": -0.37,
+      "signal": "SELL",
+      "score": 2.644,
+      "contextBias": -0.6,
+      "reason": "Ruptura bajista 2v (-0.17% vs mín 125.21) · Umbral 0.80 · Sesgo -0.60",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "AMZN": {
       "symbol": "AMZN",
       "name": "Amazon.com Inc.",
-      "price": 253.61,
-      "open": 253.81,
-      "high": 254.99,
-      "low": 253.09,
-      "volume": 145202,
+      "price": 254.075,
+      "open": 253.785,
+      "high": 254.1,
+      "low": 253.49,
+      "volume": 69100,
       "tramoMin": 250.7,
       "tramoMax": 256.47,
-      "ema21": 253.52,
+      "ema21": 253.57,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 254.85001,
-          "high": 255.16,
-          "low": 254.22,
-          "close": 254.42,
-          "volume": 2400498
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 254.46001,
@@ -1259,39 +1251,39 @@
           "open": 253.81,
           "high": 254.99,
           "low": 253.09,
-          "close": 253.61,
-          "volume": 145202
+          "close": 253.68,
+          "volume": 153333
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 253.785,
+          "high": 254.1,
+          "low": 253.49,
+          "close": 254.075,
+          "volume": 69100
         }
       ],
-      "changePct": -0.07,
+      "changePct": 0.16,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [250.70..254.69] · Perfil Moderado",
+      "contextBias": -0.45,
+      "reason": "NO OPERAR · Dentro del rango 2v [253.09..254.99] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "GOOGL": {
       "symbol": "GOOGL",
       "name": "Alphabet Inc.",
-      "price": 268,
-      "open": 268.12,
-      "high": 268.86,
-      "low": 267.69,
-      "volume": 79861,
-      "tramoMin": 265.16,
+      "price": 267.72,
+      "open": 268.09,
+      "high": 268.09,
+      "low": 267.35,
+      "volume": 35170,
+      "tramoMin": 266.85,
       "tramoMax": 275.21,
-      "ema21": 271.78,
+      "ema21": 271.42,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 288.25,
-          "high": 288.82001,
-          "low": 287.67999,
-          "close": 287.83499,
-          "volume": 1877051
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 287.84,
@@ -1569,39 +1561,39 @@
           "open": 268.12,
           "high": 268.86,
           "low": 267.69,
-          "close": 268,
-          "volume": 79861
+          "close": 268.09,
+          "volume": 82035
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 268.09,
+          "high": 268.09,
+          "low": 267.35,
+          "close": 267.72,
+          "volume": 35170
         }
       ],
-      "changePct": -0.02,
+      "changePct": -0.14,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [268.00..270.17] · Perfil Moderado",
+      "contextBias": 0.15,
+      "reason": "NO OPERAR · Dentro del rango 2v [267.69..269.87] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "META": {
       "symbol": "META",
       "name": "Meta Platforms",
-      "price": 662.43,
-      "open": 661.61,
-      "high": 663.215,
-      "low": 660.2,
-      "volume": 51261,
+      "price": 661.355,
+      "open": 662.69,
+      "high": 662.69,
+      "low": 660.27,
+      "volume": 16889,
       "tramoMin": 657.2,
       "tramoMax": 692.49,
-      "ema21": 666.45,
+      "ema21": 665.97,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 650.54498,
-          "high": 652.73999,
-          "low": 649.94,
-          "close": 650.085022,
-          "volume": 1078841
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 650.059998,
@@ -1879,39 +1871,39 @@
           "open": 661.61,
           "high": 663.215,
           "low": 660.2,
-          "close": 662.43,
-          "volume": 51261
+          "close": 662.45,
+          "volume": 52760
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 662.69,
+          "high": 662.69,
+          "low": 660.27,
+          "close": 661.355,
+          "volume": 16889
         }
       ],
-      "changePct": 0.16,
+      "changePct": -0.17,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": -0.25,
-      "reason": "NO OPERAR · Dentro del rango 2v [657.20..665.28] · Perfil Moderado",
+      "contextBias": -0.33,
+      "reason": "NO OPERAR · Dentro del rango 2v [660.20..665.28] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "TSLA": {
       "symbol": "TSLA",
       "name": "Tesla Inc.",
-      "price": 363.75,
-      "open": 364.96,
-      "high": 366.89,
-      "low": 362.8,
-      "volume": 112143,
+      "price": 364.445,
+      "open": 364.155,
+      "high": 365.24,
+      "low": 363.48,
+      "volume": 33971,
       "tramoMin": 343.6,
       "tramoMax": 370.6,
-      "ema21": 356.63,
+      "ema21": 357.36,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 366.17859,
-          "high": 370.89999,
-          "low": 365.64001,
-          "close": 370.20001,
-          "volume": 61566482
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 370.23001,
@@ -2189,39 +2181,39 @@
           "open": 364.96,
           "high": 366.89,
           "low": 362.8,
-          "close": 363.75,
-          "volume": 112143
+          "close": 364.11,
+          "volume": 115935
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 364.155,
+          "high": 365.24,
+          "low": 363.48,
+          "close": 364.445,
+          "volume": 33971
         }
       ],
-      "changePct": -0.32,
+      "changePct": 0.09,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [361.41..368.00] · Perfil Moderado",
+      "reason": "NO OPERAR · Dentro del rango 2v [362.80..368.00] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "JPM": {
       "symbol": "JPM",
       "name": "JPMorgan Chase",
-      "price": 295.51,
-      "open": 296.41,
-      "high": 296.755,
-      "low": 295.205,
-      "volume": 81951,
+      "price": 294.98,
+      "open": 295.52,
+      "high": 295.68,
+      "low": 294.745,
+      "volume": 35204,
       "tramoMin": 292.89,
-      "tramoMax": 307.18,
-      "ema21": 301.84,
+      "tramoMax": 306.59,
+      "ema21": 301.2,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 313.79501,
-          "high": 314.67001,
-          "low": 313.5,
-          "close": 314.57999,
-          "volume": 469454
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 314.56,
@@ -2501,37 +2493,37 @@
           "low": 295.205,
           "close": 295.51,
           "volume": 81951
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 295.52,
+          "high": 295.68,
+          "low": 294.745,
+          "close": 294.98,
+          "volume": 35204
         }
       ],
-      "changePct": -0.29,
+      "changePct": -0.18,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [292.89..296.38] · Perfil Moderado",
+      "contextBias": 0.3,
+      "reason": "NO OPERAR · Dentro del rango 2v [294.74..296.75] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "V": {
       "symbol": "V",
       "name": "Visa Inc.",
-      "price": 430.2,
-      "open": 430.475,
-      "high": 431.03,
-      "low": 429.79,
-      "volume": 82372,
+      "price": 429.39,
+      "open": 430.22,
+      "high": 430.22,
+      "low": 429.34,
+      "volume": 16893,
       "tramoMin": 428.33,
-      "tramoMax": 434.08,
-      "ema21": 431.43,
+      "tramoMax": 432.71,
+      "ema21": 431.23,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 434.12,
-          "high": 434.42001,
-          "low": 433.60999,
-          "close": 433.73001,
-          "volume": 369936
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 433.67999,
@@ -2811,37 +2803,37 @@
           "low": 429.79,
           "close": 430.2,
           "volume": 82372
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 430.22,
+          "high": 430.22,
+          "low": 429.34,
+          "close": 429.39,
+          "volume": 16893
         }
       ],
-      "changePct": -0.06,
-      "signal": "HOLD",
-      "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [428.41..431.08] · Perfil Moderado",
+      "changePct": -0.19,
+      "signal": "SELL",
+      "score": 1.643,
+      "contextBias": -0.45,
+      "reason": "Ruptura bajista 2v (-0.09% vs mín 429.79) · Umbral 0.80 · Sesgo -0.45",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "XOM": {
       "symbol": "XOM",
       "name": "Exxon Mobil",
-      "price": 151.455,
-      "open": 151.405,
-      "high": 151.545,
-      "low": 151.125,
-      "volume": 87479,
+      "price": 151.44,
+      "open": 151.485,
+      "high": 151.56,
+      "low": 151.26,
+      "volume": 33521,
       "tramoMin": 150.72,
       "tramoMax": 154.32,
-      "ema21": 155.01,
+      "ema21": 154.68,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 162.8,
-          "high": 162.93,
-          "low": 162.14999,
-          "close": 162.42999,
-          "volume": 890966
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 162.50999,
@@ -3121,37 +3113,37 @@
           "low": 151.125,
           "close": 151.455,
           "volume": 87479
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 151.485,
+          "high": 151.56,
+          "low": 151.26,
+          "close": 151.44,
+          "volume": 33521
         }
       ],
-      "changePct": 0.05,
+      "changePct": -0.01,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [151.36..152.07] · Perfil Moderado",
+      "contextBias": -0.6,
+      "reason": "NO OPERAR · Dentro del rango 2v [151.13..152.07] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "SPY": {
       "symbol": "SPY",
       "name": "S&P 500 ETF",
-      "price": 700.8,
-      "open": 701.75,
-      "high": 702.65,
-      "low": 699.98,
-      "volume": 150687,
+      "price": 700.1,
+      "open": 700.8,
+      "high": 700.85,
+      "low": 699.91,
+      "volume": 78710,
       "tramoMin": 699.26,
       "tramoMax": 711.58,
-      "ema21": 707.68,
+      "ema21": 706.98,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 719.62,
-          "high": 720.48999,
-          "low": 718.91998,
-          "close": 719.89001,
-          "volume": 4366182
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 719.88,
@@ -3431,37 +3423,37 @@
           "low": 699.98,
           "close": 700.8,
           "volume": 150687
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 700.8,
+          "high": 700.85,
+          "low": 699.91,
+          "close": 700.1,
+          "volume": 78710
         }
       ],
-      "changePct": -0.14,
+      "changePct": -0.1,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [699.26..703.88] · Perfil Moderado",
+      "contextBias": -0.1,
+      "reason": "NO OPERAR · Dentro del rango 2v [699.98..703.88] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "QQQ": {
       "symbol": "QQQ",
       "name": "Nasdaq 100 ETF",
-      "price": 636.36,
-      "open": 637.1,
-      "high": 638.3,
-      "low": 635.215,
-      "volume": 44640,
+      "price": 635.37,
+      "open": 636.34,
+      "high": 636.42,
+      "low": 635.24,
+      "volume": 23638,
       "tramoMin": 634.38,
       "tramoMax": 650.04,
-      "ema21": 640.61,
+      "ema21": 640.13,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 642.42999,
-          "high": 643.6377,
-          "low": 641.37,
-          "close": 643.064209,
-          "volume": 3046781
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 643,
@@ -3741,37 +3733,37 @@
           "low": 635.215,
           "close": 636.36,
           "volume": 44640
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 636.34,
+          "high": 636.42,
+          "low": 635.24,
+          "close": 635.37,
+          "volume": 23638
         }
       ],
-      "changePct": -0.11,
+      "changePct": -0.16,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [634.38..639.69] · Perfil Moderado",
+      "contextBias": -0.38,
+      "reason": "NO OPERAR · Dentro del rango 2v [635.22..639.69] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "AMD": {
       "symbol": "AMD",
       "name": "AMD Inc.",
-      "price": 413.77,
-      "open": 413.74,
-      "high": 416.33,
-      "low": 412.35,
-      "volume": 32198,
-      "tramoMin": 411.8,
+      "price": 413.52,
+      "open": 413.72,
+      "high": 413.93,
+      "low": 412.735,
+      "volume": 16348,
+      "tramoMin": 412.35,
       "tramoMax": 438.83,
-      "ema21": 419.69,
+      "ema21": 419.15,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 428.76001,
-          "high": 428.92999,
-          "low": 424.25,
-          "close": 427.23001,
-          "volume": 2296348
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 427.14001,
@@ -4051,37 +4043,37 @@
           "low": 412.35,
           "close": 413.77,
           "volume": 32198
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 413.72,
+          "high": 413.93,
+          "low": 412.735,
+          "close": 413.52,
+          "volume": 16348
         }
       ],
-      "changePct": -0.01,
+      "changePct": -0.06,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [413.08..419.06] · Perfil Moderado",
+      "contextBias": -0.25,
+      "reason": "NO OPERAR · Dentro del rango 2v [412.35..419.06] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "NFLX": {
       "symbol": "NFLX",
       "name": "Netflix Inc.",
-      "price": 59.36,
-      "open": 59.385,
-      "high": 59.48,
-      "low": 59.31,
-      "volume": 270358,
+      "price": 59.475,
+      "open": 59.38,
+      "high": 59.5,
+      "low": 59.25,
+      "volume": 132386,
       "tramoMin": 58.9,
       "tramoMax": 62.71,
-      "ema21": 60.08,
+      "ema21": 60.02,
       "recentCandles": [
-        {
-          "ts": "2026-12-07T19:30:00.000Z",
-          "open": 59.29,
-          "high": 59.63,
-          "low": 58.8314,
-          "close": 59.37,
-          "volume": 5426182
-        },
         {
           "ts": "2026-12-07T20:30:00.000Z",
           "open": 59.365,
@@ -4361,16 +4353,24 @@
           "low": 59.31,
           "close": 59.36,
           "volume": 270358
+        },
+        {
+          "ts": "2026-12-14T20:30:00.000Z",
+          "open": 59.38,
+          "high": 59.5,
+          "low": 59.25,
+          "close": 59.475,
+          "volume": 132386
         }
       ],
-      "changePct": -0.03,
+      "changePct": 0.19,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0,
-      "reason": "NO OPERAR · Dentro del rango 2v [58.90..59.47] · Perfil Moderado",
+      "contextBias": -0.13,
+      "reason": "NO OPERAR · Dentro del rango 2v [59.05..59.48] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-14T19:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "lastBarTs": "2026-12-14T20:30:00.000Z",
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     },
     "UNH": {
       "symbol": "UNH",
@@ -4378,8 +4378,8 @@
       "price": 341.47,
       "open": 341.61,
       "high": 341.62,
-      "low": 341.31,
-      "volume": 3697,
+      "low": 340.7,
+      "volume": 25910,
       "tramoMin": 337.39,
       "tramoMax": 344.63,
       "ema21": 344.68,
@@ -4668,182 +4668,783 @@
           "ts": "2026-12-14T20:30:00.000Z",
           "open": 341.61,
           "high": 341.62,
-          "low": 341.31,
+          "low": 340.7,
           "close": 341.47,
-          "volume": 3697
+          "volume": 25910
         }
       ],
       "changePct": -0.04,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0.2,
+      "contextBias": -0.2,
       "reason": "NO OPERAR · Dentro del rango 2v [340.42..343.15] · Perfil Moderado",
       "dataSource": "twelvedata",
       "lastBarTs": "2026-12-14T20:30:00.000Z",
-      "updatedAt": "2026-12-14T20:29:53.842Z"
+      "updatedAt": "2026-12-14T20:46:30.769Z"
     }
   },
   "contextBySymbol": {
     "AAPL": {
+      "schema": 2,
       "symbol": "AAPL",
-      "bias": -0.5,
+      "bias": -0.65,
       "label": "CAUTELA / BAJISTA",
-      "summary": "-0.25 Titular de cautela (delay) · -0.25 Titular de cautela (delay)",
+      "components": {
+        "news": -0.25,
+        "insiders": -0.4,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.25 (1 alcistas / 2 de cautela de 23 titulares) · Insiders -0.40 (0 compran / 3 venden)",
+      "headlinesScanned": 23,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
       "evidence": [
         {
-          "type": "NEWS",
-          "impact": -0.25,
-          "reason": "Titular de cautela (delay)",
-          "title": "Apple Reportedly Delays Release of AI Listening Features on Apple Watch",
-          "source": "MT Newswires",
-          "url": "https://finance.yahoo.com/technology/ai/articles/apple-reportedly-delays-release-ai-195359986.html"
+          "type": "INSIDER",
+          "impact": -0.4,
+          "reason": "Ventas en grupo: 3 insiders venden (30 días, 73.9 M$)",
+          "title": "Newstead Jennifer (SVP, GC and Government Affairs), Khan Sabih (COO), LEVINSON ARTHUR D (Director)",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126047716/0001140361-26-047716-index.htm"
         },
         {
           "type": "NEWS",
-          "impact": -0.25,
-          "reason": "Titular de cautela (delay)",
+          "impact": -0.2,
+          "reason": "Titular de cautela (retraso)",
+          "title": "Apple Reportedly Delays Release of AI Listening Features on Apple Watch",
+          "source": "MT Newswires",
+          "url": "https://finance.yahoo.com/technology/ai/articles/apple-reportedly-delays-release-ai-195359986.html",
+          "publishedAt": "2026-12-14T19:53:59.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (retraso)",
           "title": "Apple Delays Controversial Watch AI Listening Features Indefinitely",
           "source": "Bloomberg",
-          "url": "https://finance.yahoo.com/technology/ai/articles/apple-delays-controversial-watch-ai-185609251.html"
+          "url": "https://finance.yahoo.com/technology/ai/articles/apple-delays-controversial-watch-ai-185609251.html",
+          "publishedAt": "2026-12-14T18:56:09.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (acuerdo/alianza)",
+          "title": "Apple Signs Deal With German Offshore Wind Power Firm Windkraft",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/cc424f68-8f6f-3c9b-a77c-63f1a7322243/apple-signs-deal-with-german.html",
+          "publishedAt": "2026-12-14T18:46:15.000Z"
         }
       ],
-      "updatedAt": "2026-12-14T20:29:53.859Z"
+      "updatedAt": "2026-12-14T20:46:30.786Z"
     },
     "MSFT": {
+      "schema": 2,
       "symbol": "MSFT",
-      "bias": 0,
+      "bias": 0.02,
       "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:29:54.130Z"
-    },
-    "NVDA": {
-      "symbol": "NVDA",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:29:54.426Z"
-    },
-    "AMZN": {
-      "symbol": "AMZN",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:29:54.636Z"
-    },
-    "GOOGL": {
-      "symbol": "GOOGL",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:29:55.047Z"
-    },
-    "META": {
-      "symbol": "META",
-      "bias": -0.25,
-      "label": "NEUTRAL",
-      "summary": "-0.25 Titular de cautela (investigation)",
+      "components": {
+        "news": 0.02,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.02 (2 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
       "evidence": [
         {
           "type": "NEWS",
-          "impact": -0.25,
-          "reason": "Titular de cautela (investigation)",
-          "title": "Meta Platforms Must Keep WhatsApp Open to Rival AI Agents Pending UK Investigation, CMA Says",
-          "source": "MT Newswires",
-          "url": "https://finance.yahoo.com/technology/ai/articles/meta-platforms-must-keep-whatsapp-201155017.html"
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Oracle Faces a Brutal Year as Shares Tumble 49%, Dan Ives Sounds the Alarm",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-faces-brutal-shares-tumble-180302970.html",
+          "publishedAt": "2026-12-14T18:03:02.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (acuerdo/alianza)",
+          "title": "Apple Signs Deal With German Offshore Wind Power Firm Windkraft",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/cc424f68-8f6f-3c9b-a77c-63f1a7322243/apple-signs-deal-with-german.html",
+          "publishedAt": "2026-12-14T18:46:15.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Microsoft Stock Jumps: What's Happening?",
+          "source": "Benzinga",
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOaG9LRFo3THFDdlJRV2FDMmhjR05vMzZNNFB6RFp5UkpQN2J4emk2M2JSWUpPZVNuQUU5NW1uVmJIZTVTZncyczd1TTlJeXB1dlE2bXV2NWF0dmlVb1ppRWRzZUtPdUljc0ozQnZYR2RaQkNuYVg5cWcxaWlPbzVkLXZQOVNqc3ZaNFF4WWFHdnd5OGNMOGkwTEt1Z1ZsZWc?oc=5",
+          "publishedAt": "2026-12-08T16:34:03.000Z"
         }
       ],
-      "updatedAt": "2026-12-14T20:29:55.186Z"
+      "updatedAt": "2026-12-14T20:46:32.465Z"
+    },
+    "NVDA": {
+      "schema": 2,
+      "symbol": "NVDA",
+      "bias": -0.6,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.6,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.60 (0 alcistas / 3 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 2 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (baja precio objetivo)",
+          "title": "Nvidia Stock Just Took a 36% Price Target Cut, but Bank of America Still Sees 40% Upside. Is It a Buy?",
+          "source": "Motley Fool",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/nvidia-stock-just-took-36-195855296.html",
+          "publishedAt": "2026-12-14T19:58:55.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Nvidia Stock Hits New Lows Amid 30% Drop In 2026; Is Nvidia A Buy Now?",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/4fe27f24-4d22-367a-bfe3-731de8b055c6/nvidia-stock-hits-new-lows.html",
+          "publishedAt": "2026-12-14T19:52:22.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "APLD Stock Extends Sell-Off: Applied Digital Sues Former Executive Over Alleged Trade Secret Theft For Nscale",
+          "source": "Stocktwits",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/apld-stock-extends-sell-off-194446934.html",
+          "publishedAt": "2026-12-14T19:44:46.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:46:34.795Z"
+    },
+    "AMZN": {
+      "schema": 2,
+      "symbol": "AMZN",
+      "bias": -0.45,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.05,
+        "insiders": -0.4,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.05 (1 alcistas / 1 de cautela de 10 titulares) · Insiders -0.40 (0 compran / 7 venden)",
+      "headlinesScanned": 10,
+      "sources": [
+        "Yahoo Finance",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [
+        "Google News: HTTP 429"
+      ],
+      "evidence": [
+        {
+          "type": "INSIDER",
+          "impact": -0.4,
+          "reason": "Ventas en grupo: 7 insiders venden (30 días, 18.0 M$)",
+          "title": "Herrington Douglas J (CEO Worldwide Amazon Stores), Jassy Andrew R (President and CEO), Garman Matthew S (CEO Amazon Web Services)",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000060/0001018724-26-000060-index.htm"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Oracle Faces a Brutal Year as Shares Tumble 49%, Dan Ives Sounds the Alarm",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-faces-brutal-shares-tumble-180302970.html",
+          "publishedAt": "2026-12-14T18:03:02.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (acuerdo/alianza)",
+          "title": "Apple Signs Deal With German Offshore Wind Power Firm Windkraft",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/cc424f68-8f6f-3c9b-a77c-63f1a7322243/apple-signs-deal-with-german.html",
+          "publishedAt": "2026-12-14T18:46:15.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:46:37.302Z"
+    },
+    "GOOGL": {
+      "schema": 2,
+      "symbol": "GOOGL",
+      "bias": 0.15,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.15,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.15 (1 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 2 venden)",
+      "headlinesScanned": 23,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (acuerdo/alianza)",
+          "title": "Apple Signs Deal With German Offshore Wind Power Firm Windkraft",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/cc424f68-8f6f-3c9b-a77c-63f1a7322243/apple-signs-deal-with-german.html",
+          "publishedAt": "2026-12-14T18:46:15.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:46:39.648Z"
+    },
+    "META": {
+      "schema": 2,
+      "symbol": "META",
+      "bias": -0.33,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.07,
+        "insiders": -0.4,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.07 (3 alcistas / 2 de cautela de 22 titulares) · Insiders -0.40 (0 compran / 4 venden)",
+      "headlinesScanned": 22,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "INSIDER",
+          "impact": -0.4,
+          "reason": "Ventas en grupo: 4 insiders venden (30 días, 14.3 M$)",
+          "title": "Olivan Javier (Chief Operating Officer), LI SUSAN J (Chief Financial Officer), Mahoney Curtis J. (Chief Legal Officer)",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/1326801/000095010326019066/0000950103-26-019066-index.htm"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (investigación)",
+          "title": "Meta Platforms Must Keep WhatsApp Open to Rival AI Agents Pending UK Investigation, CMA Says",
+          "source": "MT Newswires",
+          "url": "https://finance.yahoo.com/technology/ai/articles/meta-platforms-must-keep-whatsapp-201155017.html",
+          "publishedAt": "2026-12-14T20:11:55.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (acuerdo/alianza)",
+          "title": "RetailVolts and Infiniti Markets Announce Strategic Partnership to Redefine Issuer Intelligence",
+          "source": "ACCESS Newswire",
+          "url": "https://finance.yahoo.com/technology/ai/articles/retailvolts-infiniti-markets-announce-strategic-181700821.html",
+          "publishedAt": "2026-12-14T18:17:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Prediction: Meta Stock Could Have More Room to Run Despite Its Recent Rally",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOeEl4QXE0a3EyXzdjUnRiYkpwbFhfcU56MUUxOTNvTHpSdndLdVd3OHRGNEN5dWxiekE3dk5LYkJSX0RRZFVIVHAzT1pOTXRLUXVPNmRETFUwanpzYlp5ZHN5WlY5VG1oUndhZFJJNzlta2NpMW1LSWN4ZW5uWkpHc1M2NEN2YlV0WXc0TlNHb1dHNlZELTRuSXlxZXNpZw?oc=5",
+          "publishedAt": "2026-12-13T12:47:49.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Meta Platforms (META) Stock Sinks As Market Gains: Here's Why",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOQkYxNlV0aFM1Z3V3NFdDUXpQUUViNG1mdHptQ1hJT0sxRks4VTYzZllnNUt6b1I1V3QyWWcxVWlNQVpRNWFSbTU4VENXMGxnTFdDRGVhRlQtRTVBWDczQjRaNUNKZ2VjY2E1R05DcG5heWJyMDA3M254VTUzeEdYemtJZWpRTmJraU5LdGV5MzhiaFdhTVVPdFBQQVE?oc=5",
+          "publishedAt": "2026-12-09T21:45:05.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Meta Stock Jumps As JPMorgan Names It Among Top Internet Picks For 2027, Muse Tops EU App Store Charts",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNMGxWbDQtcFJtd1JVbE1JQTdsM0I1c29iOHFZeDJlTUxGaDR3RmxST3lyOFpEZzQ1WDF1Q3VES1l4TmRSdkdaRlNKSVJxbXEyaEVQZTNMczQzZTdHTUt4Qmc2X0NEN2JIbnNGWmM0NUJLdExLX011ZVNLajRnelBTUFpKV0pfS3owWHR1M1VRSF9ETjRya0w4YUJSNHc?oc=5",
+          "publishedAt": "2026-12-11T17:30:50.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:46:42.061Z"
     },
     "TSLA": {
+      "schema": 2,
       "symbol": "TSLA",
       "bias": 0,
       "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:29:55.365Z"
-    },
-    "JPM": {
-      "symbol": "JPM",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:00.530Z"
-    },
-    "V": {
-      "symbol": "V",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:01.074Z"
-    },
-    "XOM": {
-      "symbol": "XOM",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:01.683Z"
-    },
-    "SPY": {
-      "symbol": "SPY",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:01.927Z"
-    },
-    "QQQ": {
-      "symbol": "QQQ",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:02.270Z"
-    },
-    "AMD": {
-      "symbol": "AMD",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:02.518Z"
-    },
-    "NFLX": {
-      "symbol": "NFLX",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T20:31:02.746Z"
-    },
-    "UNH": {
-      "symbol": "UNH",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (outperform)",
+      "components": {
+        "news": 0,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.00 (2 alcistas / 2 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 1 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "SEC EDGAR",
+        "Google News"
+      ],
+      "sourcesFailed": [],
       "evidence": [
         {
           "type": "NEWS",
-          "impact": 0.2,
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Will TSLA stock recover? Tesla, Inc.'s past drops and how long the comebacks took · CapitalSnitch",
+          "source": "Howl.Link",
+          "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE1scTBQa3U3R2NoWFFUUFh2and1NzZHT1BNVzBHeHB2ZmRmS2ZYSFk3SEZ4bk5JTW5ubjRv?oc=5",
+          "publishedAt": "2026-12-14T01:09:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Tesla Soars 5% on FSD Expansion: Musk Says AI4 Cars Are “Capable of Being a Robotaxi”",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/tesla-soars-5-fsd-expansion-194657218.html",
+          "publishedAt": "2026-12-14T19:46:57.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Tesla Stocks Jump 4.44% as China Appears on Its FSD Subscription List",
+          "source": "GuruFocus.com",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/tesla-stocks-jump-4-44-174314061.html",
+          "publishedAt": "2026-12-14T17:43:14.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "TSLA Stock ‘Definitely Moving Lower’ Without SpaceX Deal, Analyst Warns — CFO Plans Share Sale, Retail Sees More Long-Term Trouble",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPcHJGSTI1aWpMVkpPd1JXQlJKSWxNQ1Z5Y0hrY0lwSU9ueFZmT2lvdFRmem9HaWgtcHJ5TUpXX1ZuU0NZQUFESGg1UnpvdjQzd1NneU9hc3ZONGxNbDdad2dsMl9mSjBjNHhfMXRpeklPcnkxNW1wYTVYa0FnYmtiTjluUFR2N1BucVlTY0h2aEdUS1ZNQUhqdGd2XzYtYzZn?oc=5",
+          "publishedAt": "2026-12-08T02:18:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:46:44.439Z"
+    },
+    "JPM": {
+      "schema": 2,
+      "symbol": "JPM",
+      "bias": 0.3,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.3,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.30 (2 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "SEC EDGAR",
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Western Digital Soars 6% as JPMorgan’s Bullish Memory Call Sparks Storage Rebound",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/western-digital-soars-6-jpmorgan-163316174.html",
+          "publishedAt": "2026-12-14T16:33:16.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Sandisk Soars 6% as JPMorgan Sees 40% Memory Returns Even as Prices Cool",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/sandisk-soars-6-jpmorgan-sees-155507395.html",
+          "publishedAt": "2026-12-14T15:55:07.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:49.942Z"
+    },
+    "V": {
+      "schema": 2,
+      "symbol": "V",
+      "bias": -0.45,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.05,
+        "insiders": -0.4,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.05 (1 alcistas / 1 de cautela de 25 titulares) · Insiders -0.40 (0 compran / 3 venden)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "INSIDER",
+          "impact": -0.4,
+          "reason": "Ventas en grupo: 3 insiders venden (30 días, 14.7 M$)",
+          "title": "Fabara Paul D (CHIEF RISK & CLIENT SVCS OFC), Taneja Rajat (PRESIDENT, TECHNOLOGY), MCINERNEY RYAN (Chief Executive Officer)",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000170/0001403161-26-000170-index.htm"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "How Fast Has SPHQ Come Back From Past Drops?",
+          "source": "Trefis",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/fast-sphq-come-back-past-145939156.html",
+          "publishedAt": "2026-12-14T14:59:39.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Surge Digital Inc. (SRGE.V) Stock Price, News, Quote & History",
+          "source": "Yahoo! Finance Canada",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1ud0ctbW5vdTNmN0xJbFFfVVRwaW5uTlBXMkNTR2JtWmdmb0VDS0ZiQUdQY2M3Z3c3QXZmRWVOTkFQYzNuOWxpclhKN0ttM1ViWGxudg?oc=5",
+          "publishedAt": "2026-12-11T20:59:59.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:50.404Z"
+    },
+    "XOM": {
+      "schema": 2,
+      "symbol": "XOM",
+      "bias": -0.6,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.6,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.60 (0 alcistas / 4 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 22,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Is ExxonMobil Stock's Dividend Safe After Oil's Drop?",
+          "source": "Trefis",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/exxonmobil-stocks-dividend-safe-oils-110508228.html",
+          "publishedAt": "2026-12-14T11:05:08.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Oil Sinks and Exxon Mobil Falls 5%. A 68-Year-Old Who Bought 2,000 Shares the Day the Dow Replaced It With Salesforce Lost $17,000 and Is Still Up $225,000",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oil-sinks-exxon-mobil-falls-024700026.html",
+          "publishedAt": "2026-12-13T02:47:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "XOM, CVX, COP Stocks Recover Overnight After Crude’s Sharp Weekly Drop: This Analyst Trims Targets But Keeps Buy Ratings",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQSERfQmprUnlBLWxQbkJWejF0THlEQmZHd0xRUkpKTDQ2OU1KNmNNSHNTRDBLd1VsMU1ZeklnSVd5Rm1yV2M5RVlIVVl4Q1FXWUEyR2htNkdlM0Vva0s1S2NYR3VjYWVzbDNGb09MOTBJMGMyU0QtNHd5bkhpQlJrTkVIdURSZWtQQllXMXdSMFVlQi1aYlF6eEtvQU5jR1YxTEhqYlpHM3F4cXlJWFBoUUdYMmJ2SGlxMmw0SXVLcVV1Ql9tNk1uQ2JYcmIyYVo4NGUxU2h4WThRa0gtVUllaU4wSFp3dVA3Qnh5WWYzendUNFI1UEF6bzQ4VDVheVVqVkFaUzRhdERmUQ?oc=5",
+          "publishedAt": "2026-12-14T01:46:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Netanyahu’s Ouster Sends Oil Prices Tumbling—and a Warning for Energy Stocks",
+          "source": "Barrons.com",
+          "url": "https://finance.yahoo.com/m/fd07bf03-0de9-3b26-a301-6133693e9062/netanyahu%E2%80%99s-ouster-sends-oil.html",
+          "publishedAt": "2026-12-11T18:01:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:52.797Z"
+    },
+    "SPY": {
+      "schema": 2,
+      "symbol": "SPY",
+      "bias": -0.1,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.1,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.10 (0 alcistas / 1 de cautela de 24 titulares) · Insiders: no aplica (ETF)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Nvidia cuts Jensen Huang's pay to $1 and warns of potential fines after alleged China spy scandal",
+          "source": "BBC",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE81c2w4VzlBSWdPWWVkT1pjTUtqaWpVODlnd2lOeU11dUlhbnJiU3hfZy1DSVdkZ0RaQU1PcmlvMVJuOVJ6V1cwRGhvby1lR2RSNWRGUm9nVFIzczQ?oc=5",
+          "publishedAt": "2026-12-10T10:10:25.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:55.110Z"
+    },
+    "QQQ": {
+      "schema": 2,
+      "symbol": "QQQ",
+      "bias": -0.38,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.38,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.38 (2 alcistas / 3 de cautela de 25 titulares) · Insiders: no aplica (ETF)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "HSBC Drops Bold S&P 500 Forecast for 2027",
+          "source": "GuruFocus.com",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/hsbc-drops-bold-p-500-174722631.html",
+          "publishedAt": "2026-12-14T17:47:22.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Retail Therapy: Consumer ETFs Sink, But SFIX, CHWY, CHTR Find Buyers— RH, WOOF, BIRK Stocks Drag",
+          "source": "Stocktwits",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/retail-therapy-consumer-etfs-sink-090912321.html",
+          "publishedAt": "2026-12-14T09:09:12.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Dutch Bros Stock Plunges 49% in 6 Months: Is Now the Time to Buy?",
+          "source": "Nasdaq",
+          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNTXFYbE9Kb0F3SHYyeVVpbHl0cFZhV3ZWQmhKeGhBR1pxaE1vaVBPM0hTcm9XeXhrX3BiVVR6ZFVlYmszSzVTanZNRDJ3U1Y1LVNUdFliYjNfUlM3dHRrWmI3RncteF9SVlRZZVVmTFV4MGV5dHpyejU2NW9NS2poTm9hTS1BWm1M?oc=5",
+          "publishedAt": "2026-12-14T13:19:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (eleva previsiones/dividendo)",
+          "title": "Cracker Barrel Raises FY27 Outlook: Is It Time to Buy the Stock?",
+          "source": "Nasdaq",
+          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNY1RNZ0lsWGxwekl2azljdmZGb1dvU2Zxczc4eERBaW9QMVh5QTBXU0Z0NDdfcjZ4NmJDM2hyRE9iR1JhS1BMMU1IM3d6ZlRxMHBIODVIMWpvdU9yWVV1YXBZMzdzVFlnZTNfN3dDNmNnTHBZSEtna2k0TjB3NnJ2ZTFmdnlUcXRZUTM1dA?oc=5",
+          "publishedAt": "2026-12-14T14:34:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Stock Market Midday, Dec. 11: Tech Shares Show Signs of Recovery, Micron Climbs 7%",
+          "source": "Nasdaq",
+          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQeEtvUVoyQS0xcDdUZk94cHYxSkQySm9zM1JtLU52d1Bua0FNRHVLWDFzUzRaYXg2OTNQRWNmejR3ZGxZa3VxNUpUUmZFZmFTb3lJWXhMM3BkNW9GeFJLd3JzX1pyU1F3d2dyRkhwcFVOVF82SmRtYVBlZWlsZHBjeW1Ma2NPZ2JrdUNfUklCdDVUWnRlbTBaZGNYcnE2V1VWYkEwR1ZEWTB2Zw?oc=5",
+          "publishedAt": "2026-12-11T17:41:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:55.424Z"
+    },
+    "AMD": {
+      "schema": 2,
+      "symbol": "AMD",
+      "bias": -0.25,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.15,
+        "insiders": -0.4,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.15 (1 alcistas / 0 de cautela de 22 titulares) · Insiders -0.40 (0 compran / 3 venden)",
+      "headlinesScanned": 22,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "INSIDER",
+          "impact": -0.4,
+          "reason": "Ventas en grupo: 3 insiders venden (30 días, 40.6 M$)",
+          "title": "Hahn Ava (SVP, GC & Corporate Secretary), Su Lisa T (Chair, President & CEO), Norrod Forrest Eugene (EVP & GM DSG)",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000215/0000002488-26-000215-index.htm"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Intel Is Down 4% Today and 16% Over the Past Month, Erasing Part of Its Big 2026 Rally. What Will It Take to Get INTC Stock Back to $60?",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/intel-down-4-today-16-180249281.html",
+          "publishedAt": "2026-12-14T18:02:49.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:55.837Z"
+    },
+    "NFLX": {
+      "schema": 2,
+      "symbol": "NFLX",
+      "bias": -0.13,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.13,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.13 (1 alcistas / 1 de cautela de 21 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 21,
+      "sources": [
+        "Google News",
+        "Yahoo Finance",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (baja precio objetivo)",
+          "title": "NFLX Stock Eyes Worst Day In Over A Month On Jefferies Price Target Cut: Analyst Sees Trouble For Internet Companies",
+          "source": "Stocktwits",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/nflx-stock-eyes-worst-day-173324187.html",
+          "publishedAt": "2026-12-14T17:33:24.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "NFLX Stock Jumps 4%: Netflix Reportedly Wins Streaming Rights For FIFA World Cup For Two Years, Outbidding Fox, Amazon",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMinwJBVV95cUxNa251RDRUZ2ZlWXE0ZjhZSGhWXzE1Q3VUT3RIVTlFNTlwcGx6WW9LX3VIbGNpczlvZUw4TzlIXzEzdVctNE9OVmNqZXcydEJTSzhNRjBuRXVtWm9JT2xhVGNaRVA3MXJQQk40aXphYlpoQ2VaaHQ2WGxJSXJTX3lQUG5mS0NEd2ZqRmQwVVpfR0ZkZTVpalZVTEJ1WE85T1JGQW5RQmNuRmVpWVVfSXlPMnFZdGVEb3JwTVpZQlFJQlRNM2FkdURHaHRmakFaVkxZV2J3ejdqNVFkeDJrc3BCbnBGQURVajdTU2Q4d3J1Vm5IbGNpVjRwZDRZZGtwZkgybkg2SWNYMHRZQUtocF8yZUV4amhudnU1a0haREhZbw?oc=5",
+          "publishedAt": "2026-12-11T20:13:26.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-14T20:47:57.973Z"
+    },
+    "UNH": {
+      "schema": 2,
+      "symbol": "UNH",
+      "bias": -0.2,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.2,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.20 (2 alcistas / 3 de cautela de 21 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 21,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "UnitedHealth Group (UNH) Stock Still Looks Like A Bargain On A 31% Slide",
+          "source": "Simply Wall St.",
+          "url": "https://finance.yahoo.com/healthcare/articles/unitedhealth-group-unh-stock-still-150914905.html",
+          "publishedAt": "2026-12-14T15:09:14.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "UnitedHealth Group (UNH) Stock Sinks As Market Gains: What You Should Know",
+          "source": "NewsBreak: Local News & Alerts",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTVhVX0NyZW5GdTdyaXZzRXZsX3hPYUxEMWRHS0FaVTVPazY3QVloUVR1SWNHZXVuUVNQR0pFbFZOT3psbkNUaVliU3Y5X05KNjBhcnpoZzc1NDJkYk0wcE5NZGVxQkg1MkE3M3FnV3ZfbFZveXdGRzVodTVSWFBENTAwMHhsTGxmOHYyTTFDaGZuNlBBemxiVkVnTTQwUk9CX1RUWVVLb3BUU29JWXdtbzRPM2JhZ0NnX19zMDFGc3JLamJTNDdGSmVWZDFuVXF3Sk8wZUZ1WWRIMzVxbWdXYg?oc=5",
+          "publishedAt": "2026-12-12T04:53:04.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
           "reason": "Titular alcista (outperform)",
           "title": "Goldman Sachs Spots Undervalued Stocks That Could Outperform in 2027",
           "source": "GuruFocus.com",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-spots-undervalued-stocks-114430329.html"
+          "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-spots-undervalued-stocks-114430329.html",
+          "publishedAt": "2026-12-14T11:44:30.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (eleva previsiones/dividendo)",
+          "title": "Humana Targets $42 in 2028 Earnings as Medicare Advantage Growth Boosts Outlook",
+          "source": "MarketBeat",
+          "url": "https://finance.yahoo.com/healthcare/articles/humana-targets-42-2028-earnings-041205214.html",
+          "publishedAt": "2026-12-12T04:12:05.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (recorta previsiones/dividendo)",
+          "title": "UnitedHealth Group (UNH) Stock Gets Fair Value Trim After Guidance And Medicare Update",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPcFVTTGc4TGdlOVhYV3dXQUZHY1NlSkxDelRPazlfUmVPRFkwLTJSYXd4Yy1UQVplZ3hsWlFUZDUxWC1sOWV6SjFiRTBqb0kyRUNZSlhUa2tiNjdDbXF3YVFtWmNnR1dQX2RXY0xUQXUzYnRmeDFJQ1owZ0JrLVBCanZYd3EtdnRFWmZHUHBxbW9iQjZ1NVMyVzB3?oc=5",
+          "publishedAt": "2026-12-10T23:16:26.000Z"
         }
       ],
-      "updatedAt": "2026-12-14T20:32:08.112Z"
+      "updatedAt": "2026-12-14T20:49:05.238Z"
     }
   },
   "narrativeContext": {
-    "text": "¡Hola! Te cuento cómo está la cartera moderada ahora mismo en plena sesión de Estados Unidos. Tenemos todo el dinero libre, mil euros, esperando pacientemente a que llegue una oportunidad buena. Las grandes tecnológicas como Apple y Microsoft se están moviendo, pero todavía no nos dan la señal exacta que necesitamos para entrar con seguridad. El resto de empresas tampoco muestra una dirección clara, así que preferimos no arriesgar y mantenernos al margen. ¡Tranquilidad, estamos vigilando el mercado de cerca para actuar en cuanto sea",
+    "text": "¡Hola! Qué bueno saludarte. \n\nAhora mismo los mercados en Estados Unidos están abiertos, pero en tu cartera con perfil moderado no tenemos ninguna operación abierta y cuentas con tus 1000 euros intactos y listos. Estamos vigilando de cerca a gigantes como Nvidia y Visa porque muestran intenciones de bajada, pero la gran mayoría de las empresas todavía no dan una señal segura para entrar. Como preferimos ir sobre seguro y proteger tu dinero, hoy toca tener paciencia y esperar el momento adecuado.",
     "source": "gemini-2.5-flash",
-    "updatedAt": "2026-12-14T20:32:10.068Z"
+    "updatedAt": "2026-12-14T20:49:13.252Z"
   },
-  "updatedAt": "2026-12-14T20:29:53.842Z"
+  "updatedAt": "2026-12-14T20:46:30.769Z"
 }

@@ -1,592 +1,579 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
-const DATA_DIR = path.join(__dirname, 'data');
-const STATE_PATH = path.join(DATA_DIR, 'state.json');
-const LOGS_PATH = path.join(DATA_DIR, 'logs.json');
+const DEFAULT_WATCHLIST = [
+  'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
+  'META', 'TSLA', 'JPM', 'V', 'XOM',
+  'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH'
+];
 
-const TWELVE_DATA_KEY = process.env.TWELVE_DATA_KEY || '';
-const ALPACA_KEY = process.env.ALPACA_API_KEY || '';
-const ALPACA_SECRET = process.env.ALPACA_API_SECRET || '';
-const ALPACA_BASE_URL = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
-const TG_TOKEN = process.env.TG_BOT_TOKEN || '';
-const TG_CHAT = process.env.TG_CHAT_ID || '';
-
-const DEFAULT_WATCHLISTS = {
-  ES_BME: ['SAN', 'BBVA', 'IBE', 'ITX', 'REP', 'TEF', 'CABK', 'BKT', 'FER', 'ACS', 'AMS', 'ELE'],
-  US_NYSE: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'V', 'XOM', 'SPY', 'QQQ']
+const COMPANY_NAMES = {
+  AAPL: 'Apple Inc.', MSFT: 'Microsoft Corp.', NVDA: 'NVIDIA Corp.', AMZN: 'Amazon.com Inc.', GOOGL: 'Alphabet Inc.',
+  META: 'Meta Platforms', TSLA: 'Tesla Inc.', JPM: 'JPMorgan Chase', V: 'Visa Inc.', XOM: 'Exxon Mobil',
+  SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth'
 };
 
-const RISK_PRESETS = {
-  prudent: { riskPct: 0.005, maxDailyLossPct: 0.015, maxTradesPerDay: 3, slMult: 1.5, tpMult: 2.0, minNotional: 100 },
-  standard: { riskPct: 0.010, maxDailyLossPct: 0.025, maxTradesPerDay: 5, slMult: 1.5, tpMult: 1.8, minNotional: 100 },
-  small_capital: { riskPct: 0.010, maxDailyLossPct: 0.020, maxTradesPerDay: 3, slMult: 1.25, tpMult: 2.0, minNotional: 120 }
-};
-
-function readJson(filePath, fallback) {
-  try {
-    if (!fs.existsSync(filePath)) return fallback;
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch {
-    return fallback;
+export const RISK_PROFILES = {
+  conservador: {
+    id: 'conservador',
+    label: 'Conservador',
+    description: 'Pocas posiciones simultáneas, mayor exigencia de ruptura y menor tamaño por operación.',
+    breakoutBars: 3,
+    minSignalScore: 1.25,
+    maxConcurrent: 3,
+    maxBarsHold: 5,
+    minNotional: 150,
+    maxPositionCashPct: 0.25,
+    stopLossPct: 2.0,
+    takeProfitPct: 4.0
+  },
+  moderado: {
+    id: 'moderado',
+    label: 'Moderado',
+    description: 'Equilibrio entre frecuencia de ruptura, cupo de posiciones y tamaño en función de la caja.',
+    breakoutBars: 2,
+    minSignalScore: 0.8,
+    maxConcurrent: 5,
+    maxBarsHold: 7,
+    minNotional: 100,
+    maxPositionCashPct: 0.40,
+    stopLossPct: 3.5,
+    takeProfitPct: 7.0
+  },
+  agresivo: {
+    id: 'agresivo',
+    label: 'Agresivo',
+    description: 'Mayor rotación en rupturas de 2 velas, más posiciones simultáneas y mayor asignación por entrada.',
+    breakoutBars: 2,
+    minSignalScore: 0.55,
+    maxConcurrent: 8,
+    maxBarsHold: 10,
+    minNotional: 100,
+    maxPositionCashPct: 0.60,
+    stopLossPct: 5.0,
+    takeProfitPct: 10.0
   }
+};
+
+const BULLISH_KEYWORDS = [
+  'upgrade', 'outperform', 'beat', 'raises guidance', 'record revenue',
+  'contract win', 'buyback', 'partnership', 'surge', 'strong demand'
+];
+const BEARISH_KEYWORDS = [
+  'downgrade', 'underperform', 'miss', 'cuts guidance', 'investigation',
+  'sec probe', 'antitrust', 'lawsuit', 'recall', 'delay', 'slump'
+];
+
+const BASE_PATHS = {
+  market: 'US_NYSE',
+  timeframe: '1h',
+  allowSingleShareIfAffordable: true,
+  compoundProfits: true,
+  independentEntriesByCash: true,
+  contextCacheTtlMs: 3 * 60 * 60 * 1000,
+  skipWhenMarketClosed: process.env.SKIP_WHEN_CLOSED !== 'false',
+  statePath: path.resolve('state.json'),
+  logsPath: path.resolve('logs.json'),
+  historyPath: path.resolve('worker/data/company_history.json'),
+  ledgerPath: path.resolve('worker/data/user_ledger.json')
+};
+
+function resolveRiskConfig(existingState = {}) {
+  const savedRisk = existingState.riskConfig || {};
+  const rawProfile = String(process.env.RISK_PROFILE || savedRisk.profile || 'moderado').toLowerCase();
+  const profileKey = RISK_PROFILES[rawProfile] ? rawProfile : 'moderado';
+  const preset = RISK_PROFILES[profileKey];
+
+  const numOrDefault = (envVal, savedVal, defVal) => {
+    if (envVal !== undefined && envVal !== '') return Number(envVal);
+    if (savedVal !== undefined && savedVal !== null && savedVal !== '') return Number(savedVal);
+    return defVal;
+  };
+
+  return {
+    ...BASE_PATHS,
+    profile: profileKey,
+    profileLabel: preset.label,
+    profileDescription: preset.description,
+    breakoutBars: numOrDefault(process.env.BREAKOUT_BARS, savedRisk.breakoutBars, preset.breakoutBars),
+    minSignalScore: numOrDefault(process.env.MIN_SIGNAL_SCORE, savedRisk.minSignalScore, preset.minSignalScore),
+    maxConcurrent: numOrDefault(process.env.MAX_CONCURRENT, savedRisk.maxConcurrent, preset.maxConcurrent),
+    maxBarsHold: numOrDefault(process.env.MAX_BARS_HOLD, savedRisk.maxBarsHold, preset.maxBarsHold),
+    minNotional: numOrDefault(process.env.MIN_NOTIONAL, savedRisk.minNotional, preset.minNotional),
+    maxPositionCashPct: numOrDefault(process.env.MAX_POSITION_CASH_PCT, savedRisk.maxPositionCashPct, preset.maxPositionCashPct),
+    stopLossPct: numOrDefault(process.env.STOP_LOSS_PCT, savedRisk.stopLossPct, preset.stopLossPct),
+    takeProfitPct: numOrDefault(process.env.TAKE_PROFIT_PCT, savedRisk.takeProfitPct, preset.takeProfitPct)
+  };
 }
 
-function writeJson(filePath, data) {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
-}
-
-function appendLog(logs, category, message, meta = null) {
-  logs.push({
-    ts: new Date().toISOString(),
-    source: 'GH_WORKER',
-    category,
-    message,
-    meta
+function getUsMarketClock(now = new Date()) {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
   });
-  if (logs.length > 450) logs.splice(0, logs.length - 450);
+  const parts = Object.fromEntries(formatter.formatToParts(now).map((p) => [p.type, p.value]));
+  const weekday = parts.weekday;
+  const hour = Number(parts.hour);
+  const minute = Number(parts.minute);
+  const totalMinutes = hour * 60 + minute;
+  const isWeekday = !['Sat', 'Sun'].includes(weekday);
+  const openMinutes = 9 * 60 + 30;
+  const closeMinutes = 16 * 60;
+  const isOpen = isWeekday && totalMinutes >= openMinutes && totalMinutes <= closeMinutes;
+
+  return {
+    label: `${parts.hour}:${parts.minute} ET`,
+    weekday,
+    isOpen,
+    minsToClose: Math.max(0, closeMinutes - totalMinutes),
+    sessionWindow: '09:30 - 16:00 ET (15:30 - 22:00 ES)'
+  };
 }
 
-async function submitAlpacaBracketOrder(pos) {
-  if (!ALPACA_KEY || !ALPACA_SECRET) return null;
-  try {
-    const body = {
-      symbol: pos.symbol,
-      qty: String(pos.qty),
-      side: pos.side.toLowerCase(),
-      type: 'market',
-      time_in_force: 'day',
-      order_class: 'bracket',
-      take_profit: { limit_price: Number(pos.takeProfit).toFixed(2) },
-      stop_loss: { stop_price: Number(pos.stopLoss).toFixed(2) }
-    };
-    const res = await fetch(`${ALPACA_BASE_URL}/v2/orders`, {
-      method: 'POST',
-      headers: {
-        'APCA-API-KEY-ID': ALPACA_KEY,
-        'APCA-API-SECRET-KEY': ALPACA_SECRET,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return { ok: false, error: data?.message || `HTTP ${res.status}` };
-    }
-    return { ok: true, id: data.id, status: data.status };
-  } catch (err) {
-    return { ok: false, error: err.message };
+function readJsonSafe(filePath, fallback) {
+  if (!fs.existsSync(filePath)) return fallback;
+  try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return fallback; }
+}
+
+function writeJsonSafe(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function buildAlpacaHeaders() {
+  const key = process.env.ALPACA_API_KEY;
+  const secret = process.env.ALPACA_API_SECRET;
+  if (!key || !secret) return null;
+  return {
+    'APCA-API-KEY-ID': key,
+    'APCA-API-SECRET-KEY': secret,
+    'Content-Type': 'application/json'
+  };
+}
+
+function calcEma(values, period = 21) {
+  if (!values.length) return 0;
+  const k = 2 / (period + 1);
+  let ema = values[0];
+  for (let i = 1; i < values.length; i++) {
+    ema = values[i] * k + ema * (1 - k);
   }
+  return Number(ema.toFixed(2));
 }
 
-async function sendTelegram(text) {
-  if (!TG_TOKEN || !TG_CHAT) return;
+async function evaluateMarketContext(symbol, previousContext, cacheTtlMs) {
+  const nowMs = Date.now();
+  if (
+    previousContext &&
+    previousContext.updatedAt &&
+    nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs
+  ) {
+    return previousContext;
+  }
+
+  let bias = 0;
+  const evidence = [];
+
   try {
-    await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+    const newsUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(symbol)}&newsCount=6`;
+    const res = await fetch(newsUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (res.ok) {
+      const data = await res.json();
+      const newsItems = Array.isArray(data.news) ? data.news : [];
+      for (const item of newsItems) {
+        const title = String(item.title || '').trim();
+        const lower = title.toLowerCase();
+        const url = item.link || item.url || '';
+        const publisher = item.publisher || 'Yahoo Finance';
+
+        const bullKw = BULLISH_KEYWORDS.find((k) => lower.includes(k));
+        const bearKw = BEARISH_KEYWORDS.find((k) => lower.includes(k));
+
+        if (bullKw && !bearKw) {
+          bias += 0.2;
+          evidence.push({ type: 'NEWS', impact: 0.2, reason: `Titular alcista (${bullKw})`, title, source: publisher, url });
+        } else if (bearKw && !bullKw) {
+          bias -= 0.25;
+          evidence.push({ type: 'NEWS', impact: -0.25, reason: `Titular de cautela (${bearKw})`, title, source: publisher, url });
+        }
+      }
+    }
+  } catch {}
+
+  const finnhubKey = process.env.FINNHUB_API_KEY;
+  if (finnhubKey) {
+    try {
+      const fromDate = new Date(nowMs - 30 * 86400000).toISOString().slice(0, 10);
+      const url = `https://finnhub.io/api/v1/stock/insider-transactions?symbol=${encodeURIComponent(symbol)}&from=${fromDate}&token=${encodeURIComponent(finnhubKey)}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const json = await res.json();
+        const txs = Array.isArray(json.data) ? json.data : [];
+        const buyers = new Set(txs.filter((t) => t.transactionCode === 'P').map((t) => t.name).filter(Boolean));
+        const sellers = new Set(txs.filter((t) => t.transactionCode === 'S').map((t) => t.name).filter(Boolean));
+
+        if (buyers.size >= 3) {
+          bias += 0.6;
+          evidence.push({
+            type: 'INSIDER', impact: 0.6,
+            reason: `Cluster buying: ${buyers.size} insiders comprando (Form 4)`,
+            title: `Compras abiertas de ${[...buyers].slice(0, 3).join(', ')}`,
+            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+          });
+        } else if (buyers.size >= 1) {
+          bias += 0.35;
+          evidence.push({
+            type: 'INSIDER', impact: 0.35,
+            reason: `Compra directa de ${buyers.size} insider(s) en 30d`,
+            title: `Compra abierta (P) de ${[...buyers][0]}`,
+            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+          });
+        }
+
+        if (sellers.size >= 3) {
+          bias -= 0.55;
+          evidence.push({
+            type: 'INSIDER', impact: -0.55,
+            reason: `Cluster selling: ${sellers.size} insiders vendiendo en 30d`,
+            title: `Ventas recientes de ${[...sellers].slice(0, 3).join(', ')}`,
+            source: 'SEC Form 4 / Finnhub', url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+          });
+        }
+      }
+    } catch {}
+  }
+
+  const clamped = Number(Math.max(-1.5, Math.min(1.5, bias)).toFixed(2));
+  const label = clamped >= 0.35 ? 'ALCISTA' : clamped <= -0.35 ? 'CAUTELA / BAJISTA' : 'NEUTRAL';
+  const summary = evidence.length > 0
+    ? evidence.map((e) => `${e.impact >= 0 ? '+' : ''}${e.impact.toFixed(2)} ${e.reason}`).join(' · ')
+    : 'Sin noticias clave ni movimientos recientes de insiders';
+
+  return { symbol, bias: clamped, label, summary, evidence: evidence.slice(0, 5), updatedAt: new Date(nowMs).toISOString() };
+}
+
+function evaluateBreakout(candles, cfg, contextBias = 0) {
+  const lookbackBars = cfg.breakoutBars;
+  const threshold = cfg.minSignalScore;
+
+  if (!Array.isArray(candles) || candles.length < lookbackBars + 1) {
+    return { signal: 'HOLD', baseScore: 0, contextBias, score: 0, reason: 'Datos insuficientes' };
+  }
+
+  const last = candles[candles.length - 1];
+  const windowCandles = candles.slice(-(lookbackBars + 1), -1);
+  const highN = Math.max(...windowCandles.map((c) => c.high));
+  const lowN = Math.min(...windowCandles.map((c) => c.low));
+  const candleChangePct = last.open ? ((last.close - last.open) / last.open) * 100 : 0;
+
+  if (last.close > highN && candleChangePct > 0) {
+    const breakPct = ((last.close - highN) / highN) * 100;
+    const baseScore = Number((Math.abs(candleChangePct) + Math.max(0.1, breakPct) * 10).toFixed(3));
+    const finalScore = Number(Math.max(0, baseScore + contextBias).toFixed(3));
+    return {
+      signal: finalScore >= threshold ? 'BUY' : 'HOLD',
+      baseScore, contextBias, score: finalScore,
+      reason: `Ruptura alcista ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+    };
+  }
+
+  if (last.close < lowN && candleChangePct < 0) {
+    const breakPct = ((last.close - lowN) / lowN) * 100;
+    const baseScore = Number((Math.abs(candleChangePct) + Math.abs(Math.min(-0.1, breakPct)) * 10).toFixed(3));
+    const finalScore = Number(Math.max(0, baseScore - contextBias).toFixed(3));
+    return {
+      signal: finalScore >= threshold ? 'SELL' : 'HOLD',
+      baseScore, contextBias, score: finalScore,
+      reason: `Ruptura bajista ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+    };
+  }
+
+  return {
+    signal: 'HOLD',
+    baseScore: 0, contextBias, score: 0,
+    reason: `NO OPERAR · Dentro del rango ${lookbackBars}v [${lowN.toFixed(2)}..${highN.toFixed(2)}] · Perfil ${cfg.profileLabel}`
+  };
+}
+
+async function fetchCandles(symbol, history, timeframe) {
+  const tdKey = process.env.TWELVE_DATA_API_KEY;
+  if (tdKey) {
+    const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${timeframe}&outputsize=40&apikey=${encodeURIComponent(tdKey)}`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.values) && data.values.length > 0) {
+        return data.values.slice().reverse().map((v) => ({
+          ts: v.datetime,
+          open: Number(v.open),
+          high: Number(v.high),
+          low: Number(v.low),
+          close: Number(v.close),
+          volume: Number(v.volume || 0)
+        }));
+      }
+    }
+  }
+  const localPoints = history?.symbols?.[symbol]?.points || [];
+  return localPoints.slice(-40);
+}
+
+async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const movers = evaluations
+    .filter((e) => e.signal !== 'HOLD')
+    .slice(0, 4)
+    .map((e) => `${e.symbol} (${e.signal}, score ${e.score}, sesgo ${e.contextBias >= 0 ? '+' : ''}${e.contextBias})`)
+    .join('; ');
+  const holdCount = evaluations.filter((e) => e.signal === 'HOLD').length;
+
+  const fallbackText = actionsTaken.length > 0
+    ? `Con el perfil ${cfg.profileLabel} (${cfg.breakoutBars} velas, máx. ${cfg.maxConcurrent} posiciones), en este cierre (${clock.label}) se han ejecutado ${actionsTaken.length} operación(es): ${actionsTaken.join(', ')}. Dinero libre: ${availableCash} €.`
+    : `Con el perfil ${cfg.profileLabel} (${cfg.breakoutBars} velas de ruptura y límite de ${cfg.maxConcurrent} posiciones), en este cierre (${clock.label}) no se han abierto operaciones porque ${holdCount} de ${evaluations.length} empresas siguen dentro de rango. Dinero libre: ${availableCash} €.`;
+
+  if (!apiKey) {
+    return { text: fallbackText, source: 'resumen-local (sin GEMINI_API_KEY)', updatedAt: new Date().toISOString() };
+  }
+
+  const prompt = `Eres el asistente de una aplicación de inversión personal. Explica en español, de forma cercana, clara y SIN jerga técnica ni siglas (evita palabras como ATR, EMA, nocional, timeframe o score), qué está pasando ahora mismo en la cartera con el perfil de riesgo ${cfg.profileLabel}. Usa 3 o 4 frases cortas y directas.
+
+Datos reales:
+- Perfil de riesgo activo: ${cfg.profileLabel} (ruptura de ${cfg.breakoutBars} velas, hasta ${cfg.maxConcurrent} posiciones abiertas, pérdida máxima por operación ${cfg.stopLossPct}%)
+- Hora mercado EE. UU.: ${clock.label} (Abierto: ${clock.isOpen ? 'Sí' : 'No'})
+- Operaciones ejecutadas ahora: ${actionsTaken.length > 0 ? actionsTaken.join(' | ') : 'Ninguna'}
+- Empresas con movimiento destacado: ${movers || 'Ninguna rompió rango'}
+- Empresas sin señal clara (esperando): ${holdCount} de ${evaluations.length}
+- Posiciones abiertas actualmente: ${positions.length}
+- Dinero libre disponible: ${availableCash} €`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: TG_CHAT, text, parse_mode: 'Markdown' })
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 240 }
+      })
     });
-  } catch (e) {
-    console.error('Telegram error:', e.message);
-  }
-}
-
-function getMarketClockInfo(market = 'ES_BME', now = new Date()) {
-  if (market === 'US_NYSE') {
-    const fmt = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-    });
-    const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
-    const mins = Number(parts.hour) * 60 + Number(parts.minute);
-    const isWeekday = !['Sat', 'Sun'].includes(parts.weekday);
-    const isOpen = isWeekday && mins >= (9 * 60 + 30) && mins <= (16 * 60);
-    return { label: `${parts.hour}:${parts.minute} ET`, isOpen, minsToClose: Math.max(0, (16 * 60) - mins) };
-  }
-  const fmt = new Intl.DateTimeFormat('es-ES', {
-    timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-  });
-  const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
-  const mins = Number(parts.hour) * 60 + Number(parts.minute);
-  const dayLower = (parts.weekday || '').toLowerCase();
-  const isWeekend = dayLower.startsWith('sáb') || dayLower.startsWith('dom') || dayLower.startsWith('sat') || dayLower.startsWith('sun');
-  const isOpen = !isWeekend && mins >= (9 * 60) && mins <= (17 * 60 + 30);
-  return { label: `${parts.hour}:${parts.minute} ES`, isOpen, minsToClose: Math.max(0, (17 * 60 + 30) - mins) };
-}
-
-function generateSyntheticCandles(prevCandles, symbol, timeframe, market, count = 32) {
-  const upper = symbol.toUpperCase();
-  const seedPrices = {
-    SAN: 4.85, BBVA: 9.60, IBE: 13.40, ITX: 52.20, REP: 11.80, TEF: 4.35,
-    CABK: 5.40, BKT: 7.85, FER: 38.50, ACS: 44.20, AMS: 64.50, ELE: 20.10,
-    SPY: 595.0, QQQ: 510.0, AAPL: 245.0, MSFT: 440.0, NVDA: 142.0,
-    AMZN: 215.0, GOOGL: 182.0, META: 590.0, TSLA: 350.0, JPM: 240.0, V: 310.0, XOM: 118.0
-  };
-  let candles = Array.isArray(prevCandles) && prevCandles.length >= 25 && prevCandles.at(-1).symbol === upper
-    ? prevCandles.map(c => ({ ...c }))
-    : [];
-
-  if (!candles.length) {
-    let price = seedPrices[upper] || (market === 'ES_BME' ? 12.50 : 250.0);
-    const stepMs = timeframe === '2h' ? 2 * 3600 * 1000 : 3600 * 1000;
-    const now = Date.now();
-    for (let i = count; i > 0; i--) {
-      const t = new Date(now - i * stepMs);
-      const drift = (Math.random() - 0.48) * price * 0.01;
-      const open = price;
-      const close = Math.max(0.1, Number((open + drift).toFixed(2)));
-      const high = Number((Math.max(open, close) + Math.random() * price * 0.004).toFixed(2));
-      const low = Number((Math.min(open, close) - Math.random() * price * 0.004).toFixed(2));
-      price = close;
-      candles.push({ symbol: upper, timeframe, market, timestamp: t.toISOString(), open, high, low, close });
-    }
-  } else {
-    const last = candles.at(-1);
-    const stepPct = (Math.random() - 0.485) * 0.012;
-    const open = last.close;
-    const close = Math.max(0.1, Number((open * (1 + stepPct)).toFixed(2)));
-    const high = Number((Math.max(open, close) + Math.random() * open * 0.004).toFixed(2));
-    const low = Number((Math.min(open, close) - Math.random() * open * 0.004).toFixed(2));
-    candles.push({ symbol: upper, timeframe, market, timestamp: new Date().toISOString(), open, high, low, close });
-    candles = candles.slice(-32);
-  }
-  return candles;
-}
-
-function aggregateTo2hCandles(candles1h) {
-  const out = [];
-  for (let i = 0; i < candles1h.length; i += 2) {
-    const chunk = candles1h.slice(i, i + 2);
-    if (!chunk.length) continue;
-    out.push({
-      symbol: chunk[0].symbol,
-      timeframe: '2h',
-      market: chunk[0].market,
-      timestamp: chunk.at(-1).timestamp,
-      open: chunk[0].open,
-      high: Math.max(...chunk.map(c => c.high)),
-      low: Math.min(...chunk.map(c => c.low)),
-      close: chunk.at(-1).close
-    });
-  }
-  return out;
-}
-
-async function fetchYahooCandles(symbol, timeframe, market) {
-  const cleanSym = symbol.toUpperCase().split(':')[0];
-  const yahooTicker = market === 'ES_BME' && !cleanSym.includes('.') ? `${cleanSym}.MC` : cleanSym;
-  const range = timeframe === '2h' ? '15d' : '10d';
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooTicker)}?interval=1h&range=${range}`;
-
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; HourlyPWA-Worker/1.5.0)',
-      'Accept': 'application/json'
-    }
-  });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} en Yahoo Finance`);
-  }
-  const data = await res.json();
-  const result = data?.chart?.result?.[0];
-  const timestamps = result?.timestamp;
-  const quote = result?.indicators?.quote?.[0];
-
-  if (!Array.isArray(timestamps) || !quote || !Array.isArray(quote.close)) {
-    const errDesc = data?.chart?.error?.description || 'respuesta sin velas';
-    throw new Error(`Yahoo Finance sin datos (${errDesc})`);
-  }
-
-  let parsed = [];
-  for (let i = 0; i < timestamps.length; i++) {
-    const o = quote.open?.[i];
-    const h = quote.high?.[i];
-    const l = quote.low?.[i];
-    const c = quote.close?.[i];
-    if (o == null || h == null || l == null || c == null) continue;
-    parsed.push({
-      symbol: cleanSym,
-      timeframe: '1h',
-      market,
-      timestamp: new Date(timestamps[i] * 1000).toISOString(),
-      open: Number(Number(o).toFixed(4)),
-      high: Number(Number(h).toFixed(4)),
-      low: Number(Number(l).toFixed(4)),
-      close: Number(Number(c).toFixed(4))
-    });
-  }
-
-  if (timeframe === '2h') {
-    parsed = aggregateTo2hCandles(parsed);
-  }
-  if (parsed.length < 15) {
-    throw new Error(`Velas insuficientes (${parsed.length})`);
-  }
-  return { candles: parsed.slice(-32), source: `Yahoo Finance (${yahooTicker})` };
-}
-
-async function fetchTwelveDataCandles(symbol, timeframe, market) {
-  const interval = timeframe === '2h' ? '2h' : '1h';
-  const querySymbol = market === 'ES_BME' && !symbol.includes(':') ? `${symbol}:BME` : symbol;
-  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(querySymbol)}&interval=${interval}&outputsize=32&apikey=${TWELVE_DATA_KEY}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (!Array.isArray(data.values)) {
-    throw new Error(data.message || 'sin valores útiles');
-  }
-  const sliced = data.values.reverse().map(v => ({
-    symbol: symbol.toUpperCase(),
-    timeframe,
-    market,
-    timestamp: new Date(v.datetime.replace(' ', 'T') + 'Z').toISOString(),
-    open: Number(v.open),
-    high: Number(v.high),
-    low: Number(v.low),
-    close: Number(v.close)
-  }));
-  return { candles: sliced, source: `Twelve Data (${querySymbol})` };
-}
-
-async function loadSymbolCandles(symbol, timeframe, market, prevCandles, logs, verboseLog = false) {
-  if (market === 'US_NYSE' && TWELVE_DATA_KEY) {
-    try {
-      const r = await fetchTwelveDataCandles(symbol, timeframe, market);
-      if (verboseLog) appendLog(logs, 'MARKET_DATA', `Velas cargadas desde ${r.source} (${timeframe})`, { lastClose: r.candles.at(-1).close });
-      return r.candles;
-    } catch (err) {
-      if (verboseLog) appendLog(logs, 'WARN', `Twelve Data en ${symbol} sin datos (${err.message}); intentando Yahoo Finance`);
-    }
-  }
-
-  try {
-    const r = await fetchYahooCandles(symbol, timeframe, market);
-    if (verboseLog) appendLog(logs, 'MARKET_DATA', `Velas cargadas gratis desde ${r.source} (${timeframe})`, { lastClose: r.candles.at(-1).close });
-    return r.candles;
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    const data = await res.json();
+    const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (generated) return { text: generated, source: model, updatedAt: new Date().toISOString() };
   } catch (err) {
-    if (verboseLog) appendLog(logs, 'WARN', `Yahoo Finance no disponible en ${symbol} (${err.message}); usando simulador horario`);
+    console.warn('[GEMINI_CONTEXT_WARN]', err.message);
   }
-
-  return generateSyntheticCandles(prevCandles, symbol, timeframe, market, 32);
-}
-
-function calcEMA(vals, period) {
-  const k = 2 / (period + 1);
-  let ema = vals[0];
-  for (let i = 1; i < vals.length; i++) ema = vals[i] * k + ema * (1 - k);
-  return ema;
-}
-
-function calcATR(candles, period = 14) {
-  const slice = candles.slice(-period - 1);
-  let sum = 0;
-  for (let i = 1; i < slice.length; i++) {
-    sum += Math.max(
-      slice[i].high - slice[i].low,
-      Math.abs(slice[i].high - slice[i - 1].close),
-      Math.abs(slice[i].low - slice[i - 1].close)
-    );
-  }
-  return Math.max(0.01, sum / period);
-}
-
-function evaluateStrategy(candles, profile) {
-  const closes = candles.map(c => c.close);
-  const last = candles.at(-1);
-  const atr = calcATR(candles, 14);
-  const emaFast = calcEMA(closes.slice(-12), 9);
-  const emaSlow = calcEMA(closes.slice(-24), 21);
-
-  if (profile === 'conservative') {
-    const trendRatio = (emaFast - emaSlow) / Math.max(0.01, emaSlow);
-    if (emaFast >= emaSlow && last.close >= emaSlow * 0.998) {
-      const score = Number((1.0 + Math.max(0, trendRatio * 100) + ((last.close - emaSlow) / atr) * 0.25).toFixed(3));
-      return { signal: 'BUY', price: last.close, atr, score, reason: 'Tendencia horaria favorable (Conservador)' };
-    }
-    return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Sin tendencia alcista limpia (Conservador)' };
-  }
-
-  if (profile === 'balanced') {
-    const high4 = Math.max(...candles.slice(-5, -1).map(c => c.high));
-    const low4 = Math.min(...candles.slice(-5, -1).map(c => c.low));
-    if (last.close >= high4 * 0.999) {
-      const breakoutPct = ((last.close - high4) / Math.max(0.01, high4)) * 100;
-      const score = Number((1.1 + Math.max(0, breakoutPct * 40) + ((last.close - high4) / atr) * 0.3).toFixed(3));
-      return { signal: 'BUY', price: last.close, atr, score, reason: 'Ruptura alcista de rango (Equilibrado)' };
-    }
-    if (last.close <= low4 * 1.001) {
-      const breakdownPct = ((low4 - last.close) / Math.max(0.01, low4)) * 100;
-      const score = Number((1.1 + Math.max(0, breakdownPct * 40) + ((low4 - last.close) / atr) * 0.3).toFixed(3));
-      return { signal: 'SELL', price: last.close, atr, score, reason: 'Ruptura bajista de rango (Equilibrado)' };
-    }
-    return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Dentro del rango de las últimas 4 velas (Equilibrado)' };
-  }
-
-  if (profile === 'dynamic') {
-    const dist = last.close - emaSlow;
-    if (dist < -1.1 * atr) {
-      const score = Number((1.2 + (Math.abs(dist) / atr) * 0.45).toFixed(3));
-      return { signal: 'BUY', price: last.close, atr, score, reason: 'Rebote tras extensión bajista (Dinámico)' };
-    }
-    if (dist > 1.1 * atr) {
-      const score = Number((1.2 + (Math.abs(dist) / atr) * 0.45).toFixed(3));
-      return { signal: 'SELL', price: last.close, atr, score, reason: 'Retroceso tras extensión alcista (Dinámico)' };
-    }
-    return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Distancia moderada respecto a EMA21 (Dinámico)' };
-  }
-
-  return { signal: 'HOLD', price: last.close, atr, score: 0, reason: 'Sin señal clara en cierre de vela' };
-}
-
-function getEquity(state) {
-  const realized = (state.trades || []).reduce((a, t) => a + Number(t.netPnl || 0), 0);
-  return Number((Number(state.initialCapital || 1000) + realized).toFixed(2));
-}
-
-function normalizeWatchlist(state) {
-  const market = state.market || 'ES_BME';
-  const fallback = DEFAULT_WATCHLISTS[market] || DEFAULT_WATCHLISTS.ES_BME;
-  let list = [];
-  if (Array.isArray(state.watchlist) && state.watchlist.length > 0) {
-    list = state.watchlist.map(s => String(s).trim().toUpperCase()).filter(Boolean);
-  } else if (typeof state.watchlist === 'string' && state.watchlist.trim()) {
-    list = state.watchlist.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-  } else {
-    list = [String(state.symbol || 'SAN').trim().toUpperCase(), ...fallback];
-  }
-  const unique = [...new Set(list)];
-  return unique.slice(0, 15);
+  return { text: fallbackText, source: 'resumen-local (fallback)', updatedAt: new Date().toISOString() };
 }
 
 async function run() {
-  const state = readJson(STATE_PATH, {});
-  const logs = readJson(LOGS_PATH, []);
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const clock = getUsMarketClock(now);
 
-  if (!state.daily || state.daily.date !== today) {
-    state.daily = { date: today, tradesCount: 0, pnl: 0, killTripped: false };
-  }
+  const state = readJsonSafe(BASE_PATHS.statePath, {
+    cash: 1000,
+    positions: [],
+    watchlist: DEFAULT_WATCHLIST.slice(0, 15),
+    riskConfig: { ...RISK_PROFILES.moderado },
+    quotes: {},
+    contextBySymbol: {},
+    narrativeContext: { text: 'Pendiente del primer ciclo con mercado abierto.', source: 'init', updatedAt: now.toISOString() }
+  });
+  const logs = readJsonSafe(BASE_PATHS.logsPath, []);
+  const history = readJsonSafe(BASE_PATHS.historyPath, { schemaVersion: 1, updatedAt: now.toISOString(), symbols: {} });
+  const ledger = readJsonSafe(BASE_PATHS.ledgerPath, { trades: [] });
 
-  let openPositions = Array.isArray(state.openPositions)
-    ? state.openPositions.slice()
-    : (state.openPosition ? [state.openPosition] : []);
+  const cfg = resolveRiskConfig(state);
+  state.riskConfig = {
+    profile: cfg.profile,
+    profileLabel: cfg.profileLabel,
+    profileDescription: cfg.profileDescription,
+    breakoutBars: cfg.breakoutBars,
+    minSignalScore: cfg.minSignalScore,
+    maxConcurrent: cfg.maxConcurrent,
+    maxBarsHold: cfg.maxBarsHold,
+    minNotional: cfg.minNotional,
+    maxPositionCashPct: cfg.maxPositionCashPct,
+    stopLossPct: cfg.stopLossPct,
+    takeProfitPct: cfg.takeProfitPct
+  };
 
-  const market = state.market || 'ES_BME';
-  const timeframe = state.timeframe || '1h';
-  const watchlist = normalizeWatchlist(state);
-  const clock = getMarketClockInfo(market);
+  const appendLog = (level, msg, meta = {}) => {
+    logs.unshift({ ts: now.toISOString(), level, msg, meta });
+    if (logs.length > 500) logs.length = 500;
+  };
 
-  if (state.enabled === false) {
-    appendLog(logs, 'WORKER_PAUSED', 'Worker detenido desde la PWA (enabled = false); no se abren ni cierran operaciones', {
-      market, watchlistCount: watchlist.length, clock: clock.label
-    });
-    state.openPositions = openPositions;
-    state.openPosition = openPositions[0] || null;
-    state.lastRun = new Date().toISOString();
-    writeJson(STATE_PATH, state);
-    writeJson(LOGS_PATH, logs);
+  if (cfg.skipWhenMarketClosed && !clock.isOpen) {
+    appendLog(
+      'INFO',
+      `[SKIP_OUT_OF_SESSION] Mercado ${cfg.market} cerrado (${clock.label}, ${clock.weekday}); perfil=${cfg.profile} (${cfg.breakoutBars}v, maxPos=${cfg.maxConcurrent}, SL=${cfg.stopLossPct}%); cron fuera de horario regular omitido`,
+      { clock, riskConfig: state.riskConfig }
+    );
+    writeJsonSafe(BASE_PATHS.logsPath, logs);
+    writeJsonSafe(BASE_PATHS.statePath, state);
+    console.log(`[SKIP_OUT_OF_SESSION] Mercado cerrado (${clock.label}) · Perfil: ${cfg.profileLabel}.`);
     return;
   }
 
-  appendLog(logs, 'CYCLE', `Escáner multi-empresa activo (${watchlist.length} valores) en GitHub Actions`, {
-    market, watchlist, clock: clock.label, marketOpen: clock.isOpen
-  });
+  const watchlist = Array.isArray(state.watchlist) && state.watchlist.length > 0
+    ? state.watchlist.slice(0, 15)
+    : DEFAULT_WATCHLIST.slice(0, 15);
 
-  const candlesBySymbol = {};
-  const symbolsToFetch = [...new Set([
-    ...watchlist,
-    ...openPositions.map(p => String(p.symbol || '').toUpperCase()).filter(Boolean)
-  ])];
+  const positions = Array.isArray(state.positions) ? state.positions : [];
+  let availableCash = Number(state.cash ?? 1000);
+  state.quotes = state.quotes || {};
+  state.contextBySymbol = state.contextBySymbol || {};
 
-  for (const sym of symbolsToFetch) {
-    const prev = state.candlesBySymbol?.[sym] || (state.lastCandles?.at(-1)?.symbol === sym ? state.lastCandles : []);
-    candlesBySymbol[sym] = await loadSymbolCandles(sym, timeframe, market, prev, logs, sym === (state.symbol || watchlist[0]));
-  }
-  state.candlesBySymbol = candlesBySymbol;
+  const evaluations = [];
+  for (let i = 0; i < watchlist.length; i++) {
+    const symbol = watchlist[i];
+    const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs);
+    state.contextBySymbol[symbol] = ctx;
 
-  const maxBarsHold = Number(state.maxBarsHold || 4);
-  const stillOpen = [];
+    appendLog('INFO', `[CONTEXT_BIAS] [${symbol}] Sesgo=${ctx.bias >= 0 ? '+' : ''}${ctx.bias.toFixed(2)} (${ctx.label}) · ${ctx.summary}`, ctx);
 
-  for (const pos of openPositions) {
-    const sym = String(pos.symbol || '').toUpperCase();
-    const symCandles = candlesBySymbol[sym] || [];
-    const lastCandle = symCandles.at(-1);
-    const isBuy = pos.side === 'BUY';
-    let exitPrice = null;
-    let exitReason = null;
+    const candles = await fetchCandles(symbol, history, cfg.timeframe);
+    const evalResult = evaluateBreakout(candles, cfg, ctx.bias);
+    const lastCandle = candles[candles.length - 1] || {};
+    const lastPrice = Number(lastCandle.close || 0);
+    const prevCandle = candles[candles.length - 2] || lastCandle;
+    const changePct = prevCandle.close ? Number((((lastPrice - prevCandle.close) / prevCandle.close) * 100).toFixed(2)) : 0;
 
-    if (lastCandle) {
-      if (isBuy) {
-        if (lastCandle.low <= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
-        else if (lastCandle.high >= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
-      } else {
-        if (lastCandle.high >= pos.stopLoss) { exitPrice = pos.stopLoss; exitReason = 'STOP_LOSS'; }
-        else if (lastCandle.low <= pos.takeProfit) { exitPrice = pos.takeProfit; exitReason = 'TAKE_PROFIT'; }
-      }
-    }
+    const recent12 = candles.slice(-12);
+    const tramoMin = recent12.length ? Math.min(...recent12.map((c) => c.low || c.close)) : lastPrice;
+    const tramoMax = recent12.length ? Math.max(...recent12.map((c) => c.high || c.close)) : lastPrice;
+    const ema21 = calcEma(candles.map((c) => c.close).filter(Boolean), 21);
 
-    pos.barsHeld = (pos.barsHeld || 0) + 1;
-    if (!exitPrice && (pos.barsHeld >= maxBarsHold || clock.minsToClose <= 10)) {
-      exitPrice = lastCandle ? lastCandle.close : pos.entryPrice;
-      exitReason = 'INTRADAY_CLOSE';
-    }
-
-    if (exitPrice !== null) {
-      const grossPnl = isBuy ? (exitPrice - pos.entryPrice) * pos.qty : (pos.entryPrice - exitPrice) * pos.qty;
-      const totalCost = Number(((state.commissionPerSide || 1) * 2).toFixed(2));
-      const netPnl = Number((grossPnl - totalCost).toFixed(2));
-      const closed = {
-        id: pos.id, closedAt: new Date().toISOString(), symbol: sym, side: pos.side,
-        qty: pos.qty, entryPrice: pos.entryPrice, exitPrice: Number(exitPrice.toFixed(2)),
-        reason: exitReason, cost: totalCost, netPnl
-      };
-      state.trades.push(closed);
-      state.daily.pnl = Number((state.daily.pnl + netPnl).toFixed(2));
-      appendLog(logs, 'TRADE_CLOSE', `Venta/Cierre (${exitReason}) en ${closed.symbol}`, closed);
-      await sendTelegram(`*Cierre (${exitReason})* — ${closed.symbol} PnL Neto: *${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €*`);
-    } else {
-      stillOpen.push(pos);
-    }
-  }
-  openPositions = stillOpen;
-
-  const evaluations = watchlist.map(sym => {
-    const cList = candlesBySymbol[sym] || [];
-    const ev = evaluateStrategy(cList, state.strategyProfile || 'conservative');
-    return {
-      symbol: sym,
-      price: ev.price,
-      signal: ev.signal,
-      score: ev.score || 0,
-      atr: ev.atr,
-      reason: ev.reason
+    state.quotes[symbol] = {
+      symbol,
+      name: COMPANY_NAMES[symbol] || symbol,
+      price: lastPrice,
+      open: Number(lastCandle.open || lastPrice),
+      high: Number(lastCandle.high || lastPrice),
+      low: Number(lastCandle.low || lastPrice),
+      volume: Number(lastCandle.volume || 0),
+      tramoMin: Number(tramoMin.toFixed(2)),
+      tramoMax: Number(tramoMax.toFixed(2)),
+      ema21,
+      recentCandles: candles.slice(-36),
+      changePct,
+      signal: evalResult.signal,
+      score: evalResult.score,
+      contextBias: ctx.bias,
+      reason: evalResult.reason,
+      updatedAt: now.toISOString()
     };
-  }).sort((a, b) => b.score - a.score);
 
-  state.lastEvaluations = evaluations;
-  const bestEval = evaluations.find(e => e.signal === 'BUY' || e.signal === 'SELL') || evaluations[0] || {
-    symbol: state.symbol || 'SAN', signal: 'HOLD', price: 4.85, score: 0, reason: 'Sin señal clara en las empresas analizadas'
-  };
+    if (!history.symbols[symbol]) {
+      history.symbols[symbol] = {
+        points: [], events: [],
+        stats: { wins: 0, losses: 0, totalNetPnl: 0, avgMarginPct: 0, dynamicScoreBoost: 0 }
+      };
+    }
 
-  state.lastSignal = {
-    signal: bestEval.signal,
-    symbol: bestEval.symbol,
-    score: bestEval.score,
-    reason: `${bestEval.symbol}: ${bestEval.reason}`,
-    price: bestEval.price
-  };
-  state.lastCandles = candlesBySymbol[bestEval.symbol] || candlesBySymbol[state.symbol] || [];
-
-  appendLog(logs, 'SCAN_SUMMARY', `Mejor oportunidad: ${bestEval.symbol} (${bestEval.signal} · score ${bestEval.score})`, {
-    evaluatedCount: evaluations.length,
-    top3: evaluations.slice(0, 3).map(x => `${x.symbol}:${x.signal}(${x.score})`)
-  });
-
-  const maxConcurrent = Math.max(1, Math.min(15, Number(state.maxConcurrentPositions ?? 1)));
-  const alreadyOpenSymbols = new Set(openPositions.map(p => String(p.symbol || '').toUpperCase()));
-  const candidates = evaluations
-    .filter(e => (e.signal === 'BUY' || e.signal === 'SELL') && !alreadyOpenSymbols.has(e.symbol))
-    .sort((a, b) => b.score - a.score);
-
-  if (!clock.isOpen && openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
-    appendLog(logs, 'MARKET_CLOSED', `Mercado ${market} cerrado (${clock.label}); no se abren nuevas posiciones hasta la apertura`, { market, clock: clock.label });
-  }
-
-  if (clock.isOpen && openPositions.length < maxConcurrent && candidates.length > 0 && state.actionMode !== 'observer') {
-    const preset = RISK_PRESETS[state.riskMode] || RISK_PRESETS.prudent;
-    const equity = getEquity(state);
-    const maxLossDay = equity * preset.maxDailyLossPct;
-
-    if (state.daily.pnl <= -maxLossDay || state.daily.tradesCount >= preset.maxTradesPerDay) {
-      if (!state.daily.killTripped) {
-        state.daily.killTripped = true;
-        appendLog(logs, 'KILL_SWITCH', 'Cortafuegos diario activado', state.daily);
+    if (lastPrice > 0) {
+      history.symbols[symbol].points.push({
+        ts: now.toISOString(),
+        open: lastCandle.open ?? lastPrice,
+        high: lastCandle.high ?? lastPrice,
+        low: lastCandle.low ?? lastPrice,
+        close: lastPrice,
+        volume: lastCandle.volume ?? 0,
+        signal: evalResult.signal,
+        score: evalResult.score
+      });
+      if (history.symbols[symbol].points.length > 2500) {
+        history.symbols[symbol].points = history.symbols[symbol].points.slice(-2500);
       }
-    } else {
-      const slotsAvailable = maxConcurrent - openPositions.length;
-      const toOpen = candidates.slice(0, slotsAvailable);
+    }
 
-      for (const pick of toOpen) {
-        if (state.daily.tradesCount >= preset.maxTradesPerDay) break;
-        const slDist = Math.max(pick.atr * preset.slMult, pick.price * 0.004);
-        const riskEur = equity * preset.riskPct;
-        let qty = Math.floor(riskEur / slDist);
+    evaluations.push({ symbol, lastPrice, ...evalResult });
 
-        // Regla estricta: el importe total (nocional) de las posiciones abiertas NUNCA puede superar el valor actual de la cartera (equity)
-        const currentCommitted = openPositions.reduce((acc, p) => acc + (Number(p.qty || 0) * Number(p.entryPrice || 0)), 0);
-        const maxPortfolioBudget = Math.max(0, equity);
-        const remainingPortfolioBudget = Math.max(0, maxPortfolioBudget - currentCommitted);
-        const maxPerPositionPct = Math.min(1.0, Math.max(0.05, Number(state.maxPerPositionPct || 1.0)));
-        const allowedNotional = Math.min(remainingPortfolioBudget, maxPortfolioBudget * maxPerPositionPct);
-
-        const maxAffordableQty = Math.floor(allowedNotional / Math.max(0.01, pick.price));
-        qty = Math.min(qty, maxAffordableQty);
-
-        if (qty < 1) {
-          appendLog(logs, 'CAPITAL_SKIP', `Precio/importe supera el saldo disponible de la cartera (${allowedNotional.toFixed(2)} € libres de ${maxPortfolioBudget.toFixed(2)} €)`, {
-            symbol: pick.symbol, price: pick.price, equity: maxPortfolioBudget, currentCommitted, allowedNotional: Number(allowedNotional.toFixed(2))
-          });
-          continue;
-        }
-
-        const notional = qty * pick.price;
-        if (currentCommitted + notional > maxPortfolioBudget + 1e-9) {
-          appendLog(logs, 'CAPITAL_SKIP', `Operación bloqueada: excedería el valor actual de la cartera (${maxPortfolioBudget.toFixed(2)} €)`, {
-            symbol: pick.symbol, notional: Number(notional.toFixed(2)), currentCommitted: Number(currentCommitted.toFixed(2)), equity: maxPortfolioBudget
-          });
-          continue;
-        }
-        const tpDist = slDist * preset.tpMult;
-        const expectedGrossReward = tpDist * qty;
-        const estimatedRoundTripCost = ((state.commissionPerSide || 1) * 2) + (notional * ((state.spreadPct || 0.05) / 100));
-
-        if (notional >= preset.minNotional && estimatedRoundTripCost <= expectedGrossReward * 0.25) {
-          const spreadAdj = pick.price * (((state.spreadPct || 0.05) / 100) / 2);
-          const fillPrice = pick.signal === 'BUY' ? pick.price + spreadAdj : pick.price - spreadAdj;
-          const stopLoss = pick.signal === 'BUY' ? fillPrice - slDist : fillPrice + slDist;
-          const takeProfit = pick.signal === 'BUY' ? fillPrice + tpDist : fillPrice - tpDist;
-
-          const newPos = {
-            id: 'GH-' + Date.now() + '-' + pick.symbol,
-            openedAt: new Date().toISOString(),
-            symbol: pick.symbol,
-            side: pick.signal,
-            qty,
-            entryPrice: Number(fillPrice.toFixed(2)),
-            stopLoss: Number(stopLoss.toFixed(2)),
-            takeProfit: Number(takeProfit.toFixed(2)),
-            score: pick.score,
-            barsHeld: 0,
-            maxBarsHold
-          };
-          const alpacaRes = await submitAlpacaBracketOrder(newPos);
-          if (alpacaRes) {
-            newPos.brokerOrder = alpacaRes;
-            appendLog(logs, alpacaRes.ok ? 'ALPACA_ORDER' : 'ALPACA_WARN',
-              alpacaRes.ok ? `Orden Bracket enviada a Alpaca (${alpacaRes.id})` : `Aviso Alpaca: ${alpacaRes.error}`,
-              alpacaRes
-            );
-          }
-          openPositions.push(newPos);
-          state.daily.tradesCount += 1;
-          appendLog(logs, 'TRADE_OPEN', `Compra/Orden abierta (${pick.signal}) en mejor empresa ${pick.symbol}`, newPos);
-          await sendTelegram(`*Orden ${pick.signal}* — ${qty} ${pick.symbol} @ ${fillPrice.toFixed(2)} € (Score ${pick.score}, SL ${stopLoss.toFixed(2)} / TP ${takeProfit.toFixed(2)})`);
-        } else {
-          appendLog(logs, 'COST_SKIP', `Candidato ${pick.symbol} descartado por ratio coste/beneficio o nocional mínimo`, {
-            symbol: pick.symbol, notional, estimatedRoundTripCost, expectedGrossReward
-          });
-        }
-      }
+    if (process.env.TWELVE_DATA_API_KEY && (i + 1) % 7 === 0 && i + 1 < watchlist.length) {
+      await new Promise((r) => setTimeout(r, 65000));
     }
   }
 
-  state.openPositions = openPositions;
-  state.openPosition = openPositions[0] || null;
-  state.lastRun = new Date().toISOString();
-  writeJson(STATE_PATH, state);
-  writeJson(LOGS_PATH, logs);
+  const actionable = evaluations.filter((e) => e.signal !== 'HOLD' && e.lastPrice > 0).sort((a, b) => b.score - a.score);
+  const alpacaHeaders = buildAlpacaHeaders();
+  const alpacaBaseUrl = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
+  const actionsTaken = [];
+
+  for (const cand of actionable) {
+    if (positions.length >= cfg.maxConcurrent) break;
+    const unitPrice = cand.lastPrice;
+    const maxBudgetForTrade = Math.max(cfg.minNotional, availableCash * cfg.maxPositionCashPct);
+    const allowedCash = Math.min(availableCash, maxBudgetForTrade);
+    const qty = cfg.allowSingleShareIfAffordable ? Math.max(1, Math.floor(allowedCash / unitPrice)) : 0;
+    const notional = Number((qty * unitPrice).toFixed(2));
+    if (qty < 1 || notional > availableCash || notional < cfg.minNotional) continue;
+
+    const trade = {
+      id: `TI-${Date.now()}-${cand.symbol}`,
+      openedAt: now.toISOString(),
+      symbol: cand.symbol,
+      side: cand.signal,
+      qty,
+      entryPrice: unitPrice,
+      notional,
+      riskProfile: cfg.profile,
+      stopLossPrice: Number((unitPrice * (1 - cfg.stopLossPct / 100)).toFixed(2)),
+      takeProfitPrice: Number((unitPrice * (1 + cfg.takeProfitPct / 100)).toFixed(2)),
+      score: cand.score,
+      contextBias: cand.contextBias,
+      reason: cand.reason,
+      independentEvaluation: true
+    };
+
+    if (alpacaHeaders) {
+      try {
+        await fetch(`${alpacaBaseUrl}/v2/orders`, {
+          method: 'POST',
+          headers: alpacaHeaders,
+          body: JSON.stringify({
+            symbol: cand.symbol,
+            qty: String(qty),
+            side: cand.signal === 'BUY' ? 'buy' : 'sell',
+            type: 'market',
+            time_in_force: 'day'
+          })
+        });
+      } catch (err) {
+        appendLog('WARN', `[ALPACA_ORDER_ERR] ${cand.symbol}: ${err.message}`);
+      }
+    }
+
+    availableCash = Number((availableCash - notional).toFixed(2));
+    positions.push(trade);
+    ledger.trades.push(trade);
+    actionsTaken.push(`${cand.signal === 'BUY' ? 'Compra' : 'Venta'} de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
+    history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: cand.signal, qty, entryPrice: unitPrice });
+
+    appendLog(
+      'INFO',
+      `[TRADE_OPEN] ${cand.signal} en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, SL -${cfg.stopLossPct}%, TP +${cfg.takeProfitPct}%, perfil ${cfg.profile}, caja restante ${availableCash}€)`,
+      trade
+    );
+  }
+
+  state.narrativeContext = await generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken });
+  state.cash = availableCash;
+  state.positions = positions;
+  state.updatedAt = now.toISOString();
+  history.updatedAt = now.toISOString();
+
+  writeJsonSafe(BASE_PATHS.statePath, state);
+  writeJsonSafe(BASE_PATHS.logsPath, logs);
+  writeJsonSafe(BASE_PATHS.historyPath, history);
+  writeJsonSafe(BASE_PATHS.ledgerPath, ledger);
+  console.log(`[CYCLE_END] Perfil: ${cfg.profileLabel} · Posiciones: ${positions.length}/${cfg.maxConcurrent} · Caja: ${availableCash}€`);
 }
 
-run().catch(err => {
-  console.error(err);
+run().catch((err) => {
+  console.error('[WORKER_FATAL]', err);
   process.exit(1);
 });

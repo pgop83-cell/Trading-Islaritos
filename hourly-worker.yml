@@ -1,0 +1,65 @@
+name: IslaritosFinantials Smart US Schedule Worker
+
+on:
+  workflow_dispatch:
+  schedule:
+    # === PLAN AUTOMÁTICO APERTURA WALL STREET + SESIÓN US_NYSE ===
+    # Apertura exacta Wall Street (09:30 ET) en verano EDT (13:30 UTC) e invierno EST (14:30 UTC) + respaldo +8 min
+    - cron: '30,38 13 * * 1-5'
+    - cron: '30,38 14 * * 1-5'
+    # Pre-market tardío y apertura alta volatilidad (cada 5 min)
+    - cron: '0,15 14 * * 1-5'
+    - cron: '35,40,45,50,55 14 * * 1-5'
+    - cron: '*/5 15 * * 1-5'
+    - cron: '0,5,10,15,20,25 16 * * 1-5'
+    # Mediodía americano (cada 15 min)
+    - cron: '30,45 16 * * 1-5'
+    - cron: '*/15 17-18 * * 1-5'
+    - cron: '0,15 19 * * 1-5'
+    # Cierre Wall Street (19:30 - 21:02 UTC)
+    - cron: '30,40,50 19 * * 1-5'
+    - cron: '*/10 20 * * 1-5'
+    - cron: '2 21 * * 1-5'
+
+permissions:
+  contents: write
+
+jobs:
+  run-trading-worker:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: islaritos-worker-state
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run IslaritosFinantials Worker
+        env:
+          TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+          ALPACA_BASE_URL: ${{ secrets.ALPACA_BASE_URL }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: node worker/run.js
+
+      - name: Commit updated worker data
+        run: |
+          git config user.name "IslaritosFinantials Bot"
+          git config user.email "bot@islaritosfinantials.local"
+          git add worker/data/state.json worker/data/logs.json worker/data/company_history.json worker/data/user_ledger.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(worker): automated market scan & state update"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "No state changes to commit."
+          fi

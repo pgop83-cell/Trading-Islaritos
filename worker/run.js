@@ -156,7 +156,23 @@ function calcEma(values, period = 21) {
   return Number(ema.toFixed(2));
 }
 
-function evaluateBreakout(candles, cfg, contextBias = 0) {
+// Fecha (AAAA-MM-DD) de una vela en la hora de Nueva York.
+function nyDate(ts) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts));
+}
+
+// ¿Hay un sábado o domingo entre la fecha de la vela "from" y la de "to"?
+export function crossesWeekend(fromTs, toTs) {
+  const a = new Date(nyDate(fromTs) + 'T12:00:00Z');
+  const b = new Date(nyDate(toTs) + 'T12:00:00Z');
+  for (let d = new Date(a.getTime() + 86400000); d < b; d = new Date(d.getTime() + 86400000)) {
+    const wd = d.getUTCDay();
+    if (wd === 0 || wd === 6) return true;
+  }
+  return false;
+}
+
+export function evaluateBreakout(candles, cfg, contextBias = 0) {
   const lookbackBars = cfg.breakoutBars;
   const threshold = cfg.minSignalScore;
 
@@ -166,6 +182,19 @@ function evaluateBreakout(candles, cfg, contextBias = 0) {
 
   const last = candles[candles.length - 1];
   const windowCandles = candles.slice(-(lookbackBars + 1), -1);
+
+  // Las velas de días anteriores valen (p. ej. ayer), salvo que haya un fin de semana de por medio:
+  // el lunes hay que esperar a tener las N velas de referencia del propio lunes.
+  if (last.ts && windowCandles.some((c) => c.ts && crossesWeekend(c.ts, last.ts))) {
+    const sinceWeekend = candles.slice(0, -1).filter((c) => c.ts && !crossesWeekend(c.ts, last.ts)).length;
+    return {
+      signal: 'HOLD', baseScore: 0, contextBias, score: 0,
+      reason: `ESPERAR · Fin de semana de por medio: hay ${sinceWeekend} de ${lookbackBars} velas de referencia desde la reapertura · Perfil ${cfg.profileLabel}`
+    };
+  }
+  const prevDayBars = last.ts ? windowCandles.filter((c) => c.ts && nyDate(c.ts) !== nyDate(last.ts)).length : 0;
+  const prevDayNote = prevDayBars ? ` · incluye ${prevDayBars} vela(s) del día anterior` : '';
+
   const highN = Math.max(...windowCandles.map((c) => c.high));
   const lowN = Math.min(...windowCandles.map((c) => c.low));
   const candleChangePct = last.open ? ((last.close - last.open) / last.open) * 100 : 0;
@@ -177,7 +206,7 @@ function evaluateBreakout(candles, cfg, contextBias = 0) {
     return {
       signal: finalScore >= threshold ? 'BUY' : 'HOLD',
       baseScore, contextBias, score: finalScore,
-      reason: `Ruptura alcista ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+      reason: `Ruptura alcista ${lookbackBars}v (+${breakPct.toFixed(2)}% vs máx ${highN.toFixed(2)}${prevDayNote}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
     };
   }
 
@@ -188,7 +217,7 @@ function evaluateBreakout(candles, cfg, contextBias = 0) {
     return {
       signal: finalScore >= threshold ? 'SELL' : 'HOLD',
       baseScore, contextBias, score: finalScore,
-      reason: `Ruptura bajista ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
+      reason: `Ruptura bajista ${lookbackBars}v (${breakPct.toFixed(2)}% vs mín ${lowN.toFixed(2)}${prevDayNote}) · Umbral ${threshold.toFixed(2)} · Sesgo ${contextBias >= 0 ? '+' : ''}${contextBias.toFixed(2)}`
     };
   }
 
@@ -574,7 +603,8 @@ async function run() {
   console.log(`[CYCLE_END] Perfil: ${cfg.profileLabel} · Posiciones: ${positions.length}/${cfg.maxConcurrent} · Caja: ${availableCash}€`);
 }
 
-run().catch((err) => {
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isDirectRun) run().catch((err) => {
   console.error('[WORKER_FATAL]', err);
   process.exit(1);
 });

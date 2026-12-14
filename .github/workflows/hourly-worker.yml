@@ -1,35 +1,37 @@
 name: IslaritosFinantials Smart US Schedule Worker
 
+# Modo bucle: un mismo trabajo se queda en marcha durante la sesión de EE. UU. y ejecuta el
+# worker cada LOOP_INTERVAL_MIN minutos, subiendo el estado a main tras cada ciclo.
+# Así basta con que GitHub lance UNA de las programaciones del día (los cron de GitHub se
+# retrasan o se saltan con frecuencia); las demás son respaldo y, si ya hay un bucle en marcha,
+# esperan en cola y continúan cuando termina (límite de 6 h por trabajo).
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "once = un solo ciclo · loop = seguir hasta el cierre del mercado"
+        type: choice
+        options: [once, loop]
+        default: once
   schedule:
-    # === PLAN AUTOMÁTICO APERTURA WALL STREET + SESIÓN US_NYSE ===
-    # Apertura exacta Wall Street (09:30 ET) en verano EDT (13:30 UTC) e invierno EST (14:30 UTC) + respaldo +8 min
-    - cron: '30,38 13 * * 1-5'
-    - cron: '30,38 14 * * 1-5'
-    # Pre-market tardío y apertura alta volatilidad (cada 5 min)
-    - cron: '0,15 14 * * 1-5'
-    - cron: '35,40,45,50,55 14 * * 1-5'
-    - cron: '*/5 15 * * 1-5'
-    - cron: '0,5,10,15,20,25 16 * * 1-5'
-    # Mediodía americano (cada 15 min)
-    - cron: '30,45 16 * * 1-5'
-    - cron: '*/15 17-18 * * 1-5'
-    - cron: '0,15 19 * * 1-5'
-    # Cierre Wall Street (19:30 - 21:02 UTC)
-    - cron: '30,40,50 19 * * 1-5'
-    - cron: '*/10 20 * * 1-5'
-    - cron: '2 21 * * 1-5'
+    # Hora UTC, lunes a viernes. La sesión es 13:30-20:00 UTC en horario de verano EE. UU.
+    # y 14:30-21:00 UTC en invierno. Si se lanza hasta 45 min antes de la apertura, espera.
+    - cron: '7 13 * * 1-5'
+    - cron: '7 14 * * 1-5'
+    - cron: '47 16 * * 1-5'
+    - cron: '47 18 * * 1-5'
 
 permissions:
   contents: write
 
+concurrency:
+  group: islaritos-worker-state
+  cancel-in-progress: false
+
 jobs:
   run-trading-worker:
     runs-on: ubuntu-latest
-    concurrency:
-      group: islaritos-worker-state
-      cancel-in-progress: false
+    timeout-minutes: 355
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,8 +43,10 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Run IslaritosFinantials Worker
+      - name: Run worker (loop during US session)
         env:
+          LOOP_MODE: ${{ github.event_name == 'schedule' && 'loop' || inputs.mode || 'once' }}
+          LOOP_INTERVAL_MIN: ${{ vars.LOOP_INTERVAL_MIN || '10' }}
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY || secrets.TWELVE_DATA_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || '' }}
@@ -54,24 +58,4 @@ jobs:
           ALPACA_BASE_URL: ${{ secrets.ALPACA_BASE_URL || vars.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets' }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: node worker/run.js
-
-      - name: Commit updated worker data
-        run: |
-          git config user.name "IslaritosFinantials Bot"
-          git config user.email "bot@islaritosfinantials.local"
-          git add state.json logs.json worker/data/
-          if git diff --cached --quiet; then
-            echo "Sin cambios en datos persistentes"
-            exit 0
-          fi
-          git commit -m "chore(worker): automated market scan & state update"
-          # Reintentos: otro workflow puede haber subido cambios mientras tanto.
-          # En conflicto en los datos gana la versión de este ciclo (-X theirs al rebasar).
-          for i in 1 2 3 4; do
-            if git pull --rebase --autostash -X theirs origin main && git push origin main; then exit 0; fi
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 5))
-          done
-          echo "No se pudo subir el estado tras 4 intentos" >&2
-          exit 1
+        run: bash worker/loop.sh

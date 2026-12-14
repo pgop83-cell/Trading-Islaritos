@@ -59,7 +59,7 @@ const WEIGHTS = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function fetchWithTimeout(url, opts = {}, ms = 8000) {
+async function fetchOnce(url, opts, ms) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {
@@ -67,6 +67,16 @@ async function fetchWithTimeout(url, opts = {}, ms = 8000) {
   } finally {
     clearTimeout(t);
   }
+}
+
+// Un reintento si la fuente responde "demasiadas peticiones" (429) o error temporal (5xx).
+async function fetchWithTimeout(url, opts = {}, ms = 8000) {
+  const res = await fetchOnce(url, opts, ms);
+  if (res.status === 429 || res.status >= 500) {
+    await sleep(2500);
+    return fetchOnce(url, opts, ms);
+  }
+  return res;
 }
 
 function decodeEntities(s) {
@@ -139,6 +149,8 @@ export function parseForm4(xml) {
   const owner = decodeEntities((xml.match(/<rptOwnerName>([\s\S]*?)<\/rptOwnerName>/) || [])[1]) || 'Insider';
   const title = decodeEntities((xml.match(/<officerTitle>([\s\S]*?)<\/officerTitle>/) || [])[1]);
   const isDirector = /<isDirector>\s*(1|true)\s*<\/isDirector>/i.test(xml);
+  // Casilla del formulario 4 que indica operación bajo un plan 10b5-1 (programada de antemano)
+  const planned = /<aff10b5One>\s*(1|true)\s*<\/aff10b5One>/i.test(xml);
   const txs = [];
   for (const m of xml.matchAll(/<nonDerivativeTransaction>([\s\S]*?)<\/nonDerivativeTransaction>/g)) {
     const b = m[1];
@@ -147,7 +159,7 @@ export function parseForm4(xml) {
     const price = Number((b.match(/<transactionPricePerShare>\s*<value>\s*([\d.]+)/) || [])[1] || 0);
     if (code) txs.push({ code, shares, price, value: shares * price });
   }
-  return { owner, role: title || (isDirector ? 'Director' : ''), txs };
+  return { owner, role: title || (isDirector ? 'Director' : ''), planned, txs };
 }
 
 async function insidersFromSec(symbol, nowMs) {
@@ -166,6 +178,7 @@ async function insidersFromSec(symbol, nowMs) {
 
   const buyers = new Map();
   const sellers = new Map();
+  let plannedSales = 0;
   for (const f of filings) {
     // primaryDocument suele ser "xslF345X05/archivo.xml" (versión HTML); el XML original es "archivo.xml"
     const file = String(f.doc).split('/').pop();
@@ -177,6 +190,8 @@ async function insidersFromSec(symbol, nowMs) {
       const link = `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${f.acc.replace(/-/g, '')}/${f.acc}-index.htm`;
       for (const t of parsed.txs) {
         // P = compra en mercado abierto (señal fuerte). S = venta (a menudo planificada, señal débil).
+        // Las ventas de un plan 10b5-1 se programan con meses de antelación: no son señal.
+        if (t.code === 'S' && parsed.planned) { plannedSales++; continue; }
         const target = t.code === 'P' ? buyers : t.code === 'S' ? sellers : null;
         if (!target) continue;
         const prev = target.get(parsed.owner) || { name: parsed.owner, role: parsed.role, value: 0, date: f.date, url: link };
@@ -186,7 +201,7 @@ async function insidersFromSec(symbol, nowMs) {
     } catch { /* un formulario ilegible no invalida el resto */ }
     await sleep(150); // límite de la SEC: 10 peticiones/segundo
   }
-  return { source: 'SEC EDGAR (Form 4)', filings: filings.length, buyers: [...buyers.values()], sellers: [...sellers.values()] };
+  return { source: 'SEC EDGAR (Form 4)', filings: filings.length, plannedSales, buyers: [...buyers.values()], sellers: [...sellers.values()] };
 }
 
 // ---------- 4. Finnhub ----------
@@ -303,8 +318,9 @@ export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs,
   const sellers = new Map();
   for (const src of [secIns, fhIns].filter(Boolean)) {
     for (const b of src.buyers) if (!buyers.has(b.name)) buyers.set(b.name, { ...b, source: src.source });
-    for (const s of src.sellers) if (!sellers.has(s.name)) sellers.set(s.name, { ...s, source: src.source });
   }
+  // Ventas: la SEC distingue las programadas (10b5-1); Finnhub no, así que solo se usa si la SEC falla.
+  for (const s of (secIns || fhIns)?.sellers || []) if (!sellers.has(s.name)) sellers.set(s.name, { ...s, source: (secIns || fhIns).source });
   let insiderScore = 0;
   const fmtUsd = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)} M$` : v >= 1e3 ? `${(v / 1e3).toFixed(0)} k$` : `${v.toFixed(0)} $`);
   if (buyers.size) {
@@ -351,7 +367,7 @@ export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs,
 
   const parts = [];
   parts.push(`Prensa ${newsScore >= 0 ? '+' : ''}${newsScore.toFixed(2)} (${bullCount} alcistas / ${bearCount} de cautela de ${headlines.length} titulares)`);
-  if (secIns || fhIns) parts.push(`Insiders ${insiderScore >= 0 ? '+' : ''}${insiderScore.toFixed(2)} (${buyers.size} compran / ${sellers.size} venden)`);
+  if (secIns || fhIns) parts.push(`Insiders ${insiderScore >= 0 ? '+' : ''}${insiderScore.toFixed(2)} (${buyers.size} compran / ${sellers.size} venden${secIns?.plannedSales ? `; ${secIns.plannedSales} ventas programadas 10b5-1 no cuentan` : ''})`);
   else if (isEtf) parts.push('Insiders: no aplica (ETF)');
   if (analysts) parts.push(`Analistas ${analystScore >= 0 ? '+' : ''}${analystScore.toFixed(2)}`);
 

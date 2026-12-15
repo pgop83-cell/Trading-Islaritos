@@ -1,3 +1,13 @@
+# Diario de operaciones (por qué se compra y por qué se vende)
+
+El worker guarda cada operación en `worker/data/` para poder ajustar la estrategia con datos reales:
+
+- **`diario_operaciones.csv`**: una fila por operación cerrada, lista para abrir en Excel (separador `;`, coma decimal). Incluye hora de compra y venta (España), horas, velas y noches en cartera, precios, resultado en €, % y en R (1R = lo arriesgado hasta el stop inicial), por qué se compró (ruptura, puntuación, sesgo de noticias, minutos desde la apertura, distancia sobre la EMA21, volatilidad, estado de SPY), por qué se vendió (stop, hueco, break-even, seguimiento, objetivo, tiempo, señal bajista), lo máximo que fue a favor y en contra, y un diagnóstico automático (p. ej. «nunca fue a favor», «llegó a +1R y volvió», «compra en la última hora»).
+- **`diario_operaciones.jsonl`**: el detalle completo, una línea por evento: `COMPRA` (con la foto del mercado y los parámetros del perfil), `VENTA` y `SEÑAL_DESCARTADA` (compras que frenó un filtro: tendencia, mercado, pausa tras stop, freno diario, cupo lleno o falta de saldo), para ver si los filtros evitan pérdidas o quitan ganancias.
+- **`resumen_operaciones.md`**: se rehace en cada venta con aciertos, resultado y R medio, desglosados por motivo de venta, empresa, hora de compra, sesgo de noticias, distancia a la EMA21, puntuación y noches en cartera.
+
+La primera vez se vuelcan también las operaciones ya cerradas de `user_ledger.json` (con la información que tenían, marcadas `importadoDeHistorial`). Si guardar el diario falla, el worker sigue operando y lo avisa con `[JOURNAL_ERR]` en el registro.
+
 # IslaritosFinantials v3.4 — Menos pérdidas y 25 empresas
 
 1. **Solo velas cerradas para entrar:** la ruptura se calcula con velas de 1h ya terminadas (la de las 15:30 ET dura 30 min). Los stops sí se vigilan con la vela en curso.

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { evaluateMarketContext } from './context.js';
-import { buildEntryContext, buildCloseRecord, recordOpen, recordClose, recordSkip, backfillFromLedger } from './trade-journal.js';
+import { buildEntryContext, buildCloseRecord, recordOpen, recordClose, recordSkip, recordExplanation, backfillFromLedger } from './trade-journal.js';
+import { explainTradeEvent, callGemini } from './trade-explainer.js';
 
 export const DEFAULT_WATCHLIST = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
@@ -399,7 +400,6 @@ export function evaluateExit(position, candles, lastPrice, signal, cfg) {
 
 async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const movers = evaluations
     .filter((e) => e.signal !== 'HOLD')
     .slice(0, 4)
@@ -427,19 +427,8 @@ Datos reales:
 - Dinero libre disponible: ${availableCash} €`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 240 }
-      })
-    });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const data = await res.json();
-    const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (generated) return { text: generated, source: model, updatedAt: new Date().toISOString() };
+    const g = await callGemini(prompt, { maxOutputTokens: 400 });
+    if (g) return { text: g.text, source: g.source, updatedAt: new Date().toISOString() };
   } catch (err) {
     console.warn('[GEMINI_CONTEXT_WARN]', err.message);
   }
@@ -603,6 +592,7 @@ async function run() {
   const alpacaHeaders = buildAlpacaHeaders();
   const alpacaBaseUrl = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
   const actionsTaken = [];
+  const tradeEvents = []; // compras y ventas de este ciclo, para explicarlas en lenguaje sencillo
   if (!Array.isArray(ledger.trades)) ledger.trades = [];
   // Diario de operaciones: guardarlo nunca debe parar el worker.
   const journal = (fn) => { try { fn(); } catch (err) { appendLog('WARN', `[JOURNAL_ERR] ${err.message}`); } };
@@ -647,7 +637,18 @@ async function run() {
     positions.splice(i, 1);
     const closed = { ...pos, closedAt: now.toISOString(), exitPrice, exitReason: exit.reason, pnl, pnlPct: Number(((pnl / pos.notional) * 100).toFixed(2)) };
     ledger.trades.push(closed);
-    journal(() => recordClose(buildCloseRecord(closed, { exit, clock, spy: evalBySymbol.SPY, evalAtExit: ev, ctxAtExit: state.contextBySymbol[pos.symbol] })));
+    let closeRec = null;
+    journal(() => {
+      closeRec = buildCloseRecord(closed, { exit, clock, spy: evalBySymbol.SPY, evalAtExit: ev, ctxAtExit: state.contextBySymbol[pos.symbol] });
+      recordClose(closeRec);
+    });
+    tradeEvents.push({
+      tipo: 'VENTA', tradeId: pos.id, ts: closed.closedAt, symbol: pos.symbol, name: COMPANY_NAMES[pos.symbol] || pos.symbol,
+      qty: pos.qty, entryPrice: pos.entryPrice, exitPrice, exitReason: exit.reason, pnl, pnlPct: closed.pnlPct,
+      hours: closeRec?.horasEnCartera ?? (now.getTime() - new Date(pos.openedAt).getTime()) / 3600000, nights: closeRec?.overnight ?? 0,
+      whyBought: pos.entryContext?.motivoSeñal || pos.reason, maxFavorPct: closeRec?.maxFavorPct, maxContraPct: closeRec?.maxContraPct,
+      diagnostico: closeRec?.diagnostico
+    });
 
     const stats = history.symbols[pos.symbol]?.stats;
     if (stats) {
@@ -774,6 +775,11 @@ async function run() {
     actionsTaken.push(`Compra de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
     history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: 'BUY', qty, entryPrice: unitPrice });
     journal(() => recordOpen(trade));
+    tradeEvents.push({
+      tipo: 'COMPRA', tradeId: trade.id, ts: trade.openedAt, symbol: cand.symbol, name: COMPANY_NAMES[cand.symbol] || cand.symbol,
+      qty, price: unitPrice, notional, stop: stopLossPrice, target: trade.takeProfitPrice, risk: trade.riskAmount,
+      reason: cand.reason, entryContext: trade.entryContext
+    });
 
     appendLog(
       'INFO',
@@ -781,6 +787,31 @@ async function run() {
       trade
     );
   }
+
+  // Explicación sencilla de cada compra y venta: se guarda en state.tradeExplanations (pestaña Contexto) y en el diario.
+  const explanations = Array.isArray(state.tradeExplanations) ? state.tradeExplanations : [];
+  if (!Array.isArray(state.tradeExplanations)) {
+    // Primera vez: se explican también las últimas ventas ya registradas, para que la pestaña no empiece vacía.
+    for (const t of ledger.trades.filter((x) => x.closedAt && !tradeEvents.some((e) => e.tradeId === x.id)).slice(-5)) {
+      const hours = (new Date(t.closedAt).getTime() - new Date(t.openedAt).getTime()) / 3600000;
+      tradeEvents.unshift({
+        tipo: 'VENTA', tradeId: t.id, ts: t.closedAt, symbol: t.symbol, name: COMPANY_NAMES[t.symbol] || t.symbol,
+        qty: t.qty, entryPrice: t.entryPrice, exitPrice: t.exitPrice, exitReason: t.exitReason, pnl: t.pnl, pnlPct: t.pnlPct,
+        hours, nights: nyDate(t.closedAt) !== nyDate(t.openedAt) ? 1 : 0, whyBought: t.entryContext?.motivoSeñal || t.reason
+      });
+    }
+  }
+  for (const ev of tradeEvents) {
+    try {
+      const exp = await explainTradeEvent(ev, (msg) => appendLog('WARN', msg));
+      explanations.unshift(exp);
+      journal(() => recordExplanation(exp));
+      appendLog('INFO', `[TRADE_EXPLAIN] ${exp.title} · ${exp.source}`, exp);
+    } catch (err) {
+      appendLog('WARN', `[TRADE_EXPLAIN_ERR] ${ev.symbol}: ${err.message}`);
+    }
+  }
+  state.tradeExplanations = explanations.slice(0, 40);
 
   state.narrativeContext = await generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken });
   state.cash = availableCash;

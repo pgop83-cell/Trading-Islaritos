@@ -342,3 +342,8 @@ export function buildSummary(events) {
 export function writeSummary(paths = JOURNAL_PATHS) {
   fs.writeFileSync(paths.summary, buildSummary(readJournal(paths)), 'utf8');
 }
+
+// Explicación en lenguaje sencillo (Gemini o texto local) de una compra o venta.
+export function recordExplanation(exp, paths = JOURNAL_PATHS) {
+  appendLine(paths, { tipo: 'EXPLICACION', ts: exp.ts, horaEspaña: spainTime(exp.ts), id: exp.tradeId, operacion: exp.tipo, symbol: exp.symbol, fuente: exp.source, texto: exp.text });
+}

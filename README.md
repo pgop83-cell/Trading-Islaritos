@@ -6,6 +6,8 @@ El worker guarda cada operación en `worker/data/` para poder ajustar la estrate
 - **`diario_operaciones.jsonl`**: el detalle completo, una línea por evento: `COMPRA` (con la foto del mercado y los parámetros del perfil), `VENTA` y `SEÑAL_DESCARTADA` (compras que frenó un filtro: tendencia, mercado, pausa tras stop, freno diario, cupo lleno o falta de saldo), para ver si los filtros evitan pérdidas o quitan ganancias.
 - **`resumen_operaciones.md`**: se rehace en cada venta con aciertos, resultado y R medio, desglosados por motivo de venta, empresa, hora de compra, sesgo de noticias, distancia a la EMA21, puntuación y noches en cartera.
 
+En la pestaña **Contexto (Gemini)** de la app aparece además «Qué hemos comprado y vendido, y por qué»: cada compra y venta explicada en palabras sencillas (qué ha pasado, por qué, cuánto tiempo la hemos tenido y cuánto se ha ganado o perdido). La redacta Gemini con los datos reales de la operación; sin `GEMINI_API_KEY` o si falla, se usa un texto local equivalente. Se guardan las 40 últimas en `state.tradeExplanations` y cada una queda también en el diario como evento `EXPLICACION`.
+
 La primera vez se vuelcan también las operaciones ya cerradas de `user_ledger.json` (con la información que tenían, marcadas `importadoDeHistorial`). Si guardar el diario falla, el worker sigue operando y lo avisa con `[JOURNAL_ERR]` en el registro.
 
 # IslaritosFinantials v3.4 — Menos pérdidas y 25 empresas

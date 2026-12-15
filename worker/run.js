@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { evaluateMarketContext } from './context.js';
+import { buildEntryContext, buildCloseRecord, recordOpen, recordClose, recordSkip, recordExplanation, backfillFromLedger } from './trade-journal.js';
+import { explainTradeEvent, callGemini } from './trade-explainer.js';
 
 export const DEFAULT_WATCHLIST = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
@@ -372,12 +374,16 @@ export function evaluateExit(position, candles, lastPrice, signal, cfg) {
   const trailDist = Number(position.atrAtEntry || 0) * Number(cfg.trailAtrMult || 0);
   let stop = initialStop;
   let highest = entry;
+  let lowest = entry;
   let stopKind = 'STOP_LOSS';
 
-  for (const c of after) {
-    if (c.open <= stop) return { reason: `${stopKind} (hueco)`, price: c.open, stop, highest };
-    if (c.low <= stop) return { reason: stopKind, price: stop, stop, highest };
-    if (c.high >= position.takeProfitPrice) return { reason: 'TAKE_PROFIT', price: position.takeProfitPrice, stop, highest };
+  for (let i = 0; i < after.length; i++) {
+    const c = after[i];
+    const barsHeld = i + 1;
+    lowest = Math.min(lowest, c.low);
+    if (c.open <= stop) return { reason: `${stopKind} (hueco)`, price: c.open, stop, highest, lowest, barsHeld };
+    if (c.low <= stop) return { reason: stopKind, price: stop, stop, highest, lowest, barsHeld };
+    if (c.high >= position.takeProfitPrice) return { reason: 'TAKE_PROFIT', price: position.takeProfitPrice, stop, highest: Math.max(highest, c.high), lowest, barsHeld };
     highest = Math.max(highest, c.high);
     if (riskPerShare > 0 && highest >= entry + riskPerShare) {
       let next = Math.max(stop, entry);
@@ -386,7 +392,7 @@ export function evaluateExit(position, candles, lastPrice, signal, cfg) {
     }
   }
   const barsHeld = after.length;
-  const meta = { stop: Number(stop.toFixed(2)), highest };
+  const meta = { stop: Number(stop.toFixed(2)), highest, lowest, barsHeld };
   if (barsHeld >= cfg.maxBarsHold && lastPrice > 0) return { reason: `MAX_BARS_HOLD (${barsHeld} velas)`, price: lastPrice, ...meta };
   if (signal === 'SELL' && lastPrice > 0) return { reason: 'SEÑAL_BAJISTA', price: lastPrice, ...meta };
   return { reason: null, ...meta };
@@ -394,7 +400,6 @@ export function evaluateExit(position, candles, lastPrice, signal, cfg) {
 
 async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const movers = evaluations
     .filter((e) => e.signal !== 'HOLD')
     .slice(0, 4)
@@ -422,19 +427,8 @@ Datos reales:
 - Dinero libre disponible: ${availableCash} €`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 240 }
-      })
-    });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const data = await res.json();
-    const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (generated) return { text: generated, source: model, updatedAt: new Date().toISOString() };
+    const g = await callGemini(prompt, { maxOutputTokens: 400 });
+    if (g) return { text: g.text, source: g.source, updatedAt: new Date().toISOString() };
   } catch (err) {
     console.warn('[GEMINI_CONTEXT_WARN]', err.message);
   }
@@ -583,6 +577,8 @@ async function run() {
     evaluations.push({
       symbol, lastPrice, ...evalResult, atr,
       closedClose: Number(closedLast.close || 0),
+      closedBarChangePct: closedLast.open ? Number((((closedLast.close - closedLast.open) / closedLast.open) * 100).toFixed(2)) : null,
+      dataSource,
       closedBarTs: closedLast.ts || null,
       ema21: ema21Closed,
       enoughForTrend: closedCandles.length >= 21
@@ -596,7 +592,14 @@ async function run() {
   const alpacaHeaders = buildAlpacaHeaders();
   const alpacaBaseUrl = process.env.ALPACA_BASE_URL || 'https://paper-api.alpaca.markets';
   const actionsTaken = [];
+  const tradeEvents = []; // compras y ventas de este ciclo, para explicarlas en lenguaje sencillo
   if (!Array.isArray(ledger.trades)) ledger.trades = [];
+  // Diario de operaciones: guardarlo nunca debe parar el worker.
+  const journal = (fn) => { try { fn(); } catch (err) { appendLog('WARN', `[JOURNAL_ERR] ${err.message}`); } };
+  journal(() => {
+    const n = backfillFromLedger(ledger.trades);
+    if (n) appendLog('INFO', `[JOURNAL_INIT] Diario de operaciones creado con ${n} operación(es) ya cerradas`);
+  });
 
   const sendAlpacaOrder = async (symbol, qty, side) => {
     if (!alpacaHeaders) return;
@@ -634,6 +637,18 @@ async function run() {
     positions.splice(i, 1);
     const closed = { ...pos, closedAt: now.toISOString(), exitPrice, exitReason: exit.reason, pnl, pnlPct: Number(((pnl / pos.notional) * 100).toFixed(2)) };
     ledger.trades.push(closed);
+    let closeRec = null;
+    journal(() => {
+      closeRec = buildCloseRecord(closed, { exit, clock, spy: evalBySymbol.SPY, evalAtExit: ev, ctxAtExit: state.contextBySymbol[pos.symbol] });
+      recordClose(closeRec);
+    });
+    tradeEvents.push({
+      tipo: 'VENTA', tradeId: pos.id, ts: closed.closedAt, symbol: pos.symbol, name: COMPANY_NAMES[pos.symbol] || pos.symbol,
+      qty: pos.qty, entryPrice: pos.entryPrice, exitPrice, exitReason: exit.reason, pnl, pnlPct: closed.pnlPct,
+      hours: closeRec?.horasEnCartera ?? (now.getTime() - new Date(pos.openedAt).getTime()) / 3600000, nights: closeRec?.overnight ?? 0,
+      whyBought: pos.entryContext?.motivoSeñal || pos.reason, maxFavorPct: closeRec?.maxFavorPct, maxContraPct: closeRec?.maxContraPct,
+      diagnostico: closeRec?.diagnostico
+    });
 
     const stats = history.symbols[pos.symbol]?.stats;
     if (stats) {
@@ -669,21 +684,43 @@ async function run() {
   // Cada vela cerrada solo genera una entrada: si ya se abrió con esta vela, no se repite en el siguiente ciclo.
   const lastEntryBar = state.lastEntryBarBySymbol || (state.lastEntryBarBySymbol = {});
 
-  const actionable = (dailyStop || marketDown) ? [] : evaluations
+  // Señales de compra frenadas: se apuntan en el diario una vez por vela y motivo (no en cada ciclo).
+  const skipSeen = state.journalSkipSeen || (state.journalSkipSeen = {});
+  const noteSkip = (cand, motivo) => {
+    const key = `${cand.closedBarTs}|${motivo.split(':')[0]}`;
+    if (skipSeen[cand.symbol] === key) return;
+    skipSeen[cand.symbol] = key;
+    journal(() => recordSkip({ now, symbol: cand.symbol, motivo, cand }));
+  };
+
+  const buySignals = evaluations
     .filter((e) => e.signal === 'BUY' && e.lastPrice > 0 && !heldSymbols.has(e.symbol) && watchlist.includes(e.symbol))
+    .filter((e) => !(e.closedBarTs && lastEntryBar[e.symbol] === e.closedBarTs));
+  if (dailyStop) buySignals.forEach((e) => noteSkip(e, `FRENO_DIARIO: pérdida cerrada hoy ${todayPnl.toFixed(2)}`));
+  if (marketDown && !dailyStop) buySignals.forEach((e) => noteSkip(e, `FILTRO_MERCADO: SPY ${spy.closedClose} bajo su EMA21 ${spy.ema21}`));
+
+  const actionable = (dailyStop || marketDown) ? [] : buySignals
     .filter((e) => {
-      if (inCooldown(e.symbol)) { appendLog('INFO', `[COOLDOWN] ${e.symbol}: stop reciente, se espera ${cfg.cooldownHours} h`); return false; }
-      if (e.closedBarTs && lastEntryBar[e.symbol] === e.closedBarTs) return false;
+      if (inCooldown(e.symbol)) {
+        appendLog('INFO', `[COOLDOWN] ${e.symbol}: stop reciente, se espera ${cfg.cooldownHours} h`);
+        noteSkip(e, `PAUSA_TRAS_STOP: stop reciente, se esperan ${cfg.cooldownHours} h`);
+        return false;
+      }
       if (cfg.trendFilter && (!e.enoughForTrend || e.closedClose <= e.ema21)) {
         appendLog('INFO', `[TREND_FILTER] ${e.symbol}: ruptura descartada, cierre ${e.closedClose} no supera la EMA21 ${e.ema21}`);
+        noteSkip(e, `FILTRO_TENDENCIA: cierre ${e.closedClose} no supera la EMA21 ${e.ema21}`);
         return false;
       }
       return true;
     })
     .sort((a, b) => b.score - a.score);
 
-  for (const cand of actionable) {
-    if (positions.length >= cfg.maxConcurrent) break;
+  for (let rank = 0; rank < actionable.length; rank++) {
+    const cand = actionable[rank];
+    if (positions.length >= cfg.maxConcurrent) {
+      noteSkip(cand, `CUPO_LLENO: ${positions.length}/${cfg.maxConcurrent} posiciones abiertas`);
+      continue;
+    }
     const unitPrice = cand.lastPrice;
     // Stop según la volatilidad (ATR), nunca más ancho que stopLossPct.
     const maxStopDist = unitPrice * (cfg.stopLossPct / 100);
@@ -697,7 +734,10 @@ async function run() {
     // Permitir 1 acción si el presupuesto no llega pero la caja sí y el riesgo de esa acción cabe.
     if (qty < 1 && cfg.allowSingleShareIfAffordable && unitPrice <= availableCash && stopDist <= riskBudget) qty = 1;
     const notional = Number((qty * unitPrice).toFixed(2));
-    if (qty < 1 || notional > availableCash || notional < cfg.minNotional) continue;
+    if (qty < 1 || notional > availableCash || notional < cfg.minNotional) {
+      noteSkip(cand, `SIN_SALDO: caja ${availableCash}, precio ${unitPrice}, importe posible ${notional} (mínimo ${cfg.minNotional})`);
+      continue;
+    }
     const stopLossPrice = Number((unitPrice - stopDist).toFixed(2));
 
     const trade = {
@@ -721,6 +761,10 @@ async function run() {
       reason: cand.reason,
       independentEvaluation: true
     };
+    trade.entryContext = buildEntryContext({
+      cand, ctx: state.contextBySymbol[cand.symbol], spy, clock, cfg, equity, cashBefore: availableCash,
+      openPositions: positions.length, candidates: actionable.length, rank: rank + 1, stopDist, dataSource: cand.dataSource
+    });
 
     await sendAlpacaOrder(cand.symbol, qty, 'buy');
 
@@ -730,6 +774,12 @@ async function run() {
     if (cand.closedBarTs) lastEntryBar[cand.symbol] = cand.closedBarTs;
     actionsTaken.push(`Compra de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
     history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: 'BUY', qty, entryPrice: unitPrice });
+    journal(() => recordOpen(trade));
+    tradeEvents.push({
+      tipo: 'COMPRA', tradeId: trade.id, ts: trade.openedAt, symbol: cand.symbol, name: COMPANY_NAMES[cand.symbol] || cand.symbol,
+      qty, price: unitPrice, notional, stop: stopLossPrice, target: trade.takeProfitPrice, risk: trade.riskAmount,
+      reason: cand.reason, entryContext: trade.entryContext
+    });
 
     appendLog(
       'INFO',
@@ -737,6 +787,31 @@ async function run() {
       trade
     );
   }
+
+  // Explicación sencilla de cada compra y venta: se guarda en state.tradeExplanations (pestaña Contexto) y en el diario.
+  const explanations = Array.isArray(state.tradeExplanations) ? state.tradeExplanations : [];
+  if (!Array.isArray(state.tradeExplanations)) {
+    // Primera vez: se explican también las últimas ventas ya registradas, para que la pestaña no empiece vacía.
+    for (const t of ledger.trades.filter((x) => x.closedAt && !tradeEvents.some((e) => e.tradeId === x.id)).slice(-5)) {
+      const hours = (new Date(t.closedAt).getTime() - new Date(t.openedAt).getTime()) / 3600000;
+      tradeEvents.unshift({
+        tipo: 'VENTA', tradeId: t.id, ts: t.closedAt, symbol: t.symbol, name: COMPANY_NAMES[t.symbol] || t.symbol,
+        qty: t.qty, entryPrice: t.entryPrice, exitPrice: t.exitPrice, exitReason: t.exitReason, pnl: t.pnl, pnlPct: t.pnlPct,
+        hours, nights: nyDate(t.closedAt) !== nyDate(t.openedAt) ? 1 : 0, whyBought: t.entryContext?.motivoSeñal || t.reason
+      });
+    }
+  }
+  for (const ev of tradeEvents) {
+    try {
+      const exp = await explainTradeEvent(ev, (msg) => appendLog('WARN', msg));
+      explanations.unshift(exp);
+      journal(() => recordExplanation(exp));
+      appendLog('INFO', `[TRADE_EXPLAIN] ${exp.title} · ${exp.source}`, exp);
+    } catch (err) {
+      appendLog('WARN', `[TRADE_EXPLAIN_ERR] ${ev.symbol}: ${err.message}`);
+    }
+  }
+  state.tradeExplanations = explanations.slice(0, 40);
 
   state.narrativeContext = await generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken });
   state.cash = availableCash;

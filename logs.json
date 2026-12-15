@@ -1,5 +1,1419 @@
 [
   {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[MARKET_FILTER] SPY 693.69 por debajo de su EMA21 701.89: sin compras en este ciclo",
+    "meta": {}
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [CRM] Sesgo=-0.60 (CAUTELA / BAJISTA) · Prensa -0.60 (0 alcistas / 4 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden; 6 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "CRM",
+      "bias": -0.6,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.6,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.60 (0 alcistas / 4 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden; 6 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Stock Market Today: Dow Drops On Hot Inflation; Nvidia Hits New Lows (Live Coverage)",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/01175a71-c07d-3d2c-a49f-db8f8b48aa0d/stock-market-today%3A-dow-drops.html",
+          "publishedAt": "2026-12-15T18:41:22.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Salesforce Sinks 24% in a Month, ServiceNow 24%, as AI Fears Hit Software. Time to Sell, or Load Up?",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/salesforce-sinks-24-month-servicenow-131123808.html",
+          "publishedAt": "2026-12-15T13:11:23.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (baja precio objetivo)",
+          "title": "Salesforce, Inc. Stock 12‑Month Price Target Cut to $248.88, Implies 47% Upside",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQT3AxNW5ueU9xdlJpUWJpQmtra1ctQ1Q1aWFfanRWdHUza096YU5hQnlRQmlpLVYyczZYZDdBOWNyNE9FS1N0aGZvbVRKaVptZ04wTXAwTUdQOTlrdW1zb3dVT0NKTTlacndDUHJQNTZuVjllZEFmdEhxdjRQQWJMbmwzdkFfQW1fQ0tzSThkdENEbHdYTTdXWmZRa0s2dVBmMUNXOG85SkVVREl0UmQtY0RRRjU5ZHNaUlREaUo5NVNYYjAxZ0pKWWVRaXNtbWFPX1E?oc=5",
+          "publishedAt": "2026-12-11T07:20:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Why Salesforce, Inc. (CRM) Could Be One of the Best AI Stocks to Buy After the Selloff",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOczdhYk9aVmRZRUs0WmZrQ2w1SFJKcGg5ckFidk5OM21UM1ZLX1NXT1RwRkV4S3FlbTZ0VV94UVBKOHFMUFRBRGYwMDk4RXFDODBiWUJic1dZNDZPVVZjR1d6bHNWWkN0eExPX1dBYk1WTUZuUEdUdTJfOVJiSlJSSnJsMFk5MFJ4Yi0zM3VWTHU1R3BnaE85TQ?oc=5",
+          "publishedAt": "2026-12-11T14:32:05.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:48:20.615Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [KO] Sesgo=+0.00 (NEUTRAL) · Prensa +0.00 (0 alcistas / 0 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 2 venden; 2 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "KO",
+      "bias": 0,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.00 (0 alcistas / 0 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 2 venden; 2 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [],
+      "updatedAt": "2026-12-15T19:48:19.496Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [BAC] Sesgo=-0.25 (NEUTRAL) · Prensa -0.60 (1 alcistas / 4 de cautela de 21 titulares) · Insiders +0.35 (1 compran / 1 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "BAC",
+      "bias": -0.25,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.6,
+        "insiders": 0.35,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.60 (1 alcistas / 4 de cautela de 21 titulares) · Insiders +0.35 (1 compran / 1 venden)",
+      "headlinesScanned": 21,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "INSIDER",
+          "impact": 0.35,
+          "reason": "Compra en mercado de 1 insider(s) en 30 días (75 k$)",
+          "title": "BANK OF AMERICA CORP /DE/",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000624/0000070858-26-000624-index.htm"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Bank of America warns Big Tech investors on $4.8T 2027 reset",
+          "source": "TheStreet",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/bank-america-warns-big-tech-160700152.html",
+          "publishedAt": "2026-12-15T16:07:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (baja precio objetivo)",
+          "title": "Nvidia Stock Just Took a 36% Price Target Cut, but Bank of America Still Sees 40% Upside. Is It a Buy?",
+          "source": "The Motley Fool",
+          "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQZnphVmVsSkhpMTZkWElGZUUwb2ZqYlRzZFpEUXNwUXZNSWhvSE1UaXRVeGlXQkxrX3plQ1hHcU5BSjlaYl9GRmNNbTlBc0FKM0RjQVdYR01nYWVIOGVGZTZOMWExVmd1LXF0eXRybzFZczdxaGpqWlFGZnFQLWJLWF9wUEpDaUNtel9aNzc5WUJhelNobndWNE0tWC1ZbXVxM1pGeEVZVllTMUdiU20tSVM5VGtGZGUxalJDMDZqbTQ3V2w4T3VjZUh6WTFGMkstYkQwTDFNSQ?oc=5",
+          "publishedAt": "2026-12-14T19:38:55.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "History says this year’s run-up in stocks warrants a 30% plunge in the Nasdaq",
+          "source": "Business Insider",
+          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQT2pOV2t4VlFJTWRGdTRCc25aMnhkcFlZQS1QWlhTejVWYzI3d0xZS1NaUnZqOXVBUjFKYTdFdWRXNzVTaFk5T2lyeUlMcGFYOWZvWk81VERiY2x1cGJpRmtMM3VPSnpndkZoYlozNHVZemc5X2RCSldiYnlOam43aXJmWV9CbExsUWww?oc=5",
+          "publishedAt": "2026-12-15T18:17:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Should Bank Of America (BAC) Investors Worry About Its Bear Market Warning?",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQSGxlRFNGT3BncHFWSUJEay1zZnJvUEcxNHYwQ2JaRWhDSHgzYlFRbWxtSkRSQUplWXV4RUpwVnZNZ3E5NEJKM1FXeHd6T21GRldZRnVxc0V0WXpzS3M0UGZod3lYSXRLajNnX0l1N0JIVk9xblY5cFVmeXU0aWswYkVjNXpxYWo4czJURmJyNi1yVDg4ODVKZkd2bFJtZw?oc=5",
+          "publishedAt": "2026-12-14T16:12:02.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "IonQ Soars 6% as BofA Stays Bullish on Quantum Into 2027: “The Scale Leader in Quantum”",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/ionq-soars-6-bofa-stays-165843293.html",
+          "publishedAt": "2026-12-15T16:58:43.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:48:17.004Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [HD] Sesgo=-0.50 (CAUTELA / BAJISTA) · Prensa -0.10 (0 alcistas / 1 de cautela de 21 titulares) · Insiders -0.40 (0 compran / 3 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "HD",
+      "bias": -0.5,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.1,
+        "insiders": -0.4,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.10 (0 alcistas / 1 de cautela de 21 titulares) · Insiders -0.40 (0 compran / 3 venden)",
+      "headlinesScanned": 21,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "INSIDER",
+          "impact": -0.4,
+          "reason": "Ventas en grupo: 3 insiders venden (30 días, 11.9 M$)",
+          "title": "Campbell Ann Marie (President & COO), Roseborough Teresa Wynn (EVP, Gen. Counsel & Corp. Sec.), Decker Edward P. (Chair)",
+          "source": "SEC EDGAR (Form 4)",
+          "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495026000192/0000354950-26-000192-index.htm"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Home Depot Valuation Looks Expensive: Opportunity or Warning Sign?",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxORmlfNG42eXpBd0RNd256aWFlUl9HMm5tM0QxUEpXT3BDbjY2UmU1WHRrOE5yQjRYQVd6TlJTOWlLM1BfcGY1Z1VtZVRyTktUWG5YSnZRMm5OQlcxTmIzWUo5QmRETkd2M185UGh6UFg4eE9DYlRsNldnNVRESkhZVHJnc0xSTGY3YnRTQWtXNGw4Y2Fyd2dnWUlOSkFnMWJXTUtiVWVweE9xY0JlNmwwTS1JSEwwTFZUWVlBUA?oc=5",
+          "publishedAt": "2026-12-11T15:04:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:48:15.850Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [ORCL] Sesgo=+0.25 (NEUTRAL) · Prensa +0.25 (7 alcistas / 4 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "ORCL",
+      "bias": 0.25,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.25,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.25 (7 alcistas / 4 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Coinbase Falls 4% as Bitcoin Slides Below $45,000 and Misses Tech Rebound",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/crypto/articles/coinbase-falls-4-bitcoin-slides-192708062.html",
+          "publishedAt": "2026-12-15T19:27:08.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Stock market today: Dow, S&P 500, Nasdaq sink as bitcoin drops, Oracle stock rises",
+          "source": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-dow-slips-sp-500-and-nasdaq-pare-gains-as-oracle-stock-rises-bitcoin-drops-154553516.html",
+          "publishedAt": "2026-12-15T18:59:54.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Stock Market Today: Dow Drops On Hot Inflation; Nvidia Hits New Lows (Live Coverage)",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/01175a71-c07d-3d2c-a49f-db8f8b48aa0d/stock-market-today%3A-dow-drops.html",
+          "publishedAt": "2026-12-15T18:41:22.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Oracle Earnings: Will ORCL Stock Pop Or Drop? The Probabilities",
+          "source": "Benzinga",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQWGRsTEthWHNmVmpaSUVQTTROeU11dE0zYUE0eHpXSkhLNU9KTWNjcFppczNBb2o4cWp3TE9VTzYxWFFjb2J4ZldLSjhhQy1iUF9FTUFGQmlGYU8zdkU2VUNxang3b2UwZ215c1p5UnRSLXg5dnhxa3V3blR6SXdxVFFQRDRKRE9zZzE3amg2eGNTeUVfRE5wS0tXUDRjVi1oMDVXajJZaGVoWTk2QkE?oc=5",
+          "publishedAt": "2026-12-14T20:30:13.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle jumps but US stocks decline as oil weighs",
+          "source": "Reuters",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-oracle-results-124422196.html",
+          "publishedAt": "2026-12-15T19:33:10.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle Jumps 11% as Cloud Infrastructure Revenue Surges 146%, Even as the Market Falls. The Stock Is Still Down 43% This Year",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-jumps-11-cloud-infrastructure-185444530.html",
+          "publishedAt": "2026-12-15T18:54:44.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AI Fear Peaks as CAPEX Continues to Surge",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/technology/ai/articles/ai-fear-peaks-capex-continues-183100545.html",
+          "publishedAt": "2026-12-15T18:31:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle beats on earnings and guidance as cloud revenue jumps 80%",
+          "source": "CNBC",
+          "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE05Rld5OVdoTWpGRXZ6YjAtYXpFWXc3VndSbV9nb1pkWEdMNGl2ZnlCQnBranVwRS15TlBIWW92dVAyMkd3S254MTdZX0d2SGM1LTZ6aUpBbG8ybUxCSl9fQVg3TzRQVElvXzZ2VGZqaVpYc1hXZnJyRnBiMmjSAYIBQVVfeXFMTWpaLWJMcjNQUlhycFpSWi1DdzBWNFdGOExVaV9Jc0M0NGVLTzh6MWthWjItdzFBMXlLd0pNYWIxdmFibEdqb3hyZFYwRkphSXpYakc0QmUwVnBMZ2R1WlFycFU4cGdseGtGT0ItZWhyLVNCbHcwR3lERDZtNnJFV3M0Zw?oc=5",
+          "publishedAt": "2026-12-14T17:00:01.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle Stock Rallies As Tech Giant's Revenue Jumps 38%",
+          "source": "Investor's Business Daily",
+          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxONXA2SzV0NTdEUnROTll0MU5rRzJhcmJ6bDA1MFZIVTZGdF8xNkZlbVVlYkk4b0RlR1ZyaTBsOVhrc0lDRzRRZDkyNmJtUmxfeDdMSVVVNDZBT0pTbnZNY1VxcUJrMlFFazhPRDJHeVBIV2hkV1c5ZWo2RlZ2ejZpMjNPUTUwQjY0cTlJ?oc=5",
+          "publishedAt": "2026-12-15T13:45:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle's Stock May See A Big Rally After It Reports Quarterly Results (NYSE:ORCL)",
+          "source": "Seeking Alpha",
+          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQekgtNTBpMEJTczB2MlFVSmY4d0NDMW5RZWF0SlhIY3hTMkZYa0wwOHhDRUtxMjJKWE1STGUzRWprb3RDMTVtZ2hnalU5XzJyX2ZGVUN6Q0l0NmpSVkVYUFJiZEFRV2lHemZObEhvTDJCYVpSa2VWeENKOXlyRXhIS1ppclItMk9zMWNQWGVFYjgzZWtyNjFUYi1fblpwRUFzb1ZvemFiUGxVUQ?oc=5",
+          "publishedAt": "2026-12-13T12:00:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:10.271Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [COST] Sesgo=-0.20 (NEUTRAL) · Prensa -0.20 (0 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "COST",
+      "bias": -0.2,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.2,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.20 (0 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (rebaja de recomendación)",
+          "title": "Albertsons shares fall as Wells Fargo downgrades grocery retailer",
+          "source": "Investing.com",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/albertsons-shares-fall-wells-fargo-140356804.html",
+          "publishedAt": "2026-12-15T14:03:56.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:07.784Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [MA] Sesgo=+0.22 (NEUTRAL) · Prensa +0.22 (2 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "MA",
+      "bias": 0.22,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.22,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.22 (2 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "SEC EDGAR",
+        "Google News",
+        "Yahoo Finance"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (recompra de acciones)",
+          "title": "Mastercard (MA) Raised Its Dividend And Buyback, Is It Still 12% Undervalued?",
+          "source": "Simply Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/mastercard-ma-raised-dividend-buyback-220925497.html",
+          "publishedAt": "2026-12-14T22:09:25.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (recompra de acciones)",
+          "title": "Mastercard's $16 Billion Buyback Signals Confidence as Interest Rates Rise",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOWS1TVU9iVVpLNWtzdEFsb1BEdHZlT3Rra0hqU20tMTNpTExfZ2VNWEdLMTMtVmNIak54SE0xY0d2WE5QeU04bDMwY3o5ejNybnpnaFRQai03YUJsSm81ME53TFlBR2pEU29fR3gtRl9NWkFIMFA5OGd3c092RnJUQTZKVURDZnRiR0pUeGR1bFdJNC05VTBnY0hmcElMWXNtRkFfcXVR?oc=5",
+          "publishedAt": "2026-12-12T14:15:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:07.164Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [WMT] Sesgo=-0.05 (NEUTRAL) · Prensa -0.05 (1 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 2 venden; 8 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "WMT",
+      "bias": -0.05,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.05,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.05 (1 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 2 venden; 8 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Google News",
+        "Yahoo Finance",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (rebaja de recomendación)",
+          "title": "Albertsons shares fall as Wells Fargo downgrades grocery retailer",
+          "source": "Investing.com",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/albertsons-shares-fall-wells-fargo-140356804.html",
+          "publishedAt": "2026-12-15T14:03:56.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (acuerdo/alianza)",
+          "title": "Squarespace Introduces Cash Acceptance in Partnership with Stripe, Allowing Merchants to Add Cash at Thousands of Retailers Nationwide",
+          "source": "PR Newswire",
+          "url": "https://finance.yahoo.com/small-business/articles/squarespace-introduces-cash-acceptance-partnership-140300096.html",
+          "publishedAt": "2026-12-15T14:03:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:04.967Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [LLY] Sesgo=+0.15 (NEUTRAL) · Prensa +0.15 (1 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "LLY",
+      "bias": 0.15,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.15,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.15 (1 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 23,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (recompra de acciones)",
+          "title": "Eli Lilly Just Announced a $30 Billion Buyback and a Dividend Increase. Don’t Rush to Buy LLY Stock, Though.",
+          "source": "Barchart.com",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQOGU4Qi1JdzdvQXIyaU9jNkpONTdxcVlZdzJVckM5bi1PdDN0QmJ0ZmJKeTFMb0sxeUpkMkR4SE1WcG0tQUQtdnBwdjVLNHhLcEJ2N3NNcVFuX3VKWlJhYkxEaHVnb2tFWHZMYXNEdGNNR0FtbkxCZDcxY1pKeUpHRlRxdFExZ0hjN1BwWjBPQlF1SmcwYVB5RHJKYmFBc2JhRXFkQTF0ck1KRm9adWJ1VkFuczRoOUJzN3dOb0xkODJkQzJkbGI5QzBrZlFxREltbjhsWFNUdW1uUVlwRXJLdg?oc=5",
+          "publishedAt": "2026-12-15T00:30:03.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:02.078Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [AVGO] Sesgo=+0.19 (NEUTRAL) · Prensa +0.19 (3 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "AVGO",
+      "bias": 0.19,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.19,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.19 (3 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "SEC EDGAR",
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AMD Is Up 97% This Year but Has Tumbled 21% in the Past Month. Can AMD Stock Climb to $500 Before the End of 2027?",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/amd-97-tumbled-21-past-190225234.html",
+          "publishedAt": "2026-12-15T19:02:25.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Broadcom Stock Drops Premarket Ahead of Q4 Report - Broadcom (NASDAQ:AVGO)",
+          "source": "Benzinga",
+          "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdHhOX19yV2pHLUZ0eTVucnFqUmthb0tCa2s3ejRuajJ0QUx5WGpESUFkVVVJdm4zQkJOa0NCaEx2ZUQ1djVrcGZlamVOT1c5Ui1PN0tKNVdhZjZiX0dvakRka25jM25sYXRmVjZEOVVON25SQ3RiRm9URkxSc1lnSk96TkJONWNUS09ieG1CSFgyNU1yc1UxdEpuOTJhdzJ3TlFldW0tem4?oc=5",
+          "publishedAt": "2026-12-09T09:37:30.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Broadcom beats on earnings and issues strong guidance as AI chip sales soar 245%",
+          "source": "CNBC",
+          "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB3UnN2VTZLeXRBVkY1MG5lRkRxUndVcEhsNjF0cU4xU25zaXBvTnVzQ0VCcFNieGQ5NmtGM1NscXR6OWNxQ3g1N05EUXlhYjJVZjFpY2I0UDFzWmdRV1FDQTBfeTdGOS0xcUhxRUxjWlVVaUtyR1lWTHVSQ1hPeE3SAYQBQVVfeXFMTTVncmRXZ3lFNDdBQndEb1llNEJMaXVwMmpaem9TU2VlZjlnc2ZaNVRQQ1pvaU1SZEdhbnN5NzRjRGoyWFdCcHpRcEdqZnpzYzU5dS0yZE1mLUZHZjJkN2luOU5qUDltR08yMVVyU3BWc25JX2Q3SFpuWXlSS25DYWlfdmNx?oc=5",
+          "publishedAt": "2026-12-09T17:10:11.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Broadcom (AVGO) Shares Soar. Investors Cheer Over 3 Reasons",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNT0JyeGJXUE0xNjk4WG9MUV9rM1RlRVpMdl9kbUM4VGlFWURkWUVPUzRrX2JtLXNPLXRVWFJGUzNkSmtOaEo1Y0lYYzE1N3pvczh4bkxTQkRrRllkZlJpR1VkNl95d3N0Y1JHTFp2d0dvWGFyOEVuS2w0VzdQbDhVbEdpSmxEVVNtUXBkZHczOU5YamYzM1NZWnN4QjBzRkZBU3c?oc=5",
+          "publishedAt": "2026-12-12T02:37:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:01.623Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [UNH] Sesgo=-0.60 (CAUTELA / BAJISTA) · Prensa -0.60 (0 alcistas / 5 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "UNH",
+      "bias": -0.6,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.6,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.60 (0 alcistas / 5 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 22,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (demanda judicial)",
+          "title": "Update: Market Chatter: UnitedHealth Wins Dismissal of Federal Lawsuit Over Medicaid Premiums",
+          "source": "MT Newswires",
+          "url": "https://finance.yahoo.com/healthcare/articles/market-chatter-unitedhealth-wins-dismissal-151010362.html",
+          "publishedAt": "2026-12-15T15:10:10.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (demanda judicial)",
+          "title": "Market Chatter: UnitedHealth Wins Dismissal of Federal Lawsuit Over Medicaid Premiums",
+          "source": "MT Newswires",
+          "url": "https://finance.yahoo.com/healthcare/articles/market-chatter-unitedhealth-wins-dismissal-095616349.html",
+          "publishedAt": "2026-12-15T09:56:16.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "UnitedHealth Group (UNH) Stock Still Looks Like A Bargain On A 31% Slide",
+          "source": "Simply Wall St.",
+          "url": "https://finance.yahoo.com/healthcare/articles/unitedhealth-group-unh-stock-still-150914905.html",
+          "publishedAt": "2026-12-14T15:09:14.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "UnitedHealth Group (UNH) Stock Sinks As Market Gains: What You Should Know",
+          "source": "NewsBreak: Local News & Alerts",
+          "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTVhVX0NyZW5GdTdyaXZzRXZsX3hPYUxEMWRHS0FaVTVPazY3QVloUVR1SWNHZXVuUVNQR0pFbFZOT3psbkNUaVliU3Y5X05KNjBhcnpoZzc1NDJkYk0wcE5NZGVxQkg1MkE3M3FnV3ZfbFZveXdGRzVodTVSWFBENTAwMHhsTGxmOHYyTTFDaGZuNlBBemxiVkVnTTQwUk9CX1RUWVVLb3BUU29JWXdtbzRPM2JhZ0NnX19zMDFGc3JLamJTNDdGSmVWZDFuVXF3Sk8wZUZ1WWRIMzVxbWdXYg?oc=5",
+          "publishedAt": "2026-12-13T06:44:32.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (recorta previsiones/dividendo)",
+          "title": "UnitedHealth Group (UNH) Stock Gets Fair Value Trim After Guidance And Medicare Update",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPcFVTTGc4TGdlOVhYV3dXQUZHY1NlSkxDelRPazlfUmVPRFkwLTJSYXd4Yy1UQVplZ3hsWlFUZDUxWC1sOWV6SjFiRTBqb0kyRUNZSlhUa2tiNjdDbXF3YVFtWmNnR1dQX2RXY0xUQXUzYnRmeDFJQ1owZ0JrLVBCanZYd3EtdnRFWmZHUHBxbW9iQjZ1NVMyVzB3?oc=5",
+          "publishedAt": "2026-12-10T23:16:26.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:47:00.306Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [NFLX] Sesgo=-0.03 (NEUTRAL) · Prensa -0.03 (3 alcistas / 2 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "NFLX",
+      "bias": -0.03,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.03,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.03 (3 alcistas / 2 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 23,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Jefferies’ $80 Target Says Netflix’s Selloff Went Too Far",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/jefferies-80-target-says-netflix-060741303.html",
+          "publishedAt": "2026-12-15T06:07:41.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (baja precio objetivo)",
+          "title": "NFLX Stock Eyes Worst Day In Over A Month On Jefferies Price Target Cut: Analyst Sees Trouble For Internet Companies",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMioAJBVV95cUxQdDQ1amNSZncycnY3U2N1U1E0dHFjMkNsd2RYTnZib2V1NjA5bnBhRUJlem5tUEpqRXlyRENVeldRaWxDU1I2OVgyR1pfdkZVdDNqY3lfdDIxcG9CZ2VJTmxod0ZhNm9lZ1JLYjc3NGg1aGw5dGF2Q0szcGZZaWpjb1hxcTY3U0pCZUMwLUl6MGhLVk9fSExwYUpNSVlidHFpUVJ1T2lGaFJGcWs5REFzTEJnY2QzMmNxSnRuMVhxd0JqaTdyQmJnbkVZb1dUNjM0VHE2cHVYSXQtM0hFVnFJNC1zNkNFREtCdHJ1V3JhWW04SHlBelo3NWZQWWJldzhIbi1GeW9Dc1RyWWFKejlwck9vOU9PYXhDUHBNeGxGWU0?oc=5",
+          "publishedAt": "2026-12-14T17:33:24.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Can Netflix Stock Jump 50%?",
+          "source": "Trefis",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/netflix-stock-jump-50-110455449.html",
+          "publishedAt": "2026-12-15T11:04:55.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Dow, S&P 500, Nasdaq Futures Climb Overnight As Oracle Results Lift Sentiment Ahead Of PPI Data — ORCL, NFLX, NVAX, USAR Stocks In Focus",
+          "source": "Stocktwits",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/dow-p-500-nasdaq-futures-025224521.html",
+          "publishedAt": "2026-12-15T02:52:24.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "NFLX Stock Jumps 4%: Netflix Reportedly Wins Streaming Rights For FIFA World Cup For Two Years, Outbidding Fox, Amazon",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMinwJBVV95cUxNa251RDRUZ2ZlWXE0ZjhZSGhWXzE1Q3VUT3RIVTlFNTlwcGx6WW9LX3VIbGNpczlvZUw4TzlIXzEzdVctNE9OVmNqZXcydEJTSzhNRjBuRXVtWm9JT2xhVGNaRVA3MXJQQk40aXphYlpoQ2VaaHQ2WGxJSXJTX3lQUG5mS0NEd2ZqRmQwVVpfR0ZkZTVpalZVTEJ1WE85T1JGQW5RQmNuRmVpWVVfSXlPMnFZdGVEb3JwTVpZQlFJQlRNM2FkdURHaHRmakFaVkxZV2J3ejdqNVFkeDJrc3BCbnBGQURVajdTU2Q4d3J1Vm5IbGNpVjRwZDRZZGtwZkgybkg2SWNYMHRZQUtocF8yZUV4amhudnU1a0haREhZbw?oc=5",
+          "publishedAt": "2026-12-11T20:13:26.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:52.130Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [AMD] Sesgo=+0.30 (NEUTRAL) · Prensa +0.30 (2 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden; 30 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "AMD",
+      "bias": 0.3,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.3,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.30 (2 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden; 30 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 23,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AMD Is Up 97% This Year but Has Tumbled 21% in the Past Month. Can AMD Stock Climb to $500 Before the End of 2027?",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/amd-97-tumbled-21-past-190225234.html",
+          "publishedAt": "2026-12-15T19:02:25.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Anthropic Soars 7% on Lockup Day as Oracle Lifts AI: JPMorgan Sees “A Notable but Temporary Overhang”",
+          "source": "TIKR",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/anthropic-soars-7-lockup-day-152559793.html",
+          "publishedAt": "2026-12-15T15:25:59.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:49.188Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [QQQ] Sesgo=-0.40 (CAUTELA / BAJISTA) · Prensa -0.40 (0 alcistas / 2 de cautela de 25 titulares) · Insiders: no aplica (ETF)",
+    "meta": {
+      "schema": 3,
+      "symbol": "QQQ",
+      "bias": -0.4,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.4,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.40 (0 alcistas / 2 de cautela de 25 titulares) · Insiders: no aplica (ETF)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Cybersecurity Is Defying the Tech Sell-Off: 3 Ways to Play It in 2027",
+          "source": "MarketBeat",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/cybersecurity-defying-tech-sell-off-153500468.html",
+          "publishedAt": "2026-12-15T15:35:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Is The S&P 500's Slip Below Its 52-Week Average A Warning?",
+          "source": "Trefis",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/p-500s-slip-below-52-122553857.html",
+          "publishedAt": "2026-12-15T14:28:04.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:48.751Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [SPY] Sesgo=-0.40 (CAUTELA / BAJISTA) · Prensa -0.40 (0 alcistas / 2 de cautela de 24 titulares) · Insiders: no aplica (ETF)",
+    "meta": {
+      "schema": 3,
+      "symbol": "SPY",
+      "bias": -0.4,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.4,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.40 (0 alcistas / 2 de cautela de 24 titulares) · Insiders: no aplica (ETF)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "The $3 Million Retiree and Nvidia’s 48% Plunge: The Exact Nightmare the Wall Street Journal Was Warning About",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/3-million-retiree-nvidia-48-160706791.html",
+          "publishedAt": "2026-12-15T16:07:06.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Is The S&P 500's Slip Below Its 52-Week Average A Warning?",
+          "source": "Trefis",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/p-500s-slip-below-52-122553857.html",
+          "publishedAt": "2026-12-15T14:28:04.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:48.406Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [XOM] Sesgo=-0.60 (CAUTELA / BAJISTA) · Prensa -0.60 (0 alcistas / 4 de cautela de 20 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "XOM",
+      "bias": -0.6,
+      "label": "CAUTELA / BAJISTA",
+      "components": {
+        "news": -0.6,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.60 (0 alcistas / 4 de cautela de 20 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 20,
+      "sources": [
+        "Google News",
+        "Yahoo Finance",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Is ExxonMobil Stock's Dividend Safe After Oil's Drop?",
+          "source": "Trefis",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/exxonmobil-stocks-dividend-safe-oils-110508228.html",
+          "publishedAt": "2026-12-14T11:05:08.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Oil Sinks and Exxon Mobil Falls 5%. A 68-Year-Old Who Bought 2,000 Shares the Day the Dow Replaced It With Salesforce Lost $17,000 and Is Still Up $225,000",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oil-sinks-exxon-mobil-falls-024700026.html",
+          "publishedAt": "2026-12-13T02:47:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "XOM, CVX, COP Stocks Recover Overnight After Crude’s Sharp Weekly Drop: This Analyst Trims Targets But Keeps Buy Ratings",
+          "source": "TradingView",
+          "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQSERfQmprUnlBLWxQbkJWejF0THlEQmZHd0xRUkpKTDQ2OU1KNmNNSHNTRDBLd1VsMU1ZeklnSVd5Rm1yV2M5RVlIVVl4Q1FXWUEyR2htNkdlM0Vva0s1S2NYR3VjYWVzbDNGb09MOTBJMGMyU0QtNHd5bkhpQlJrTkVIdURSZWtQQllXMXdSMFVlQi1aYlF6eEtvQU5jR1YxTEhqYlpHM3F4cXlJWFBoUUdYMmJ2SGlxMmw0SXVLcVV1Ql9tNk1uQ2JYcmIyYVo4NGUxU2h4WThRa0gtVUllaU4wSFp3dVA3Qnh5WWYzendUNFI1UEF6bzQ4VDVheVVqVkFaUzRhdERmUQ?oc=5",
+          "publishedAt": "2026-12-14T01:46:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (advertencia)",
+          "title": "Netanyahu’s Ouster Sends Oil Prices Tumbling—and a Warning for Energy Stocks",
+          "source": "Barrons.com",
+          "url": "https://finance.yahoo.com/m/fd07bf03-0de9-3b26-a301-6133693e9062/netanyahu%E2%80%99s-ouster-sends-oil.html",
+          "publishedAt": "2026-12-11T18:01:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:44.752Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [V] Sesgo=-0.20 (NEUTRAL) · Prensa -0.20 (0 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 7 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "V",
+      "bias": -0.2,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.2,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.20 (0 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 7 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Stock Market Today: Dow Drops On Hot Inflation; Nvidia Hits New Lows (Live Coverage)",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/01175a71-c07d-3d2c-a49f-db8f8b48aa0d/stock-market-today%3A-dow-drops.html",
+          "publishedAt": "2026-12-15T18:41:22.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:42.338Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [JPM] Sesgo=-0.30 (NEUTRAL) · Prensa -0.30 (2 alcistas / 3 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "JPM",
+      "bias": -0.3,
+      "label": "NEUTRAL",
+      "components": {
+        "news": -0.3,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa -0.30 (2 alcistas / 3 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "SEC EDGAR",
+        "Yahoo Finance",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Trump’s JPMorgan suit drops Jamie Dimon as defendant",
+          "source": "Banking Dive",
+          "url": "https://finance.yahoo.com/economy/policy/articles/trump-jpmorgan-suit-drops-jamie-172236302.html",
+          "publishedAt": "2026-12-15T17:22:36.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Hackers, higher rates and an AI hangover sink bank stocks to lows",
+          "source": "Investing.com",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/hackers-higher-rates-ai-hangover-165751672.html",
+          "publishedAt": "2026-12-15T16:57:51.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Dow's Rebound Fails as JPMorgan, Goldman Sachs Slump: Stock Market Today",
+          "source": "Kiplinger",
+          "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQZWZtd2ZrOUwya1NmcjJWcVI1dHppSzRMYmFuM0RGYXo1SFZBeFdJN2FKd2xYOV9PX1Q0c2RDMTRhWm9DdkhsX05JbWNGVkF6bkdweEE3ZGdQaHpxaXpRS2JqVkdvUWxqTVphbjBVNFQySGFsSDNxd29TZzhmQkhMMTh6Zi0tQkkxUjRUY2V1dEVKMnk4TUZzNlBGLUNFYlI4djJJVDR3U01pZ3VCOVo1M3VR?oc=5",
+          "publishedAt": "2026-12-14T21:09:24.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AI Fear Peaks as CAPEX Continues to Surge",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/technology/ai/articles/ai-fear-peaks-capex-continues-183100545.html",
+          "publishedAt": "2026-12-15T18:31:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "NET Stock Could Rally Nearly 40% As JPMorgan Raises Target — Citi Sees $8.6B AI Deal Boosting Profit Margins",
+          "source": "Stocktwits",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/net-stock-could-rally-nearly-141352652.html",
+          "publishedAt": "2026-12-15T14:13:52.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:45:41.834Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [TSLA] Sesgo=+0.30 (NEUTRAL) · Prensa +0.30 (2 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 1 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "TSLA",
+      "bias": 0.3,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.3,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.30 (2 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 1 venden)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "SEC EDGAR",
+        "Google News"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Tesla Stocks Climb 3.51% After EU Member States Back Assisted Driving Bloc-Wide",
+          "source": "GuruFocus.com",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/tesla-stocks-climb-3-51-182403452.html",
+          "publishedAt": "2026-12-15T18:24:03.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Tesla Stock Jumps After EU Approves Driving Tech",
+          "source": "Benzinga",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPVmFlUXA4eGJ0eUlrRE9jN2luTVo1TF8tYUhOOHk2WEJ5MlNkRk1EU2lmM21WRGxGZkdKb0diNFdBRXhzN3Qxa21CcmVIYzQtWDQ0c25sUEpuMXNITTZpQVRBOWhndXRyc0ZXQjdSM2hlM2MwVjFrRWpqRmRXRm5sSjloT29oNmhLeEpIeHlpaXJjZ3N3TlJCdDhDWHNneENYN2dmM1VWb2lnVE1sTkE?oc=5",
+          "publishedAt": "2026-12-15T16:22:31.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:36.331Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [META] Sesgo=+0.27 (NEUTRAL) · Prensa +0.27 (3 alcistas / 1 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 0 venden; 24 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "META",
+      "bias": 0.27,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.27,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.27 (3 alcistas / 1 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 0 venden; 24 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 22,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle jumps but US stocks decline as oil weighs",
+          "source": "Reuters",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-oracle-results-124422196.html",
+          "publishedAt": "2026-12-15T19:33:10.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Prediction: Meta Stock Could Have More Room to Run Despite Its Recent Rally",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOeEl4QXE0a3EyXzdjUnRiYkpwbFhfcU56MUUxOTNvTHpSdndLdVd3OHRGNEN5dWxiekE3dk5LYkJSX0RRZFVIVHAzT1pOTXRLUXVPNmRETFUwanpzYlp5ZHN5WlY5VG1oUndhZFJJNzlta2NpMW1LSWN4ZW5uWkpHc1M2NEN2YlV0WXc0TlNHb1dHNlZELTRuSXlxZXNpZw?oc=5",
+          "publishedAt": "2026-12-13T12:47:49.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Meta Platforms (META) Stock Sinks As Market Gains: Here's Why",
+          "source": "Nasdaq",
+          "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNRUYtWVVnX1hBdEZOa1pSZFZlSUJvbW5GYWpScUg5SjF4TXdIZUNKSDhVVVZkYmFDcm9hSXNpaHNpMThYQzN5ZkZ2aG5EeVpZV2tLTnhkRDJnb29PaWF4SU40RHNtN1FvLUd2Vnh4eDVGM1ktVTdQWUdKdVpmVVI1S29sWGhDYlFuSWZvZnVEYVF0QQ?oc=5",
+          "publishedAt": "2026-12-09T21:45:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Meta Stock Jumps As JPMorgan Names It Among Top Internet Picks For 2027, Muse Tops EU App Store Charts",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNMGxWbDQtcFJtd1JVbE1JQTdsM0I1c29iOHFZeDJlTUxGaDR3RmxST3lyOFpEZzQ1WDF1Q3VES1l4TmRSdkdaRlNKSVJxbXEyaEVQZTNMczQzZTdHTUt4Qmc2X0NEN2JIbnNGWmM0NUJLdExLX011ZVNLajRnelBTUFpKV0pfS3owWHR1M1VRSF9ETjRya0w4YUJSNHc?oc=5",
+          "publishedAt": "2026-12-11T17:30:50.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:33.861Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [GOOGL] Sesgo=+0.45 (ALCISTA) · Prensa +0.45 (3 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 1 venden; 1 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "GOOGL",
+      "bias": 0.45,
+      "label": "ALCISTA",
+      "components": {
+        "news": 0.45,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.45 (3 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 1 venden; 1 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle jumps but US stocks decline as oil weighs",
+          "source": "Reuters",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-oracle-results-124422196.html",
+          "publishedAt": "2026-12-15T19:33:10.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AI Fear Peaks as CAPEX Continues to Surge",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/technology/ai/articles/ai-fear-peaks-capex-continues-183100545.html",
+          "publishedAt": "2026-12-15T18:31:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Anthropic stock jumps to record intraday high as more analysts set lofty targets",
+          "source": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/technology/article/anthropic-stock-jumps-to-record-intraday-high-as-more-analysts-set-lofty-targets-175539453.html",
+          "publishedAt": "2026-12-15T17:55:39.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:31.681Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [AMZN] Sesgo=+0.05 (NEUTRAL) · Prensa +0.05 (3 alcistas / 2 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 53 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "AMZN",
+      "bias": 0.05,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.05,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.05 (3 alcistas / 2 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 53 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Stock Market Today: Dow Drops On Hot Inflation; Nvidia Hits New Lows (Live Coverage)",
+          "source": "Investor's Business Daily",
+          "url": "https://finance.yahoo.com/m/01175a71-c07d-3d2c-a49f-db8f8b48aa0d/stock-market-today%3A-dow-drops.html",
+          "publishedAt": "2026-12-15T18:41:22.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (demanda judicial)",
+          "title": "Amazon weighs lawsuit against NYC as city council nears vote on Delivery Protection Act: sources",
+          "source": "NY Post",
+          "url": "https://finance.yahoo.com/small-business/articles/amazon-weighs-lawsuit-against-nyc-183550796.html",
+          "publishedAt": "2026-12-15T18:35:50.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle Jumps 11% as Cloud Infrastructure Revenue Surges 146%, Even as the Market Falls. The Stock Is Still Down 43% This Year",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-jumps-11-cloud-infrastructure-185444530.html",
+          "publishedAt": "2026-12-15T18:54:44.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AI Fear Peaks as CAPEX Continues to Surge",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/technology/ai/articles/ai-fear-peaks-capex-continues-183100545.html",
+          "publishedAt": "2026-12-15T18:31:00.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Anthropic stock jumps to record intraday high as more analysts set lofty targets",
+          "source": "Yahoo Finance",
+          "url": "https://finance.yahoo.com/technology/article/anthropic-stock-jumps-to-record-intraday-high-as-more-analysts-set-lofty-targets-175539453.html",
+          "publishedAt": "2026-12-15T17:55:39.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:29.025Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [NVDA] Sesgo=+0.15 (NEUTRAL) · Prensa +0.15 (3 alcistas / 2 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 4 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "NVDA",
+      "bias": 0.15,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.15,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.15 (3 alcistas / 2 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 4 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 24,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Update: US Equity Indexes Drop as Financials Hit Bear Market Amid Hotter Core Producer Prices, Nvidia Weighs",
+          "source": "MT Newswires",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-drop-financials-192725633.html",
+          "publishedAt": "2026-12-15T19:27:25.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle jumps but US stocks decline as oil weighs",
+          "source": "Reuters",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-oracle-results-124422196.html",
+          "publishedAt": "2026-12-15T19:33:10.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Anthropic Stock Jumps as Claude Maker Secures $1.9 Billion Australian Data Center Deal",
+          "source": "decrypt",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/anthropic-stock-jumps-claude-maker-191603917.html",
+          "publishedAt": "2026-12-15T19:16:03.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AMD Is Up 97% This Year but Has Tumbled 21% in the Past Month. Can AMD Stock Climb to $500 Before the End of 2027?",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/amd-97-tumbled-21-past-190225234.html",
+          "publishedAt": "2026-12-15T19:02:25.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": -0.1,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Nvidia Stock Price Forecast — What Top Analysts Expect After 21% Slide in NVDA Shares",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOTG0waHpuVE5YbVV5OXhPLU8wNXIxa3hRM01MWlZrTWVSN0xNbzFJbXc5NUtmVnBtOVlzdmNGRnpMVVlQNEdZMW5MQ1Zva2pkMThmZG1sdzFzWm1jRkJlRXpkWl83enR0aEJta3R3WWNuTEQzVm9qbXhwMVRXdndmcE9nOUVUd0lkWEFfbjRDUFJZQ0pnMFJyTmtiTWE?oc=5",
+          "publishedAt": "2026-12-08T21:52:40.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:26.620Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [MSFT] Sesgo=+0.25 (NEUTRAL) · Prensa +0.25 (3 alcistas / 1 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+    "meta": {
+      "schema": 3,
+      "symbol": "MSFT",
+      "bias": 0.25,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.25,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.25 (3 alcistas / 1 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 25,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": -0.2,
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "Oracle Keeps Delivering Results Despite Stock Price Plunge, UBS Says",
+          "source": "MT Newswires",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-keeps-delivering-results-despite-175302702.html",
+          "publishedAt": "2026-12-15T17:53:02.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Anthropic Stock Jumps as Claude Maker Secures $1.9 Billion Australian Data Center Deal",
+          "source": "decrypt",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/anthropic-stock-jumps-claude-maker-191603917.html",
+          "publishedAt": "2026-12-15T19:16:03.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Oracle Jumps 11% as Cloud Infrastructure Revenue Surges 146%, Even as the Market Falls. The Stock Is Still Down 43% This Year",
+          "source": "24/7 Wall St.",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-jumps-11-cloud-infrastructure-185444530.html",
+          "publishedAt": "2026-12-15T18:54:44.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "AI Fear Peaks as CAPEX Continues to Surge",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/technology/ai/articles/ai-fear-peaks-capex-continues-183100545.html",
+          "publishedAt": "2026-12-15T18:31:00.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:24.129Z"
+    }
+  },
+  {
+    "ts": "2026-12-15T20:29:22.386Z",
+    "level": "INFO",
+    "msg": "[CONTEXT_BIAS] [AAPL] Sesgo=+0.15 (NEUTRAL) · Prensa +0.15 (1 alcistas / 0 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 2 venden; 4 ventas programadas 10b5-1 no cuentan)",
+    "meta": {
+      "schema": 3,
+      "symbol": "AAPL",
+      "bias": 0.15,
+      "label": "NEUTRAL",
+      "components": {
+        "news": 0.15,
+        "insiders": 0,
+        "analysts": 0
+      },
+      "summary": "Prensa +0.15 (1 alcistas / 0 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 2 venden; 4 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 22,
+      "sources": [
+        "Yahoo Finance",
+        "Google News",
+        "SEC EDGAR"
+      ],
+      "sourcesFailed": [],
+      "evidence": [
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (outperform)",
+          "title": "Apple Stock Could Outperform Again In 2027 Despite Smartphone Market Pressure, Citi Says — Raises AAPL Price Target",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQMzVyVVBlemdkRnBWMjZyYVZQY3NGQWV3TW9GS240bVBkUmJFcTBlbnY5UTV0dDdrbk5JVFFCMzljVkZmbDZmTmNmTmw1RHNxeUVNSTNaNWtkVVBzaF8wRmt0TUtKVmpCaDNwY2ZtaVF1RFlXaFpseTNYU1VVVXJOREhDSUZHMWVtYlFuUGlSdEZwVHZfSXpmTWk4T2FfVVZ3?oc=5",
+          "publishedAt": "2026-12-14T13:16:19.000Z"
+        }
+      ],
+      "updatedAt": "2026-12-15T19:44:22.305Z"
+    }
+  },
+  {
     "ts": "2026-12-15T20:14:22.627Z",
     "level": "INFO",
     "msg": "[MARKET_FILTER] SPY 693.69 por debajo de su EMA21 701.89: sin compras en este ciclo",
@@ -24803,425 +26217,6 @@
       "summary": "Sin noticias clave ni movimientos recientes de insiders",
       "evidence": [],
       "updatedAt": "2026-12-14T16:05:21.396Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [V] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "V",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:21.142Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [JPM] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (buyback)",
-    "meta": {
-      "symbol": "JPM",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (buyback)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (buyback)",
-          "title": "Fed Finalizes Capital Rules: Can Bank of America Accelerate Buybacks?",
-          "source": "Zacks",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/fed-finalizes-capital-rules-bank-145200636.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:20.874Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [TSLA] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "TSLA",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:20.685Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [META] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "META",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:20.393Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [GOOGL] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "GOOGL",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:20.132Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [AMZN] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (outperform)",
-    "meta": {
-      "symbol": "AMZN",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (outperform)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (outperform)",
-          "title": "These 3 Stocks Could Outperform Even Wall Street’s Expectations",
-          "source": "24/7 Wall St.",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-could-outperform-even-154724475.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:19.985Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [NVDA] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (beat)",
-    "meta": {
-      "symbol": "NVDA",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (beat)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (beat)",
-          "title": "SK Hynix Beats TSMC on Valuation—Why Memory Cyclicality Still Scares Wall Street",
-          "source": "24/7 Wall St.",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/sk-hynix-beats-tsmc-valuation-154555564.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:19.839Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [MSFT] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "MSFT",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:19.677Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:29.755Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [AAPL] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "AAPL",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:19.347Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [UNH] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (outperform)",
-    "meta": {
-      "symbol": "UNH",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (outperform)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (outperform)",
-          "title": "Goldman Sachs Spots Undervalued Stocks That Could Outperform in 2027",
-          "source": "GuruFocus.com",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-spots-undervalued-stocks-114430329.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:22.831Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [NFLX] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "NFLX",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:22.509Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [AMD] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "AMD",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:22.340Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [QQQ] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (beat)",
-    "meta": {
-      "symbol": "QQQ",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (beat)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (beat)",
-          "title": "5 Sector ETFs That Beat the S&P 500 in 2026",
-          "source": "Zacks",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/5-sector-etfs-beat-p-124500901.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:21.914Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [SPY] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "SPY",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:21.686Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [XOM] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "XOM",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:21.396Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [V] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "V",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:21.142Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [JPM] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (buyback)",
-    "meta": {
-      "symbol": "JPM",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (buyback)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (buyback)",
-          "title": "Fed Finalizes Capital Rules: Can Bank of America Accelerate Buybacks?",
-          "source": "Zacks",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/fed-finalizes-capital-rules-bank-145200636.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:20.874Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [TSLA] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "TSLA",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:20.685Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [META] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "META",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:20.393Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [GOOGL] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "GOOGL",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:20.132Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [AMZN] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (outperform)",
-    "meta": {
-      "symbol": "AMZN",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (outperform)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (outperform)",
-          "title": "These 3 Stocks Could Outperform Even Wall Street’s Expectations",
-          "source": "24/7 Wall St.",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-could-outperform-even-154724475.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:19.985Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [NVDA] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (beat)",
-    "meta": {
-      "symbol": "NVDA",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (beat)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (beat)",
-          "title": "SK Hynix Beats TSMC on Valuation—Why Memory Cyclicality Still Scares Wall Street",
-          "source": "24/7 Wall St.",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/sk-hynix-beats-tsmc-valuation-154555564.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:19.839Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [MSFT] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "MSFT",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:19.677Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:54:07.417Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [AAPL] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "AAPL",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:19.347Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:06:52.709Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [UNH] Sesgo=+0.20 (NEUTRAL) · +0.20 Titular alcista (outperform)",
-    "meta": {
-      "symbol": "UNH",
-      "bias": 0.2,
-      "label": "NEUTRAL",
-      "summary": "+0.20 Titular alcista (outperform)",
-      "evidence": [
-        {
-          "type": "NEWS",
-          "impact": 0.2,
-          "reason": "Titular alcista (outperform)",
-          "title": "Goldman Sachs Spots Undervalued Stocks That Could Outperform in 2027",
-          "source": "GuruFocus.com",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-spots-undervalued-stocks-114430329.html"
-        }
-      ],
-      "updatedAt": "2026-12-14T16:05:22.831Z"
-    }
-  },
-  {
-    "ts": "2026-12-14T16:06:52.709Z",
-    "level": "INFO",
-    "msg": "[CONTEXT_BIAS] [NFLX] Sesgo=+0.00 (NEUTRAL) · Sin noticias clave ni movimientos recientes de insiders",
-    "meta": {
-      "symbol": "NFLX",
-      "bias": 0,
-      "label": "NEUTRAL",
-      "summary": "Sin noticias clave ni movimientos recientes de insiders",
-      "evidence": [],
-      "updatedAt": "2026-12-14T16:05:22.509Z"
     }
   }
 ]

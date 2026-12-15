@@ -1,3 +1,27 @@
 {
-  "trades": []
+  "trades": [
+    {
+      "id": "TI-1797281614535-NFLX",
+      "openedAt": "2026-12-14T20:51:22.639Z",
+      "symbol": "NFLX",
+      "side": "BUY",
+      "qty": 6,
+      "entryPrice": 59.51,
+      "entryBarTs": "2026-12-14T20:30:00.000Z",
+      "notional": 357.06,
+      "riskProfile": "moderado",
+      "stopLossPrice": 57.43,
+      "takeProfitPrice": 63.68,
+      "score": 1.089,
+      "contextBias": -0.13,
+      "reason": "Ruptura alcista 2v (+0.05% vs máx 59.48) · Umbral 0.80 · Sesgo -0.13",
+      "independentEvaluation": true,
+      "currentStopPrice": 57.43,
+      "closedAt": "2026-12-15T16:29:21.583Z",
+      "exitPrice": 58.465,
+      "exitReason": "SEÑAL_BAJISTA",
+      "pnl": -6.27,
+      "pnlPct": -1.76
+    }
+  ]
 }

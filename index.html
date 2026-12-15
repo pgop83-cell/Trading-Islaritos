@@ -746,7 +746,7 @@
       <div class="nav-tabs">
         <button class="nav-btn active" data-view="online"><span class="nav-ico">📊</span><span class="lbl-long">Online · Panel en Vivo</span><span class="lbl-short">Panel</span></button>
         <button class="nav-btn" data-view="contexto"><span class="nav-ico">💬</span><span class="lbl-long">Contexto (Gemini)</span><span class="lbl-short">Contexto</span></button>
-        <button class="nav-btn" data-view="insiders"><span class="nav-ico">📰</span><span class="lbl-long">Insiders &amp; Prensa (15)</span><span class="lbl-short">Prensa</span></button>
+        <button class="nav-btn" data-view="insiders"><span class="nav-ico">📰</span><span class="lbl-long">Insiders &amp; Prensa (25)</span><span class="lbl-short">Prensa</span></button>
         <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙️</span><span class="lbl-long">Settings, Riesgo &amp; Log</span><span class="lbl-short">Ajustes</span></button>
       </div>
       <div class="top-actions">
@@ -958,11 +958,11 @@
 
           <div class="prt-right-sidebar">
             <div class="prt-side-head">
-              <span>Watchlist (15 empresas)</span>
+              <span>Watchlist (25 empresas)</span>
               <span style="font-size:0.72rem; color:var(--accent);">US_NYSE</span>
             </div>
             <div class="prt-filter-tabs">
-              <button class="prt-ftab active" data-wlfilter="ALL">Todas (15)</button>
+              <button class="prt-ftab active" data-wlfilter="ALL">Todas (25)</button>
               <button class="prt-ftab" data-wlfilter="ACTION">Con Señal</button>
               <button class="prt-ftab" data-wlfilter="BIAS">Con Sesgo</button>
             </div>
@@ -984,7 +984,7 @@
       <div class="box-panel">
         <div class="box-title-row">
           <div class="box-title">Evaluación Multi-Empresa (Ranking de Oportunidades del Último Ciclo)</div>
-          <div class="box-meta" id="ranking-meta">15 empresas en lista</div>
+          <div class="box-meta" id="ranking-meta">25 empresas en lista</div>
         </div>
         <div class="table-wrap">
           <table>
@@ -1050,11 +1050,11 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 3: INSIDERS & PRENSA (15 EMPRESAS) -->
+    <!-- PESTAÑA 3: INSIDERS & PRENSA (25 EMPRESAS) -->
     <section id="view-insiders" class="view">
       <div class="box-panel">
         <div class="box-title-row">
-          <div class="box-title">Puntuación Precompra / Preventa — Insiders y Prensa Económica (15 empresas)</div>
+          <div class="box-title">Puntuación Precompra / Preventa — Insiders y Prensa Económica (25 empresas)</div>
           <div class="box-meta">Rango acotado: -1.50 a +1.50</div>
         </div>
         <p style="color:var(--muted); font-size:0.84rem; margin-top:0;">
@@ -1111,7 +1111,7 @@
           </div>
           <div class="field-group">
             <label>Máx. posiciones abiertas (MAX_CONCURRENT)</label>
-            <input type="number" id="risk-max-concurrent" min="1" max="15" step="1" />
+            <input type="number" id="risk-max-concurrent" min="1" max="25" step="1" />
           </div>
           <div class="field-group">
             <label>Máx. velas en posición (MAX_BARS_HOLD)</label>
@@ -1150,7 +1150,7 @@
           <span class="ver-pill" id="settings-ver-text">v3.3.3</span>
         </div>
         <ul style="line-height:1.8; color:#cbd5e1; font-size:0.88rem;">
-          <li><strong>Horario de ejecución:</strong> Lunes a viernes durante la sesión de EE. UU. (15:30 – 22:00 ES), un ciclo cada 10 min. Un mismo trabajo de GitHub Actions se queda en marcha toda la sesión; las programaciones de las 13:07, 14:07, 16:47 y 18:47 UTC son respaldo.</li>
+          <li><strong>Horario de ejecución:</strong> Lunes a viernes durante la sesión de EE. UU. (15:30 – 22:00 ES), un ciclo cada 15 min (decide solo con velas de 1h ya cerradas). Un mismo trabajo de GitHub Actions se queda en marcha toda la sesión; las programaciones de las 13:07, 14:07, 16:47 y 18:47 UTC son respaldo.</li>
           <li><strong>Guardia de mercado cerrado:</strong> Activa (no consume APIs en fines de semana ni fuera de sesión).</li>
           <li><strong>Variables de riesgo opcionales en GitHub:</strong> <code>RISK_PROFILE</code>, <code>MAX_CONCURRENT</code>, <code>MAX_BARS_HOLD</code>, <code>MIN_NOTIONAL</code>, <code>BREAKOUT_BARS</code>.</li>
           <li><strong>Secrets en GitHub:</strong> <code>TWELVE_DATA_API_KEY</code>, <code>GEMINI_API_KEY</code>, <code>ALPACA_API_KEY</code>, <code>ALPACA_API_SECRET</code> y opcional <code>FINNHUB_API_KEY</code>.</li>
@@ -1253,12 +1253,17 @@
     const DEFAULT_SYMBOLS = [
       'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
       'META', 'TSLA', 'JPM', 'V', 'XOM',
-      'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH'
+      'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH',
+      'AVGO', 'LLY', 'WMT', 'MA', 'COST',
+      'ORCL', 'HD', 'BAC', 'KO', 'CRM'
     ];
+    const MAX_WATCHLIST = 25;
     const COMPANY_LABELS = {
       AAPL: 'Apple Inc.', MSFT: 'Microsoft Corp.', NVDA: 'NVIDIA Corp.', AMZN: 'Amazon.com', GOOGL: 'Alphabet Inc.',
       META: 'Meta Platforms', TSLA: 'Tesla Inc.', JPM: 'JPMorgan Chase', V: 'Visa Inc.', XOM: 'Exxon Mobil',
-      SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth'
+      SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth',
+      AVGO: 'Broadcom Inc.', LLY: 'Eli Lilly', WMT: 'Walmart Inc.', MA: 'Mastercard', COST: 'Costco Wholesale',
+      ORCL: 'Oracle Corp.', HD: 'Home Depot', BAC: 'Bank of America', KO: 'Coca-Cola Co.', CRM: 'Salesforce Inc.'
     };
 
     const RISK_PRESETS = {
@@ -1747,7 +1752,7 @@
       const riskCfg = getActiveRiskConfig();
       populateRiskForm(riskCfg);
 
-      const symbols = (Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : DEFAULT_SYMBOLS).slice(0, 15);
+      const symbols = (Array.isArray(state.watchlist) && state.watchlist.length ? state.watchlist : DEFAULT_SYMBOLS).slice(0, MAX_WATCHLIST);
       const positions = Array.isArray(state.positions) ? state.positions : [];
       const trades = Array.isArray(ledger.trades) ? ledger.trades : [];
 

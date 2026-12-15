@@ -2,16 +2,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { evaluateMarketContext } from './context.js';
 
-const DEFAULT_WATCHLIST = [
+export const DEFAULT_WATCHLIST = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
   'META', 'TSLA', 'JPM', 'V', 'XOM',
-  'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH'
+  'SPY', 'QQQ', 'AMD', 'NFLX', 'UNH',
+  // v2: 10 empresas grandes de sectores que faltaban (semis, salud, consumo, pagos, software, banca)
+  'AVGO', 'LLY', 'WMT', 'MA', 'COST',
+  'ORCL', 'HD', 'BAC', 'KO', 'CRM'
 ];
+export const MAX_WATCHLIST = 25;
+const WATCHLIST_VERSION = 2;
+const NEW_IN_V2 = ['AVGO', 'LLY', 'WMT', 'MA', 'COST', 'ORCL', 'HD', 'BAC', 'KO', 'CRM'];
 
 const COMPANY_NAMES = {
   AAPL: 'Apple Inc.', MSFT: 'Microsoft Corp.', NVDA: 'NVIDIA Corp.', AMZN: 'Amazon.com Inc.', GOOGL: 'Alphabet Inc.',
   META: 'Meta Platforms', TSLA: 'Tesla Inc.', JPM: 'JPMorgan Chase', V: 'Visa Inc.', XOM: 'Exxon Mobil',
-  SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth'
+  SPY: 'S&P 500 ETF', QQQ: 'Nasdaq 100 ETF', AMD: 'AMD Inc.', NFLX: 'Netflix Inc.', UNH: 'UnitedHealth',
+  AVGO: 'Broadcom Inc.', LLY: 'Eli Lilly', WMT: 'Walmart Inc.', MA: 'Mastercard', COST: 'Costco Wholesale',
+  ORCL: 'Oracle Corp.', HD: 'Home Depot', BAC: 'Bank of America', KO: 'Coca-Cola Co.', CRM: 'Salesforce Inc.'
 };
 
 export const RISK_PROFILES = {
@@ -26,7 +34,14 @@ export const RISK_PROFILES = {
     minNotional: 150,
     maxPositionCashPct: 0.25,
     stopLossPct: 2.0,
-    takeProfitPct: 4.0
+    takeProfitPct: 4.0,
+    riskPerTradePct: 0.5,
+    stopAtrMult: 1.5,
+    takeProfitR: 2.0,
+    trailAtrMult: 1.5,
+    maxDailyLossPct: 1.5,
+    cooldownHours: 24,
+    trendFilter: true
   },
   moderado: {
     id: 'moderado',
@@ -39,7 +54,14 @@ export const RISK_PROFILES = {
     minNotional: 100,
     maxPositionCashPct: 0.40,
     stopLossPct: 3.5,
-    takeProfitPct: 7.0
+    takeProfitPct: 7.0,
+    riskPerTradePct: 1.0,
+    stopAtrMult: 1.5,
+    takeProfitR: 2.0,
+    trailAtrMult: 2.0,
+    maxDailyLossPct: 2.0,
+    cooldownHours: 24,
+    trendFilter: true
   },
   agresivo: {
     id: 'agresivo',
@@ -52,9 +74,23 @@ export const RISK_PROFILES = {
     minNotional: 100,
     maxPositionCashPct: 0.60,
     stopLossPct: 5.0,
-    takeProfitPct: 10.0
+    takeProfitPct: 10.0,
+    riskPerTradePct: 1.5,
+    stopAtrMult: 2.0,
+    takeProfitR: 2.5,
+    trailAtrMult: 2.5,
+    maxDailyLossPct: 3.0,
+    cooldownHours: 12,
+    trendFilter: true
   }
 };
+
+// Campos de riesgo que se guardan en state.riskConfig (los que no estén guardados salen del perfil).
+const RISK_FIELDS = [
+  'breakoutBars', 'minSignalScore', 'maxConcurrent', 'maxBarsHold', 'minNotional', 'maxPositionCashPct',
+  'stopLossPct', 'takeProfitPct', 'riskPerTradePct', 'stopAtrMult', 'takeProfitR', 'trailAtrMult',
+  'maxDailyLossPct', 'cooldownHours'
+];
 
 const BASE_PATHS = {
   market: 'US_NYSE',
@@ -82,19 +118,19 @@ function resolveRiskConfig(existingState = {}) {
     return defVal;
   };
 
+  // Variable de entorno en MAYÚSCULAS_CON_GUIONES (p. ej. RISK_PER_TRADE_PCT) > valor guardado > perfil.
+  const envName = (k) => k.replace(/[A-Z]/g, (m) => '_' + m).toUpperCase();
+  const fields = Object.fromEntries(RISK_FIELDS.map((k) => [k, numOrDefault(process.env[envName(k)], savedRisk[k], preset[k])]));
+  const trendEnv = process.env.TREND_FILTER;
+  const trendFilter = trendEnv !== undefined && trendEnv !== '' ? trendEnv !== 'false' : (savedRisk.trendFilter ?? preset.trendFilter);
+
   return {
     ...BASE_PATHS,
     profile: profileKey,
     profileLabel: preset.label,
     profileDescription: preset.description,
-    breakoutBars: numOrDefault(process.env.BREAKOUT_BARS, savedRisk.breakoutBars, preset.breakoutBars),
-    minSignalScore: numOrDefault(process.env.MIN_SIGNAL_SCORE, savedRisk.minSignalScore, preset.minSignalScore),
-    maxConcurrent: numOrDefault(process.env.MAX_CONCURRENT, savedRisk.maxConcurrent, preset.maxConcurrent),
-    maxBarsHold: numOrDefault(process.env.MAX_BARS_HOLD, savedRisk.maxBarsHold, preset.maxBarsHold),
-    minNotional: numOrDefault(process.env.MIN_NOTIONAL, savedRisk.minNotional, preset.minNotional),
-    maxPositionCashPct: numOrDefault(process.env.MAX_POSITION_CASH_PCT, savedRisk.maxPositionCashPct, preset.maxPositionCashPct),
-    stopLossPct: numOrDefault(process.env.STOP_LOSS_PCT, savedRisk.stopLossPct, preset.stopLossPct),
-    takeProfitPct: numOrDefault(process.env.TAKE_PROFIT_PCT, savedRisk.takeProfitPct, preset.takeProfitPct)
+    ...fields,
+    trendFilter
   };
 }
 
@@ -154,6 +190,37 @@ function calcEma(values, period = 21) {
     ema = values[i] * k + ema * (1 - k);
   }
   return Number(ema.toFixed(2));
+}
+
+// ATR (rango verdadero medio) simple de las últimas `period` velas.
+export function calcAtr(candles, period = 14) {
+  if (!Array.isArray(candles) || candles.length < 2) return 0;
+  const trs = [];
+  for (let i = 1; i < candles.length; i++) {
+    const c = candles[i];
+    const prevClose = candles[i - 1].close;
+    trs.push(Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose)));
+  }
+  const last = trs.slice(-period);
+  return last.reduce((a, b) => a + b, 0) / last.length;
+}
+
+// Minutos desde medianoche en Nueva York de un instante.
+function nyMinutes(ts) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(new Date(ts)).map((p) => [p.type, p.value]));
+  return (Number(parts.hour) % 24) * 60 + Number(parts.minute);
+}
+
+// ¿La vela de 1h que empieza en `ts` ya ha cerrado? La última de la sesión (15:30 ET) dura solo 30 min.
+export function isBarClosed(ts, now = new Date(), barMinutes = 60) {
+  const startMs = new Date(ts).getTime();
+  const nowMs = new Date(now).getTime();
+  if (nyDate(ts) !== nyDate(nowMs)) return true;
+  const minsToSessionClose = 16 * 60 - nyMinutes(ts);
+  const lengthMin = minsToSessionClose > 0 ? Math.min(barMinutes, minsToSessionClose) : barMinutes;
+  return nowMs >= startMs + lengthMin * 60000;
 }
 
 // Fecha (AAAA-MM-DD) de una vela en la hora de Nueva York.
@@ -293,17 +360,36 @@ async function fetchCandles(symbol, timeframe, warn) {
   }
 }
 
-function evaluateExit(position, candles, lastPrice, signal, cfg) {
-  // Solo velas posteriores a la de entrada: una vela anterior no puede activar SL/TP.
+// Recorre las velas posteriores a la entrada en orden y recalcula el stop desde cero en cada ciclo:
+// - Si la vela abre por debajo del stop (hueco), la venta se apunta al precio de apertura, no al stop.
+// - Al ganar 1R (la distancia inicial al stop) el stop sube a precio de entrada (break-even).
+// - Desde ahí el stop sigue al máximo alcanzado a `trailAtrMult` ATR de distancia.
+export function evaluateExit(position, candles, lastPrice, signal, cfg) {
   const after = candles.filter((c) => c.ts > (position.entryBarTs || position.openedAt));
+  const entry = Number(position.entryPrice);
+  const initialStop = Number(position.initialStopPrice ?? position.stopLossPrice);
+  const riskPerShare = entry - initialStop;
+  const trailDist = Number(position.atrAtEntry || 0) * Number(cfg.trailAtrMult || 0);
+  let stop = initialStop;
+  let highest = entry;
+  let stopKind = 'STOP_LOSS';
+
   for (const c of after) {
-    if (c.low <= position.stopLossPrice) return { reason: 'STOP_LOSS', price: position.stopLossPrice };
-    if (c.high >= position.takeProfitPrice) return { reason: 'TAKE_PROFIT', price: position.takeProfitPrice };
+    if (c.open <= stop) return { reason: `${stopKind} (hueco)`, price: c.open, stop, highest };
+    if (c.low <= stop) return { reason: stopKind, price: stop, stop, highest };
+    if (c.high >= position.takeProfitPrice) return { reason: 'TAKE_PROFIT', price: position.takeProfitPrice, stop, highest };
+    highest = Math.max(highest, c.high);
+    if (riskPerShare > 0 && highest >= entry + riskPerShare) {
+      let next = Math.max(stop, entry);
+      if (trailDist > 0) next = Math.max(next, highest - trailDist);
+      if (next > stop) { stop = next; stopKind = stop > entry ? 'TRAILING_STOP' : 'BREAK_EVEN'; }
+    }
   }
   const barsHeld = after.length;
-  if (barsHeld >= cfg.maxBarsHold && lastPrice > 0) return { reason: `MAX_BARS_HOLD (${barsHeld} velas)`, price: lastPrice };
-  if (signal === 'SELL' && lastPrice > 0) return { reason: 'SEÑAL_BAJISTA', price: lastPrice };
-  return null;
+  const meta = { stop: Number(stop.toFixed(2)), highest };
+  if (barsHeld >= cfg.maxBarsHold && lastPrice > 0) return { reason: `MAX_BARS_HOLD (${barsHeld} velas)`, price: lastPrice, ...meta };
+  if (signal === 'SELL' && lastPrice > 0) return { reason: 'SEÑAL_BAJISTA', price: lastPrice, ...meta };
+  return { reason: null, ...meta };
 }
 
 async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
@@ -362,7 +448,8 @@ async function run() {
   const state = readJsonSafe(BASE_PATHS.statePath, {
     cash: 1000,
     positions: [],
-    watchlist: DEFAULT_WATCHLIST.slice(0, 15),
+    watchlist: DEFAULT_WATCHLIST.slice(0, MAX_WATCHLIST),
+    watchlistVersion: WATCHLIST_VERSION,
     riskConfig: { ...RISK_PROFILES.moderado },
     quotes: {},
     contextBySymbol: {},
@@ -377,14 +464,8 @@ async function run() {
     profile: cfg.profile,
     profileLabel: cfg.profileLabel,
     profileDescription: cfg.profileDescription,
-    breakoutBars: cfg.breakoutBars,
-    minSignalScore: cfg.minSignalScore,
-    maxConcurrent: cfg.maxConcurrent,
-    maxBarsHold: cfg.maxBarsHold,
-    minNotional: cfg.minNotional,
-    maxPositionCashPct: cfg.maxPositionCashPct,
-    stopLossPct: cfg.stopLossPct,
-    takeProfitPct: cfg.takeProfitPct
+    ...Object.fromEntries(RISK_FIELDS.map((k) => [k, cfg[k]])),
+    trendFilter: cfg.trendFilter
   };
 
   const appendLog = (level, msg, meta = {}) => {
@@ -404,9 +485,15 @@ async function run() {
     return;
   }
 
+  // Migración v2: a la lista guardada se le añaden una sola vez las 10 empresas nuevas.
+  if (Array.isArray(state.watchlist) && state.watchlist.length > 0 && (state.watchlistVersion || 1) < WATCHLIST_VERSION) {
+    state.watchlist = [...new Set([...state.watchlist, ...NEW_IN_V2])].slice(0, MAX_WATCHLIST);
+    state.watchlistVersion = WATCHLIST_VERSION;
+    appendLog('INFO', `[WATCHLIST_V2] Lista ampliada a ${state.watchlist.length} empresas: ${NEW_IN_V2.join(', ')}`);
+  }
   const watchlist = Array.isArray(state.watchlist) && state.watchlist.length > 0
-    ? state.watchlist.slice(0, 15)
-    : DEFAULT_WATCHLIST.slice(0, 15);
+    ? state.watchlist.slice(0, MAX_WATCHLIST)
+    : DEFAULT_WATCHLIST.slice(0, MAX_WATCHLIST);
 
   const positions = Array.isArray(state.positions) ? state.positions : [];
   let availableCash = Number(state.cash ?? 1000);
@@ -426,7 +513,13 @@ async function run() {
 
     const { candles, source: dataSource } = await fetchCandles(symbol, cfg.timeframe, (msg) => appendLog('WARN', msg));
     candlesBySymbol[symbol] = candles;
-    const evalResult = evaluateBreakout(candles, cfg, ctx.bias);
+    // Las señales de entrada solo se calculan con velas cerradas: una vela de 1h a medio formar
+    // puede "romper" a los 20 minutos y deshacer la ruptura antes de cerrar.
+    const closedCandles = candles.filter((c) => !c.ts || isBarClosed(c.ts, now));
+    const evalResult = evaluateBreakout(closedCandles, cfg, ctx.bias);
+    const closedLast = closedCandles[closedCandles.length - 1] || {};
+    const ema21Closed = calcEma(closedCandles.map((c) => c.close).filter(Boolean), 21);
+    const atr = calcAtr(closedCandles, 14);
     const lastCandle = candles[candles.length - 1] || {};
     const lastPrice = Number(lastCandle.close || 0);
     const prevCandle = candles[candles.length - 2] || lastCandle;
@@ -456,6 +549,8 @@ async function run() {
       reason: evalResult.reason,
       dataSource,
       lastBarTs: lastCandle.ts || null,
+      lastClosedBarTs: closedLast.ts || null,
+      atr: Number(atr.toFixed(4)),
       updatedAt: now.toISOString()
     };
 
@@ -485,7 +580,13 @@ async function run() {
       }
     }
 
-    evaluations.push({ symbol, lastPrice, ...evalResult });
+    evaluations.push({
+      symbol, lastPrice, ...evalResult, atr,
+      closedClose: Number(closedLast.close || 0),
+      closedBarTs: closedLast.ts || null,
+      ema21: ema21Closed,
+      enoughForTrend: closedCandles.length >= 21
+    });
 
     if (getTwelveDataKey() && (i + 1) % 7 === 0 && i + 1 < symbolsToScan.length) {
       await new Promise((r) => setTimeout(r, 65000));
@@ -518,7 +619,11 @@ async function run() {
     const ev = evalBySymbol[pos.symbol];
     if (!ev) continue;
     const exit = evaluateExit(pos, candlesBySymbol[pos.symbol] || [], ev.lastPrice, ev.signal, cfg);
-    if (!exit) continue;
+    if (exit.stop && exit.stop !== pos.currentStopPrice) {
+      if (pos.currentStopPrice !== undefined) appendLog('INFO', `[STOP_MOVE] ${pos.symbol}: stop ${pos.currentStopPrice} -> ${exit.stop} (máx ${Number(exit.highest).toFixed(2)})`);
+      pos.currentStopPrice = exit.stop;
+    }
+    if (!exit.reason) continue;
 
     const exitPrice = Number(exit.price);
     const proceeds = Number((pos.qty * exitPrice).toFixed(2));
@@ -542,20 +647,58 @@ async function run() {
 
   // --- Entradas: solo compras (cuenta de contado, sin cortos) y una posición por empresa ---
   const heldSymbols = new Set(positions.map((p) => p.symbol));
-  const actionable = evaluations
+  const equity = Number((availableCash + positions.reduce((a, p) => a + p.qty * (evalBySymbol[p.symbol]?.lastPrice || p.entryPrice), 0)).toFixed(2));
+
+  // Freno diario: si lo cerrado hoy (hora de NY) pierde más de maxDailyLossPct del capital, no se abre nada más hoy.
+  const today = nyDate(now);
+  const todayPnl = ledger.trades.filter((t) => t.closedAt && nyDate(t.closedAt) === today).reduce((a, t) => a + Number(t.pnl || 0), 0);
+  const dailyLimit = equity * (cfg.maxDailyLossPct / 100);
+  const dailyStop = cfg.maxDailyLossPct > 0 && todayPnl <= -dailyLimit;
+  if (dailyStop) appendLog('WARN', `[DAILY_LOSS_STOP] Pérdida cerrada hoy ${todayPnl.toFixed(2)} ≤ -${dailyLimit.toFixed(2)} (${cfg.maxDailyLossPct}% de ${equity}): sin nuevas entradas hasta mañana`);
+
+  // Pausa tras un stop: no se vuelve a entrar en la misma empresa durante cooldownHours.
+  const cooldownMs = cfg.cooldownHours * 3600000;
+  const inCooldown = (symbol) => ledger.trades.some((t) => t.symbol === symbol && /STOP_LOSS/.test(t.exitReason || '') && t.closedAt
+    && now.getTime() - new Date(t.closedAt).getTime() < cooldownMs);
+
+  // Filtro de mercado: con SPY por debajo de su EMA21 (velas cerradas) no se compra nada.
+  const spy = evalBySymbol.SPY;
+  const marketDown = cfg.trendFilter && spy && spy.enoughForTrend && spy.closedClose > 0 && spy.closedClose < spy.ema21;
+  if (marketDown) appendLog('INFO', `[MARKET_FILTER] SPY ${spy.closedClose} por debajo de su EMA21 ${spy.ema21}: sin compras en este ciclo`);
+
+  // Cada vela cerrada solo genera una entrada: si ya se abrió con esta vela, no se repite en el siguiente ciclo.
+  const lastEntryBar = state.lastEntryBarBySymbol || (state.lastEntryBarBySymbol = {});
+
+  const actionable = (dailyStop || marketDown) ? [] : evaluations
     .filter((e) => e.signal === 'BUY' && e.lastPrice > 0 && !heldSymbols.has(e.symbol) && watchlist.includes(e.symbol))
+    .filter((e) => {
+      if (inCooldown(e.symbol)) { appendLog('INFO', `[COOLDOWN] ${e.symbol}: stop reciente, se espera ${cfg.cooldownHours} h`); return false; }
+      if (e.closedBarTs && lastEntryBar[e.symbol] === e.closedBarTs) return false;
+      if (cfg.trendFilter && (!e.enoughForTrend || e.closedClose <= e.ema21)) {
+        appendLog('INFO', `[TREND_FILTER] ${e.symbol}: ruptura descartada, cierre ${e.closedClose} no supera la EMA21 ${e.ema21}`);
+        return false;
+      }
+      return true;
+    })
     .sort((a, b) => b.score - a.score);
 
   for (const cand of actionable) {
     if (positions.length >= cfg.maxConcurrent) break;
     const unitPrice = cand.lastPrice;
+    // Stop según la volatilidad (ATR), nunca más ancho que stopLossPct.
+    const maxStopDist = unitPrice * (cfg.stopLossPct / 100);
+    const atrStopDist = cand.atr > 0 ? cand.atr * cfg.stopAtrMult : maxStopDist;
+    const stopDist = Math.max(unitPrice * 0.003, Math.min(atrStopDist, maxStopDist));
+    // Tamaño por riesgo: si salta el stop se pierde como mucho riskPerTradePct del capital.
+    const riskBudget = equity * (cfg.riskPerTradePct / 100);
     const maxBudgetForTrade = Math.max(cfg.minNotional, availableCash * cfg.maxPositionCashPct);
     const allowedCash = Math.min(availableCash, maxBudgetForTrade);
-    let qty = Math.floor(allowedCash / unitPrice);
-    // Permitir 1 acción si el presupuesto no llega pero la caja sí.
-    if (qty < 1 && cfg.allowSingleShareIfAffordable && unitPrice <= availableCash) qty = 1;
+    let qty = Math.min(Math.floor(allowedCash / unitPrice), Math.floor(riskBudget / stopDist));
+    // Permitir 1 acción si el presupuesto no llega pero la caja sí y el riesgo de esa acción cabe.
+    if (qty < 1 && cfg.allowSingleShareIfAffordable && unitPrice <= availableCash && stopDist <= riskBudget) qty = 1;
     const notional = Number((qty * unitPrice).toFixed(2));
     if (qty < 1 || notional > availableCash || notional < cfg.minNotional) continue;
+    const stopLossPrice = Number((unitPrice - stopDist).toFixed(2));
 
     const trade = {
       id: `TI-${Date.now()}-${cand.symbol}`,
@@ -567,8 +710,12 @@ async function run() {
       entryBarTs: state.quotes[cand.symbol]?.lastBarTs || now.toISOString(),
       notional,
       riskProfile: cfg.profile,
-      stopLossPrice: Number((unitPrice * (1 - cfg.stopLossPct / 100)).toFixed(2)),
-      takeProfitPrice: Number((unitPrice * (1 + cfg.takeProfitPct / 100)).toFixed(2)),
+      stopLossPrice,
+      initialStopPrice: stopLossPrice,
+      currentStopPrice: stopLossPrice,
+      atrAtEntry: Number(cand.atr.toFixed(4)),
+      riskAmount: Number((qty * stopDist).toFixed(2)),
+      takeProfitPrice: Number((unitPrice + stopDist * cfg.takeProfitR).toFixed(2)),
       score: cand.score,
       contextBias: cand.contextBias,
       reason: cand.reason,
@@ -580,12 +727,13 @@ async function run() {
     availableCash = Number((availableCash - notional).toFixed(2));
     positions.push(trade);
     heldSymbols.add(cand.symbol);
+    if (cand.closedBarTs) lastEntryBar[cand.symbol] = cand.closedBarTs;
     actionsTaken.push(`Compra de ${qty} acc. de ${cand.symbol} a ${unitPrice} € [${cfg.profileLabel}]`);
     history.symbols[cand.symbol].events.push({ type: 'OPEN', ts: now.toISOString(), side: 'BUY', qty, entryPrice: unitPrice });
 
     appendLog(
       'INFO',
-      `[TRADE_OPEN] BUY en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, SL -${cfg.stopLossPct}%, TP +${cfg.takeProfitPct}%, perfil ${cfg.profile}, caja restante ${availableCash}€)`,
+      `[TRADE_OPEN] BUY en ${cand.symbol}: ${qty} acc. @ ${unitPrice}€ (nocional ${notional}€, SL ${stopLossPrice} (-${((stopDist / unitPrice) * 100).toFixed(2)}%, riesgo ${trade.riskAmount}€), TP ${trade.takeProfitPrice} (${cfg.takeProfitR}R), perfil ${cfg.profile}, caja restante ${availableCash}€)`,
       trade
     );
   }

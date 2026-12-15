@@ -1,3 +1,19 @@
+# IslaritosFinantials v3.4 — Menos pérdidas y 25 empresas
+
+1. **Solo velas cerradas para entrar:** la ruptura se calcula con velas de 1h ya terminadas (la de las 15:30 ET dura 30 min). Los stops sí se vigilan con la vela en curso.
+2. **Filtro de tendencia:** solo se compra si el cierre supera su EMA21 y SPY está por encima de la suya (`trendFilter`, variable `TREND_FILTER=false` para desactivarlo).
+3. **Stop por volatilidad y tamaño por riesgo:** stop a `stopAtrMult` ATR(14), nunca más ancho que `stopLossPct`; el tamaño hace que saltar el stop cueste como mucho `riskPerTradePct` del capital; objetivo a `takeProfitR` veces el riesgo.
+4. **Protección de lo ganado:** al ganar 1R el stop pasa a precio de entrada y luego sigue al máximo a `trailAtrMult` ATR.
+5. **Freno diario y pausa tras stop:** sin entradas nuevas si lo cerrado hoy pierde más de `maxDailyLossPct`; tras un stop no se vuelve a la misma empresa en `cooldownHours`.
+6. **Huecos:** si la vela abre por debajo del stop, la venta se apunta a la apertura (precio real), no al stop.
+7. **25 empresas:** se añaden AVGO, LLY, WMT, MA, COST, ORCL, HD, BAC, KO y CRM (la lista guardada se amplía una vez, `watchlistVersion: 2`). El ciclo pasa a 15 min para no superar las 800 consultas/día de Twelve Data (25 × 26 = 650). Si tienes la variable de repositorio `LOOP_INTERVAL_MIN` en 10, cámbiala a 15.
+
+| Perfil | Riesgo/op. | Stop | Objetivo | Seguimiento | Freno diario | Pausa |
+|---|---|---|---|---|---|---|
+| Conservador | 0,5% | 1,5 ATR (máx 2%) | 2R | 1,5 ATR | 1,5% | 24 h |
+| Moderado | 1% | 1,5 ATR (máx 3,5%) | 2R | 2 ATR | 2% | 24 h |
+| Agresivo | 1,5% | 2 ATR (máx 5%) | 2,5R | 2,5 ATR | 3% | 12 h |
+
 # IslaritosFinantials v1.9.5 — Corrección del worker (arranque y guarda de franja)
 
 ## Novedades de la versión v1.9.5

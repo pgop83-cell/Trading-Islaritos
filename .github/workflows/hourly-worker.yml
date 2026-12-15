@@ -46,7 +46,7 @@ jobs:
       - name: Run worker (loop during US session)
         env:
           LOOP_MODE: ${{ github.event_name == 'schedule' && 'loop' || inputs.mode || 'once' }}
-          LOOP_INTERVAL_MIN: ${{ vars.LOOP_INTERVAL_MIN || '10' }}
+          LOOP_INTERVAL_MIN: ${{ vars.LOOP_INTERVAL_MIN || '15' }}
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY || secrets.TWELVE_DATA_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || '' }}

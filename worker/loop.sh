@@ -4,13 +4,13 @@
 #
 # Variables:
 #   LOOP_MODE          loop (por defecto) | once
-#   LOOP_INTERVAL_MIN  minutos entre ciclos (por defecto 10)
+#   LOOP_INTERVAL_MIN  minutos entre ciclos (por defecto 15: 25 empresas x 26 ciclos = 650 consultas/día)
 #   LOOP_MAX_MIN       minutos máximos del bucle antes de ceder el turno (por defecto 340)
 #   LOOP_WAIT_OPEN_MIN si falta menos que esto para la apertura, espera (por defecto 45)
 set -uo pipefail
 
 MODE="${LOOP_MODE:-loop}"
-INTERVAL_MIN="${LOOP_INTERVAL_MIN:-10}"
+INTERVAL_MIN="${LOOP_INTERVAL_MIN:-15}"
 INTERVAL_SEC="${LOOP_INTERVAL_SEC:-$((INTERVAL_MIN * 60))}"
 MAX_MIN="${LOOP_MAX_MIN:-340}"
 WAIT_OPEN_MIN="${LOOP_WAIT_OPEN_MIN:-45}"

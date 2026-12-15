@@ -43,6 +43,11 @@ run_cycle() {
   echo "::group::Ciclo $(date -u +%H:%M:%S) UTC"
   # Traer cambios de main (p. ej. ajustes subidos a mano) antes de cada ciclo
   git pull -q --rebase --autostash -X theirs origin main || git rebase --abort 2>/dev/null || true
+  # Si el PC de casa está operando (worker/pc-loop.mjs), GitHub Actions queda de respaldo y no opera
+  if ! node worker/runner-lock.mjs check; then
+    echo "::endgroup::"
+    return 0
+  fi
   node worker/run.js || echo "::warning::El worker terminó con error en este ciclo"
   save_state || true
   echo "::endgroup::"

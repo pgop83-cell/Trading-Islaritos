@@ -14,6 +14,27 @@
 | Moderado | 1% | 1,5 ATR (máx 3,5%) | 2R | 2 ATR | 2% | 24 h |
 | Agresivo | 1,5% | 2 ATR (máx 5%) | 2,5R | 2,5 ATR | 3% | 12 h |
 
+# Bot en el PC de casa
+
+Además de GitHub Actions, el bot puede correr en tu PC con Windows, igual que CryptoTrading. `worker/pc-loop.mjs` hace lo mismo que `worker/loop.sh`, pero sin el límite de 6 h ni los retrasos del cron:
+
+- Durante la sesión regular de EE. UU. ejecuta `worker/run.js` cada `LOOP_INTERVAL_MIN` minutos (15 por defecto). Con el mercado cerrado duerme hasta la apertura.
+- Antes de cada ciclo trae `main` y después sube `state.json`, `logs.json` y `worker/data/` a `main`, así la PWA y el visor siguen viendo el estado como hasta ahora.
+- **Turno con GitHub Actions:** tras cada ciclo deja su marca en `worker/data/runner.json`. Mientras sea reciente (25 min o dos intervalos del PC), el workflow omite sus ciclos y queda de respaldo, para no operar dos veces ni gastar el doble de consultas. Si el PC se apaga, GitHub vuelve a operar solo.
+- Si al traer `main` cambia el propio bucle, se reinicia con el código nuevo.
+- Claves en `local/config.env` (fuera de git), con los mismos nombres que los secrets del workflow. Registro en `local/pc-loop.log`.
+
+Instalación en Windows (sin administrador). Hace falta Node.js 20+ y Git (`winget install OpenJS.NodeJS.LTS` y `winget install Git.Git`):
+
+```
+git clone https://github.com/pgop83-cell/Trading-Islaritos.git
+cd Trading-Islaritos
+powershell -ExecutionPolicy Bypass -File scripts\windows\install.ps1   # claves, permiso de Git, arranque al iniciar sesión
+wscript scripts\windows\start-hidden.vbs                                  # arrancar ahora sin ventana
+scripts\windows\pause-bot.cmd  /  scripts\windows\resume-bot.cmd           # pausar y reanudar
+powershell -ExecutionPolicy Bypass -File scripts\windows\stop-bot.ps1    # pararlo
+```
+
 # IslaritosFinantials v1.9.5 — Corrección del worker (arranque y guarda de franja)
 
 ## Novedades de la versión v1.9.5

@@ -1089,13 +1089,23 @@
 
     <!-- PESTAÑA 3: INSIDERS & PRENSA (25 EMPRESAS) -->
     <section id="view-insiders" class="view">
+      <div class="box-panel" id="calendar-panel">
+        <div class="box-title-row">
+          <div class="box-title">Calendario económico y de resultados</div>
+          <div class="box-meta" id="calendar-meta">—</div>
+        </div>
+        <p style="color:var(--muted); font-size:0.84rem; margin-top:0;">
+          Datos de EE. UU. de Forex Factory y fechas de resultados de las empresas (Finnhub o Nasdaq). El bot no compra una hora antes ni media hora después de un dato de impacto alto, ni en las 36 h previas a los resultados de una empresa. Si una empresa acaba de superar las previsiones, su sesgo sube; si no las alcanza, baja.
+        </p>
+        <div id="calendar-body" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px;"></div>
+      </div>
       <div class="box-panel">
         <div class="box-title-row">
           <div class="box-title">Puntuación Precompra / Preventa — Insiders y Prensa Económica (25 empresas)</div>
           <div class="box-meta">Rango acotado: -1.50 a +1.50</div>
         </div>
         <p style="color:var(--muted); font-size:0.84rem; margin-top:0;">
-          Combina titulares de Yahoo Finance, Google News y Finnhub, compras/ventas de directivos (formularios 4 de la SEC) y cambios en las recomendaciones de analistas. Pincha en cualquier enlace para abrir la fuente concreta.
+          Combina titulares de Benzinga, Yahoo Finance, Google News y Finnhub, compras/ventas de directivos (formularios 4 de la SEC) y cambios en las recomendaciones de analistas. Pincha en cualquier enlace para abrir la fuente concreta.
         </p>
         <div class="table-wrap">
           <table>
@@ -1213,6 +1223,8 @@
           <select id="log-cat-filter">
             <option value="ALL">Todas las categorías (completo)</option>
             <option value="CONTEXT_BIAS">Contexto / Insiders &amp; Prensa</option>
+            <option value="MACRO_EVENT">Calendario: datos macro</option>
+            <option value="EARNINGS">Calendario: resultados</option>
             <option value="TRADE_OPEN">Operaciones (TRADE_OPEN)</option>
             <option value="SKIP_OUT_OF_SESSION">Mercado cerrado (SKIP)</option>
             <option value="WARN">Avisos / Errores</option>
@@ -1500,6 +1512,40 @@
       const fill = pct > 0 ? `<i class="${info.val > 0 ? 'pos' : 'neg'}" style="width:${pct.toFixed(1)}%"></i>` : '';
       const meter = opts.noMeter ? '' : `<span class="ins-meter">${fill}</span>`;
       return `<span class="ins-sep"></span>${meter}<span class="bias-pill ${info.na ? 'neu ins-na' : biasClass(info.val)}"${pillStyle} title="${esc(info.title)}">${label}</span>`;
+    }
+
+    // Panel del calendario: datos macro de la semana y resultados próximos de la lista.
+    function renderCalendar(state, symbols, esc) {
+      const body = document.getElementById('calendar-body');
+      if (!body) return;
+      const cal = state.calendar || {};
+      const now = Date.now();
+      const fmt = (ts) => new Date(ts).toLocaleString('es-ES', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const macro = (cal.macro || []).filter((e) => Date.parse(e.ts) >= now - 3600000).slice(0, 12);
+      const macroHtml = macro.length
+        ? macro.map((e) => {
+            const soon = e.impact === 'ALTO' && Date.parse(e.ts) - now <= 3600000 && Date.parse(e.ts) - now >= -1800000;
+            return `<div style="margin-bottom:4px;"><span class="bias-pill ${e.impact === 'ALTO' ? 'neg' : 'neu'}" style="cursor:default;">${e.impact}</span> <strong>${esc(fmt(e.ts))}</strong> · ${esc(e.title)}${e.forecast ? ` <span style="color:var(--muted);">(previsto ${esc(e.forecast)}, anterior ${esc(e.previous || '—')})</span>` : ''}${soon ? ' <strong class="neg-txt">· compras en pausa</strong>' : ''}</div>`;
+          }).join('')
+        : '<span style="color:var(--muted);">Sin datos macro importantes pendientes esta semana (o aún no se ha descargado el calendario).</span>';
+      const quotes = state.quotes || {};
+      const earnRows = symbols
+        .map((s) => ({ s, e: quotes[s]?.earnings }))
+        .filter((x) => x.e && (x.e.next || x.e.impact));
+      earnRows.sort((a, b) => String(a.e.next?.ts || 'z').localeCompare(String(b.e.next?.ts || 'z')));
+      const earnHtml = earnRows.length
+        ? earnRows.map(({ s, e }) => {
+            const parts = [];
+            if (e.next) parts.push(`presenta ${esc(e.next.date)}${e.next.hour === 'amc' ? ' tras el cierre' : e.next.hour === 'bmo' ? ' antes de la apertura' : ''}${e.next.epsEstimate != null ? ` · BPA previsto ${e.next.epsEstimate}` : ''}${e.block ? ' · <strong class="neg-txt">no se compra</strong>' : ''}`);
+            if (e.impact) parts.push(`<span class="${e.impact > 0 ? 'pos-txt' : 'neg-txt'}">${esc(e.reason)} (${formatBias(e.impact)})</span>`);
+            return `<div style="margin-bottom:4px;"><strong>${s}</strong>: ${parts.join(' · ')}</div>`;
+          }).join('')
+        : '<span style="color:var(--muted);">Ninguna empresa de la lista presenta resultados en los próximos 7 días.</span>';
+      body.innerHTML = `<div><div style="font-weight:600; margin-bottom:6px;">Datos macro de EE. UU. (Forex Factory)</div>${macroHtml}</div><div><div style="font-weight:600; margin-bottom:6px;">Resultados de las empresas</div>${earnHtml}</div>`;
+      const meta = document.getElementById('calendar-meta');
+      if (meta) meta.textContent = cal.macroUpdatedAt || cal.earningsUpdatedAt
+        ? `Fuentes: ${(cal.sources || []).join(', ') || '—'} · actualizado ${new Date(cal.macroUpdatedAt || cal.earningsUpdatedAt).toLocaleString('es-ES')}${(cal.sourcesFailed || []).length ? ' · ⚠ ' + cal.sourcesFailed.join(' | ') : ''}`
+        : 'Pendiente del primer ciclo con mercado abierto';
     }
 
     function biasClass(val) {
@@ -1958,12 +2004,16 @@
       }
 
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-      const TYPE_LABEL = { NEWS: 'Prensa', INSIDER: 'Insider', ANALYST: 'Analistas' };
+      const TYPE_LABEL = { NEWS: 'Prensa', INSIDER: 'Insider', ANALYST: 'Analistas', EARNINGS: 'Resultados' };
+      renderCalendar(state, symbols, esc);
       document.getElementById('insiders-tbody').innerHTML = symbols.map((sym) => {
         const ctx = (state.contextBySymbol || {})[sym] || {
           bias: 0, label: 'NEUTRAL', summary: 'Sin noticias clave ni movimientos recientes de insiders', evidence: []
         };
-        const ev = Array.isArray(ctx.evidence) ? ctx.evidence : [];
+        const ev = (Array.isArray(ctx.evidence) ? ctx.evidence : []).slice();
+        const earn = (state.quotes || {})[sym]?.earnings;
+        if (earn && earn.impact) ev.unshift({ type: 'EARNINGS', impact: earn.impact, reason: earn.reason, title: earn.reason, source: earn.last?.source || '' });
+        if (earn && earn.block) ev.unshift({ type: 'EARNINGS', impact: 0, reason: `Presenta resultados el ${earn.block.date}${earn.block.hour === 'amc' ? ' tras el cierre' : earn.block.hour === 'bmo' ? ' antes de la apertura' : ''}: no se compra antes`, title: 'Resultados próximos', source: earn.block.source || '' });
         const reasonsHtml = ev.length
           ? `<div style="margin-top:6px;">${ev.map((e) => `<div style="margin-bottom:3px;"><span class="bias-pill ${e.impact > 0 ? 'pos' : e.impact < 0 ? 'neg' : 'neu'}" style="cursor:default;">${TYPE_LABEL[e.type] || e.type} ${formatBias(e.impact)}</span> ${esc(e.reason)}</div>`).join('')}</div>`
           : '';

@@ -9,9 +9,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - run: FINNHUB_API_KEY= node tools/calendar-probe.mjs
-        name: Probe sin claves
-        name: Probe con claves
+      - name: Probe sin claves
+        run: node tools/calendar-probe.mjs
+      - name: Probe con claves
+        run: node tools/calendar-probe.mjs
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}

@@ -4,6 +4,8 @@
 //   2. Google News RSS: titulares de prensa económica general (sin clave)
 //   3. SEC EDGAR: formularios 4 de insiders, con compras (P) y ventas (S) leídas del XML oficial (sin clave)
 //   4. Finnhub (con FINNHUB_API_KEY): noticias de la empresa, insiders y recomendaciones de analistas
+//   5. Benzinga: noticias por empresa (también las de compras/ventas de directivos y cambios de analistas).
+//      Con ALPACA_API_KEY/SECRET se usa el feed oficial de Benzinga que da gratis Alpaca; sin claves, Google News filtrado a benzinga.com
 
 const UA_BROWSER = 'Mozilla/5.0 (compatible; IslaritosFinantials/1.0)';
 // La SEC exige un User-Agent con un nombre de contacto. Se puede personalizar con el secret/variable SEC_USER_AGENT.
@@ -25,7 +27,9 @@ const BULLISH_PATTERNS = [
   [/\bstrong demand\b/, 'demanda fuerte'],
   [/\b(price target|pt)\b.*\b(raised|raises|boost|lifted|hike)\b|\braises?\b.*\bprice target\b/, 'sube precio objetivo'],
   [/\b(fda|regulatory) approval\b|\bapproved\b/, 'aprobación regulatoria'],
-  [/\binsider buy(ing|s)?\b/, 'compra de insiders']
+  [/\binsider buy(ing|s)?\b/, 'compra de insiders'],
+  // Titulares tipo Benzinga: "CEO Buys $2M Of Stock", "Director Acquires 10,000 Shares"
+  [/\b(ceo|cfo|coo|chairman|chair|director|president|officer|insider|evp|svp)\b.*\b(buys|bought|acquires|acquired|purchases|purchased)\b/, 'compra de directivos (Benzinga)']
 ];
 const BEARISH_PATTERNS = [
   [/\bdowngrade[sd]?\b/, 'rebaja de recomendación'],
@@ -45,6 +49,7 @@ const BEARISH_PATTERNS = [
   [/\bbankruptcy\b|\bdefault\b/, 'quiebra/impago'],
   [/\bshort seller\b|\bshort report\b/, 'informe bajista'],
   [/\binsider sell(ing|s)?\b/, 'venta de insiders']
+  // Las ventas de directivos sueltas no restan: casi siempre son planes programados (10b5-1); las cuenta la SEC.
 ];
 
 const WEIGHTS = {
@@ -127,6 +132,40 @@ async function newsFromGoogle(symbol, companyName) {
     if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3));
     const pub = get('pubDate');
     items.push({ title, url: get('link'), source, publishedAt: pub ? new Date(pub).toISOString() : null });
+    if (items.length >= 15) break;
+  }
+  return items;
+}
+
+// ---------- 5. Benzinga ----------
+async function newsFromBenzingaAlpaca(symbol, nowMs) {
+  const start = new Date(nowMs - 7 * 86400000).toISOString();
+  const url = `https://data.alpaca.markets/v1beta1/news?symbols=${encodeURIComponent(symbol)}&start=${encodeURIComponent(start)}&limit=30&sort=desc`;
+  const res = await fetchWithTimeout(url, {
+    headers: { 'APCA-API-KEY-ID': process.env.ALPACA_API_KEY, 'APCA-API-SECRET-KEY': process.env.ALPACA_API_SECRET }
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return (Array.isArray(data.news) ? data.news : []).map((n) => ({
+    title: String(n.headline || '').trim(),
+    url: n.url || '',
+    source: 'Benzinga',
+    publishedAt: n.created_at || n.updated_at || null
+  }));
+}
+
+async function newsFromBenzingaGoogle(symbol) {
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(`${symbol} site:benzinga.com when:7d`)}&hl=en-US&gl=US&ceid=US:en`;
+  const res = await fetchWithTimeout(url, { headers: { 'User-Agent': UA_BROWSER } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const xml = await res.text();
+  const items = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const block = m[1];
+    const get = (tag) => decodeEntities((block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)) || [])[1]);
+    let title = get('title').replace(/ - Benzinga$/i, '');
+    const pub = get('pubDate');
+    items.push({ title, url: get('link'), source: 'Benzinga', publishedAt: pub ? new Date(pub).toISOString() : null });
     if (items.length >= 15) break;
   }
   return items;
@@ -254,7 +293,7 @@ async function recommendationTrend(symbol, key) {
 // ---------- Combinación ----------
 export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs, { companyName } = {}) {
   const nowMs = Date.now();
-  if (previousContext?.updatedAt && nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs && previousContext.schema === 3) {
+  if (previousContext?.updatedAt && nowMs - new Date(previousContext.updatedAt).getTime() < cacheTtlMs && previousContext.schema === 4) {
     return previousContext;
   }
 
@@ -273,7 +312,11 @@ export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs,
   };
 
   const isEtf = ETF_SYMBOLS.has(symbol);
-  const [yahoo, google, fhNews, secIns, fhIns, analysts] = await Promise.all([
+  const hasAlpaca = Boolean(process.env.ALPACA_API_KEY && process.env.ALPACA_API_SECRET);
+  const [benzinga, yahoo, google, fhNews, secIns, fhIns, analysts] = await Promise.all([
+    hasAlpaca
+      ? run('Benzinga (Alpaca)', () => newsFromBenzingaAlpaca(symbol, nowMs)).then((r) => r || run('Benzinga (Google News)', () => newsFromBenzingaGoogle(symbol)))
+      : run('Benzinga (Google News)', () => newsFromBenzingaGoogle(symbol)),
     run('Yahoo Finance', () => newsFromYahoo(symbol)),
     run('Google News', () => newsFromGoogle(symbol, companyName)),
     finnhubKey ? run('Finnhub noticias', () => newsFromFinnhub(symbol, finnhubKey, nowMs)) : null,
@@ -286,7 +329,7 @@ export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs,
 
   // --- Prensa: titulares únicos de todas las fuentes, con más peso a los recientes ---
   const seen = new Set();
-  const headlines = [...(yahoo || []), ...(google || []), ...(fhNews || [])].filter((h) => {
+  const headlines = [...(benzinga || []), ...(yahoo || []), ...(google || []), ...(fhNews || [])].filter((h) => {
     const key = h.title.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').slice(0, 80);
     if (!h.title || seen.has(key)) return false;
     seen.add(key);
@@ -375,7 +418,7 @@ export async function evaluateMarketContext(symbol, previousContext, cacheTtlMs,
   evidence.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
 
   return {
-    schema: 3,
+    schema: 4,
     symbol,
     bias,
     label,

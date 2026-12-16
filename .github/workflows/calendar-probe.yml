@@ -1,0 +1,18 @@
+name: Calendar probe (temporal)
+on:
+  push:
+    branches: [claude/project-thread-49v5ja]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: FINNHUB_API_KEY= node tools/calendar-probe.mjs
+        name: Probe sin claves
+        name: Probe con claves
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}

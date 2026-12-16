@@ -3,6 +3,7 @@ import path from 'node:path';
 import { evaluateMarketContext } from './context.js';
 import { buildEntryContext, buildCloseRecord, recordOpen, recordClose, recordSkip, recordExplanation, backfillFromLedger } from './trade-journal.js';
 import { explainTradeEvent, callGemini } from './trade-explainer.js';
+import { refreshCalendar, macroBlock, upcomingMacro, earningsInfo, HOUR_LABEL } from './calendar.js';
 
 export const DEFAULT_WATCHLIST = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
@@ -398,7 +399,7 @@ export function evaluateExit(position, candles, lastPrice, signal, cfg) {
   return { reason: null, ...meta };
 }
 
-async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken }) {
+async function generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken, calendarNote = '' }) {
   const apiKey = process.env.GEMINI_API_KEY;
   const movers = evaluations
     .filter((e) => e.signal !== 'HOLD')
@@ -424,7 +425,8 @@ Datos reales:
 - Empresas con movimiento destacado: ${movers || 'Ninguna rompió rango'}
 - Empresas sin señal clara (esperando): ${holdCount} de ${evaluations.length}
 - Posiciones abiertas actualmente: ${positions.length}
-- Dinero libre disponible: ${availableCash} €`;
+- Dinero libre disponible: ${availableCash} €${calendarNote ? `
+- Calendario económico y de resultados: ${calendarNote}` : ''}`;
 
   try {
     const g = await callGemini(prompt, { maxOutputTokens: 400 });
@@ -497,6 +499,15 @@ async function run() {
   const symbolsToScan = [...new Set([...watchlist, ...positions.map((p) => p.symbol)])];
   const candlesBySymbol = {};
   const evaluations = [];
+
+  // Calendario económico (Forex Factory) y de resultados (Finnhub/Nasdaq), con caché en el estado.
+  try {
+    state.calendar = await refreshCalendar(state.calendar, symbolsToScan.filter((s) => !['SPY', 'QQQ', 'DIA', 'IWM', 'VOO', 'VTI'].includes(s)), now);
+    if (state.calendar.sourcesFailed?.length) appendLog('WARN', `[CALENDAR_SRC_WARN] ${state.calendar.sourcesFailed.join(' | ')}`);
+  } catch (err) {
+    appendLog('WARN', `[CALENDAR_ERR] ${err.message}`);
+  }
+  const calendar = state.calendar || {};
   for (let i = 0; i < symbolsToScan.length; i++) {
     const symbol = symbolsToScan[i];
     const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs, { companyName: COMPANY_NAMES[symbol] });
@@ -510,7 +521,11 @@ async function run() {
     // Las señales de entrada solo se calculan con velas cerradas: una vela de 1h a medio formar
     // puede "romper" a los 20 minutos y deshacer la ruptura antes de cerrar.
     const closedCandles = candles.filter((c) => !c.ts || isBarClosed(c.ts, now));
-    const evalResult = evaluateBreakout(closedCandles, cfg, ctx.bias);
+    // Resultados trimestrales recientes: superar o no alcanzar las previsiones ajusta el sesgo.
+    const earn = earningsInfo(calendar, symbol, now);
+    const bias = Number(Math.max(-1.5, Math.min(1.5, ctx.bias + earn.impact)).toFixed(2));
+    if (earn.impact) appendLog('INFO', `[EARNINGS_BIAS] [${symbol}] ${earn.reason} · sesgo ${earn.impact > 0 ? '+' : ''}${earn.impact}`);
+    const evalResult = evaluateBreakout(closedCandles, cfg, bias);
     const closedLast = closedCandles[closedCandles.length - 1] || {};
     const ema21Closed = calcEma(closedCandles.map((c) => c.close).filter(Boolean), 21);
     const atr = calcAtr(closedCandles, 14);
@@ -539,7 +554,9 @@ async function run() {
       changePct,
       signal: evalResult.signal,
       score: evalResult.score,
-      contextBias: ctx.bias,
+      contextBias: bias,
+      newsBias: ctx.bias,
+      earnings: earn,
       reason: evalResult.reason,
       dataSource,
       lastBarTs: lastCandle.ts || null,
@@ -581,7 +598,8 @@ async function run() {
       dataSource,
       closedBarTs: closedLast.ts || null,
       ema21: ema21Closed,
-      enoughForTrend: closedCandles.length >= 21
+      enoughForTrend: closedCandles.length >= 21,
+      earningsBlock: earn.block
     });
 
     if (getTwelveDataKey() && (i + 1) % 7 === 0 && i + 1 < symbolsToScan.length) {
@@ -681,6 +699,15 @@ async function run() {
   const marketDown = cfg.trendFilter && spy && spy.enoughForTrend && spy.closedClose > 0 && spy.closedClose < spy.ema21;
   if (marketDown) appendLog('INFO', `[MARKET_FILTER] SPY ${spy.closedClose} por debajo de su EMA21 ${spy.ema21}: sin compras en este ciclo`);
 
+  // Calendario económico: con un dato macro de impacto alto en EE. UU. a punto de salir (o recién salido) no se compra.
+  const macroEvent = macroBlock(calendar, now);
+  if (macroEvent) appendLog('INFO', `[MACRO_EVENT] ${macroEvent.title} (${macroEvent.minutesTo >= 0 ? `en ${macroEvent.minutesTo} min` : `hace ${-macroEvent.minutesTo} min`}): sin compras en este ciclo`);
+  // Posiciones abiertas que presentan resultados pronto: se avisa (el stop sigue protegiendo).
+  for (const p of positions) {
+    const b = evalBySymbol[p.symbol]?.earningsBlock;
+    if (b) appendLog('WARN', `[EARNINGS_AHEAD] ${p.symbol} en cartera presenta resultados ${b.date} ${HOUR_LABEL[b.hour] || ''} (en ${b.hoursTo} h)`);
+  }
+
   // Cada vela cerrada solo genera una entrada: si ya se abrió con esta vela, no se repite en el siguiente ciclo.
   const lastEntryBar = state.lastEntryBarBySymbol || (state.lastEntryBarBySymbol = {});
 
@@ -698,12 +725,19 @@ async function run() {
     .filter((e) => !(e.closedBarTs && lastEntryBar[e.symbol] === e.closedBarTs));
   if (dailyStop) buySignals.forEach((e) => noteSkip(e, `FRENO_DIARIO: pérdida cerrada hoy ${todayPnl.toFixed(2)}`));
   if (marketDown && !dailyStop) buySignals.forEach((e) => noteSkip(e, `FILTRO_MERCADO: SPY ${spy.closedClose} bajo su EMA21 ${spy.ema21}`));
+  if (macroEvent && !dailyStop && !marketDown) buySignals.forEach((e) => noteSkip(e, `EVENTO_MACRO: ${macroEvent.title} (${macroEvent.ts})`));
 
-  const actionable = (dailyStop || marketDown) ? [] : buySignals
+  const actionable = (dailyStop || marketDown || macroEvent) ? [] : buySignals
     .filter((e) => {
       if (inCooldown(e.symbol)) {
         appendLog('INFO', `[COOLDOWN] ${e.symbol}: stop reciente, se espera ${cfg.cooldownHours} h`);
         noteSkip(e, `PAUSA_TRAS_STOP: stop reciente, se esperan ${cfg.cooldownHours} h`);
+        return false;
+      }
+      if (e.earningsBlock) {
+        const b = e.earningsBlock;
+        appendLog('INFO', `[EARNINGS_FILTER] ${e.symbol}: presenta resultados ${b.date} ${HOUR_LABEL[b.hour] || ''} (en ${b.hoursTo} h), no se compra antes`);
+        noteSkip(e, `RESULTADOS_PROXIMOS: ${b.date} ${HOUR_LABEL[b.hour] || 'hora sin confirmar'} (en ${b.hoursTo} h)`);
         return false;
       }
       if (cfg.trendFilter && (!e.enoughForTrend || e.closedClose <= e.ema21)) {
@@ -813,7 +847,12 @@ async function run() {
   }
   state.tradeExplanations = explanations.slice(0, 40);
 
-  state.narrativeContext = await generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken });
+  const macroSoon = upcomingMacro(calendar, now, 4).filter((e) => e.impact === 'ALTO')
+    .map((e) => `${e.title} (${new Date(e.ts).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit' })})`);
+  const earnSoon = Object.entries(state.quotes).filter(([, q]) => q.earnings?.next && Date.parse(q.earnings.next.ts) - now.getTime() < 3 * 86400000)
+    .map(([s, q]) => `${s} presenta resultados el ${q.earnings.next.date}`);
+  const calendarNote = [macroEvent ? `compras en pausa por ${macroEvent.title}` : '', macroSoon.length ? `datos importantes próximos: ${macroSoon.join(', ')}` : '', earnSoon.join(', ')].filter(Boolean).join('; ');
+  state.narrativeContext = await generateVerbalContext({ clock, cfg, availableCash, positions, evaluations, actionsTaken, calendarNote });
   state.cash = availableCash;
   state.positions = positions;
   state.updatedAt = now.toISOString();

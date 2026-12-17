@@ -1,0 +1,54 @@
+name: Estudio nocturno de reglas
+
+# Cada noche, con el mercado de EE. UU. cerrado, simula ~2 años de velas de 1 h con las reglas actuales
+# del bot y cientos de variantes, y sube el informe a estudio/ultimo.md (y estudio/AAAA-MM-DD.md).
+# No cambia la configuración del bot: solo propone.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/estudio-nocturno.mjs', '.github/workflows/estudio-nocturno.yml']
+  schedule:
+    - cron: '23 2 * * *'   # 03:23 en España (invierno) / 04:23 (verano)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: islaritos-estudio-nocturno
+  cancel-in-progress: false
+
+jobs:
+  estudio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Traer el diario y la configuración más recientes de main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          git fetch -q origin main
+          git checkout origin/main -- state.json worker/data/diario_operaciones.jsonl || true
+      - name: Estudio (descarga velas de Yahoo y simula)
+        run: node tools/estudio-nocturno.mjs --download
+      - uses: actions/upload-artifact@v4
+        with:
+          name: estudio-nocturno
+          path: estudio/
+      - name: Subir el informe a main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "IslaritosFinantials Bot"
+          git config user.email "bot@islaritosfinantials.local"
+          git add estudio/
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore(estudio): informe nocturno de reglas"
+          for i in 1 2 3 4; do
+            git pull -q --rebase --autostash origin main && git push -q origin main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          echo "::warning::No se pudo subir el informe"; exit 1

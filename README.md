@@ -1,3 +1,15 @@
+# Estudio nocturno de reglas (informe cada mañana)
+
+Cada noche (03:23 en España) el workflow **Estudio nocturno de reglas** ejecuta `tools/estudio-nocturno.mjs`:
+
+- Descarga ~2 años de velas de 1 h de Yahoo de las 25 empresas y SPY (y EUR/USD para pasar a euros).
+- Simula el motor real del bot: ruptura con velas cerradas, filtro de tendencia EMA21 y de SPY, stop por ATR con tope, tamaño por riesgo, break-even y seguimiento, objetivo en R, máximo de velas, señal bajista, freno diario y pausa tras stop. Usa `evaluateExit` del propio worker y comprueba que sus rupturas coinciden con `evaluateBreakout`.
+- Parte de la configuración que tiene el bot en `state.json` y prueba unas 2.000 combinaciones: cada regla por separado, combinaciones al azar y afinado de las mejores. También prueba reglas que aún no están en el bot (no comprar con la primera vela del día, no comprar en la última media hora, ATR mínimo, vender todo al cierre).
+- Para no engañarse con el azar elige con los primeros 3/4 del histórico y solo propone lo que **también** mejora en el último 1/4 (y en sus dos mitades) sin aumentar la caída máxima.
+- Añade el resumen de las operaciones reales del diario de las últimas 36 h.
+
+El informe queda en `estudio/ultimo.md` (y una copia por día, `estudio/AAAA-MM-DD.md`, más `estudio/ultimo.json`). **No cambia la configuración del bot**: los cambios se aplican a mano después de revisarlos. Para probarlo en local: `node tools/estudio-nocturno.mjs --download` (o `--synthetic` para una prueba sin internet, sin valor para decidir).
+
 # Diario de operaciones (por qué se compra y por qué se vende)
 
 El worker guarda cada operación en `worker/data/` para poder ajustar la estrategia con datos reales:

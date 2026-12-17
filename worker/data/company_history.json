@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T20:59:22.996Z",
+  "updatedAt": "2026-12-17T20:19:30.671Z",
   "symbols": {
     "AAPL": {
       "points": [
@@ -2591,6 +2591,16 @@
           "low": 328.915,
           "close": 329.27,
           "volume": 58189,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 328.72,
+          "high": 329.39,
+          "low": 327.98,
+          "close": 328.66,
+          "volume": 247362,
           "signal": "HOLD",
           "score": 0
         }
@@ -5195,6 +5205,16 @@
           "volume": 63800,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 439.11,
+          "high": 441.635,
+          "low": 438.66,
+          "close": 440.45,
+          "volume": 88917,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -7797,6 +7817,16 @@
           "volume": 279992,
           "signal": "SELL",
           "score": 1.639
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 137.645,
+          "high": 138.44,
+          "low": 137.25,
+          "close": 138.21,
+          "volume": 628222,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -10397,6 +10427,16 @@
           "low": 252.325,
           "close": 252.68,
           "volume": 104659,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 258.98,
+          "high": 260.165,
+          "low": 258.88,
+          "close": 259.05,
+          "volume": 92564,
           "signal": "HOLD",
           "score": 0
         }
@@ -13001,9 +13041,27 @@
           "volume": 30017,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 279.585,
+          "high": 280.58,
+          "low": 279.5,
+          "close": 280.225,
+          "volume": 100081,
+          "signal": "BUY",
+          "score": 2.458
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "type": "OPEN",
+          "ts": "2026-12-17T20:19:30.671Z",
+          "side": "BUY",
+          "qty": 1,
+          "entryPrice": 280.225
+        }
+      ],
       "stats": {
         "wins": 0,
         "losses": 0,
@@ -15603,6 +15661,16 @@
           "volume": 13003,
           "signal": "SELL",
           "score": 1.337
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 704.115,
+          "high": 706.54,
+          "low": 700.79,
+          "close": 703.225,
+          "volume": 53218,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -18205,6 +18273,16 @@
           "volume": 25995,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 373.045,
+          "high": 377.07,
+          "low": 372.74,
+          "close": 376.41,
+          "volume": 94775,
+          "signal": "SELL",
+          "score": 7.604
         }
       ],
       "events": [],
@@ -20805,6 +20883,16 @@
           "low": 292.515,
           "close": 292.69,
           "volume": 15571,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 300.43,
+          "high": 301.21,
+          "low": 300.21,
+          "close": 300.79,
+          "volume": 15702,
           "signal": "HOLD",
           "score": 0
         }
@@ -23409,6 +23497,16 @@
           "volume": 28096,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 421.93,
+          "high": 423.63,
+          "low": 421.645,
+          "close": 423.045,
+          "volume": 57463,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -26011,6 +26109,16 @@
           "volume": 17113,
           "signal": "SELL",
           "score": 3.975
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 149.98,
+          "high": 150.39,
+          "low": 149.82,
+          "close": 150.29,
+          "volume": 52418,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -28611,6 +28719,16 @@
           "low": 691.93,
           "close": 692.555,
           "volume": 83478,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 716.215,
+          "high": 718.55,
+          "low": 715.78,
+          "close": 718.28,
+          "volume": 164528,
           "signal": "HOLD",
           "score": 0
         }
@@ -31215,6 +31333,16 @@
           "volume": 29596,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 663.52,
+          "high": 666.54,
+          "low": 663.1,
+          "close": 666.2,
+          "volume": 127791,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -33815,6 +33943,16 @@
           "low": 420.93,
           "close": 423.86,
           "volume": 19069,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 499.58,
+          "high": 504.07,
+          "low": 499.04,
+          "close": 503.995,
+          "volume": 83470,
           "signal": "HOLD",
           "score": 0
         }
@@ -36419,6 +36557,16 @@
           "volume": 104686,
           "signal": "BUY",
           "score": 1.919
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 60.54,
+          "high": 60.605,
+          "low": 60.38,
+          "close": 60.38,
+          "volume": 214869,
+          "signal": "BUY",
+          "score": 2.576
         }
       ],
       "events": [
@@ -36436,6 +36584,13 @@
           "exitPrice": 58.465,
           "reason": "SEÑAL_BAJISTA",
           "pnl": -6.27
+        },
+        {
+          "type": "OPEN",
+          "ts": "2026-12-17T20:19:30.671Z",
+          "side": "BUY",
+          "qty": 6,
+          "entryPrice": 60.38
         }
       ],
       "stats": {
@@ -39017,6 +39172,16 @@
           "volume": 868,
           "signal": "BUY",
           "score": 0.934
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 345.335,
+          "high": 348.36,
+          "low": 345.01,
+          "close": 347.535,
+          "volume": 42461,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39077,6 +39242,16 @@
           "low": 355.635,
           "close": 356.45,
           "volume": 4499,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 383.545,
+          "high": 387.635,
+          "low": 383.47,
+          "close": 385.985,
+          "volume": 263266,
           "signal": "HOLD",
           "score": 0
         }
@@ -39141,6 +39316,16 @@
           "volume": 123,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 1322.54,
+          "high": 1327.26,
+          "low": 1321.2,
+          "close": 1326.7,
+          "volume": 14192,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39201,6 +39386,16 @@
           "low": 120.89,
           "close": 120.92,
           "volume": 2983,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 119.215,
+          "high": 120.1,
+          "low": 119.215,
+          "close": 120.03,
+          "volume": 98110,
           "signal": "HOLD",
           "score": 0
         }
@@ -39265,6 +39460,16 @@
           "volume": 191,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 645.01,
+          "high": 647.56,
+          "low": 644.78,
+          "close": 647,
+          "volume": 10968,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39325,6 +39530,16 @@
           "low": 1018.54,
           "close": 1019.44,
           "volume": 1101,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 1015.145,
+          "high": 1019.7,
+          "low": 1014.875,
+          "close": 1018.69,
+          "volume": 15941,
           "signal": "HOLD",
           "score": 0
         }
@@ -39389,6 +39604,16 @@
           "volume": 10502,
           "signal": "HOLD",
           "score": 0
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 120.35,
+          "high": 121.05,
+          "low": 120.315,
+          "close": 120.44,
+          "volume": 93062,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39451,6 +39676,16 @@
           "volume": 714,
           "signal": "SELL",
           "score": 2.325
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 327.56,
+          "high": 328.11,
+          "low": 327.27,
+          "close": 327.57,
+          "volume": 13243,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39513,6 +39748,16 @@
           "volume": 29503,
           "signal": "BUY",
           "score": 2.121
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 46.015,
+          "high": 46.19,
+          "low": 46.01,
+          "close": 46.115,
+          "volume": 335823,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39575,6 +39820,16 @@
           "volume": 3387,
           "signal": "BUY",
           "score": 2.578
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 92.86,
+          "high": 92.96,
+          "low": 92.77,
+          "close": 92.91,
+          "volume": 61752,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -39637,6 +39892,16 @@
           "volume": 3484,
           "signal": "SELL",
           "score": 3.339
+        },
+        {
+          "ts": "2026-12-17T19:30:00.000Z",
+          "open": 158.47,
+          "high": 159.24,
+          "low": 158.45,
+          "close": 159.23,
+          "volume": 44875,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],

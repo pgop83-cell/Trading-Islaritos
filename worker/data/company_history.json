@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T15:46:27.863Z",
+  "updatedAt": "2026-12-18T16:01:28.042Z",
   "symbols": {
     "AAPL": {
       "points": [
@@ -26428,12 +26428,27 @@
           "side": "BUY",
           "qty": 1,
           "entryPrice": 150.16
+        },
+        {
+          "type": "CLOSE",
+          "ts": "2026-12-18T16:01:28.042Z",
+          "qty": 1,
+          "exitPrice": 153.03,
+          "reason": "TAKE_PROFIT",
+          "pnl": 2.87
+        },
+        {
+          "type": "OPEN",
+          "ts": "2026-12-18T16:01:28.042Z",
+          "side": "BUY",
+          "qty": 1,
+          "entryPrice": 153.16
         }
       ],
       "stats": {
-        "wins": 0,
+        "wins": 1,
         "losses": 0,
-        "totalNetPnl": 0,
+        "totalNetPnl": 2.87,
         "avgMarginPct": 0,
         "dynamicScoreBoost": 0
       }
@@ -37019,12 +37034,20 @@
           "side": "BUY",
           "qty": 6,
           "entryPrice": 60.38
+        },
+        {
+          "type": "CLOSE",
+          "ts": "2026-12-18T16:01:28.042Z",
+          "qty": 6,
+          "exitPrice": 62.01,
+          "reason": "TAKE_PROFIT",
+          "pnl": 9.78
         }
       ],
       "stats": {
-        "wins": 0,
+        "wins": 1,
         "losses": 1,
-        "totalNetPnl": -6.27,
+        "totalNetPnl": 3.51,
         "avgMarginPct": 0,
         "dynamicScoreBoost": 0
       }
@@ -39948,7 +39971,15 @@
           "score": 11.357
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "type": "OPEN",
+          "ts": "2026-12-18T16:01:28.042Z",
+          "side": "BUY",
+          "qty": 1,
+          "entryPrice": 122.28
+        }
+      ],
       "stats": {
         "wins": 0,
         "losses": 0,

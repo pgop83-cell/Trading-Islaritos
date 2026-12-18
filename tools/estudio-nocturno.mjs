@@ -692,7 +692,7 @@ function autoReport(t, applied, rollback) {
   md.push(line('Actual · 2 últimos meses', t.base.test));
   if (t.chosen) { md.push(line('Nueva · 4 meses para elegir', t.chosen.train)); md.push(line('Nueva · 2 últimos meses', t.chosen.test)); }
   if (t.chosen) md.push(`\nEn los casi 3 años de histórico: actual ${eur(t.baseLong.net)} (caída máx. ${t.baseLong.maxDD}%), nueva ${eur(t.longCheck.net)} (caída máx. ${t.longCheck.maxDD}%).`);
-  md.push(`\nFrenos del ajuste: máximo ${AUTO.maxChanges} reglas por noche, mejora mínima de ${AUTO.minGainEur} € en los 2 últimos meses sin más caída, no puede empeorar más de 30 € en los 3 años, riesgo por operación como mucho 1%, freno diario siempre puesto y marcha atrás automática si en real se pierde más del ${AUTO.rollbackLossPct}% desde el último cambio.`);
+  md.push(`\nFrenos del ajuste: máximo ${AUTO.maxChanges} reglas por noche, mejora mínima de ${AUTO.minGainEur} € en los 2 últimos meses sin que la caída máxima suba más de un 10%, no puede empeorar más de 30 € en los 3 años, riesgo por operación como mucho 1%, freno diario siempre puesto y marcha atrás automática si en real se pierde más del ${AUTO.rollbackLossPct}% desde el último cambio.`);
   return md.join('\n');
 }
 

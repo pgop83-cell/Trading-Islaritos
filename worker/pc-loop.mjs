@@ -19,7 +19,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { touchRunner } from './runner-lock.mjs';
+import { markRunner } from './runner-lock.mjs';
+import { loadLocalConfig } from './pc-config.mjs';
+import { readBotStatus } from './bot-status.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(SELF), '..');
@@ -29,27 +31,19 @@ const LOCAL = path.join(ROOT, 'local');
 const LOG_FILE = path.join(LOCAL, 'pc-loop.log');
 const PAUSE_FILE = path.join(LOCAL, 'PAUSE');
 const CONFIG_FILE = path.join(LOCAL, 'config.env');
+const ALIVE_FILE = path.join(LOCAL, 'pc-loop.alive');
 fs.mkdirSync(LOCAL, { recursive: true });
 
-/** Lee KEY=VALUE de local/config.env (líneas con # se ignoran; las comillas se quitan). */
-export function parseEnv(text) {
-  const out = {};
-  for (const raw of String(text).split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
-    const eq = line.indexOf('=');
-    if (eq < 1) continue;
-    const key = line.slice(0, eq).trim();
-    let val = line.slice(eq + 1).trim();
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
-    out[key] = val;
-  }
-  return out;
+// Latido local para el vigilante (worker/pc-watchdog.mjs): si deja de actualizarse, el bucle está colgado.
+// Durante un ciclo (worker/run.js, hasta 20 min) no se actualiza; el vigilante lo tiene en cuenta.
+let phase = 'arrancando';
+function alive(newPhase) {
+  if (newPhase) phase = newPhase;
+  try { fs.writeFileSync(ALIVE_FILE, JSON.stringify({ pid: process.pid, at: new Date().toISOString(), phase }) + '\n'); } catch { /* nunca para el bot */ }
 }
+setInterval(() => alive(), 60 * 1000);
 
-function loadConfig() {
-  try { return parseEnv(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch { return {}; }
-}
+function loadConfig() { return loadLocalConfig(CONFIG_FILE); }
 
 function log(msg) {
   const line = `[${new Date().toISOString()}] ${msg}`;
@@ -123,29 +117,63 @@ function preflight() {
 
 async function runCycle(cfg, intervalMin) {
   log('--- Ciclo ---');
-  const before = fileHash(SELF) + fileHash(path.join(ROOT, 'worker', 'runner-lock.mjs'));
+  const codeHash = () => fileHash(SELF) + fileHash(path.join(ROOT, 'worker', 'runner-lock.mjs')) + fileHash(path.join(ROOT, 'worker', 'pc-config.mjs'));
+  const before = codeHash();
   pullMain();
-  const after = fileHash(SELF) + fileHash(path.join(ROOT, 'worker', 'runner-lock.mjs'));
+  const after = codeHash();
   if (before !== after) {
     log('El código del bucle ha cambiado en main: reinicio para cargarlo.');
     process.exit(0);
   }
   // Marca antes del ciclo: si GitHub Actions trae main mientras corre, ya ve que el PC está al mando.
-  touchRunner('pc', { intervalMin });
+  // Pero lastCycleAt solo avanza si el ciclo termina de verdad: si el PC falla, GitHub toma el relevo.
+  const startedAt = new Date().toISOString();
+  alive('ciclo');
+  markRunner('pc', { intervalMin, cycleStartedAt: startedAt, lastResult: 'en_curso' });
   const r = run(process.execPath, ['worker/run.js'], {
-    env: { ...process.env, ...cfg },
+    env: { ...process.env, ...cfg, BOT_RUNNER: 'pc' },
     timeout: 20 * 60 * 1000,
     maxBuffer: 64 * 1024 * 1024
   });
   for (const line of r.out.split('\n').filter(Boolean).slice(-40)) log(`  ${line}`);
-  if (r.ok && !/\[(CYCLE_END|SKIP_OUT_OF_SESSION)\]/.test(r.out)) log('Aviso: worker/run.js terminó sin hacer el ciclo (no imprimió CYCLE_END).');
-  if (!r.ok) log(`Aviso: el worker terminó con error (código ${r.status}${r.error ? `, ${r.error.message}` : ''})`);
-  touchRunner('pc', { intervalMin });
+  const didCycle = r.ok && /\[(CYCLE_END|SKIP_OUT_OF_SESSION)\]/.test(r.out);
+  // Un ciclo que no trajo ni una vela de internet no cuenta: así GitHub Actions toma el relevo.
+  const status = readBotStatus();
+  const noData = didCycle && status?.lastSeenResult === 'sin_datos' && Date.parse(status.lastSeenAt) >= Date.parse(startedAt);
+  if (noData) {
+    log('Aviso: el ciclo terminó pero ninguna empresa trajo datos de internet.');
+    markRunner('pc', { intervalMin, lastResult: 'sin_datos', lastError: status.lastSeenNote || 'sin datos de mercado' });
+  } else if (didCycle) {
+    markRunner('pc', { intervalMin, lastResult: 'ok', lastError: null, lastCycleAt: new Date().toISOString() });
+  } else {
+    const why = !r.ok
+      ? `el worker terminó con error (código ${r.status}${r.error ? `, ${r.error.message}` : ''})`
+      : 'worker/run.js terminó sin hacer el ciclo (no imprimió CYCLE_END)';
+    log(`Aviso: ${why}.`);
+    const lastLine = r.out.split('\n').filter(Boolean).pop() || '';
+    markRunner('pc', { intervalMin, lastResult: r.ok ? 'sin_ciclo' : 'error', lastError: `${why}${lastLine ? ` · ${lastLine.slice(0, 200)}` : ''}` });
+  }
+  alive('subiendo');
   saveState();
 }
 
+/** Evita dos bucles a la vez (p. ej. el arranque de Windows y el vigilante al mismo tiempo). */
+function exitIfAlreadyRunning() {
+  try {
+    const other = JSON.parse(fs.readFileSync(ALIVE_FILE, 'utf8'));
+    const fresh = Date.now() - Date.parse(other.at) < 35 * 60 * 1000;
+    if (other.pid && other.pid !== process.pid && fresh) {
+      process.kill(other.pid, 0); // lanza si ese proceso ya no existe
+      log(`Ya hay un bucle en marcha (pid ${other.pid}); este termina.`);
+      process.exit(3);
+    }
+  } catch { /* no hay otro bucle vivo */ }
+}
+
 async function main() {
+  exitIfAlreadyRunning();
   preflight();
+  alive('iniciado');
   log(`Bucle del PC iniciado en ${os.hostname()} (${ROOT})`);
   let warnedPause = false;
   for (;;) {
@@ -153,6 +181,7 @@ async function main() {
     const intervalMin = Math.max(1, Number(cfg.LOOP_INTERVAL_MIN || process.env.LOOP_INTERVAL_MIN || 15));
 
     if (fs.existsSync(PAUSE_FILE)) {
+      alive('pausa');
       if (!warnedPause) log('En pausa (existe local/PAUSE). Bórralo para reanudar.');
       warnedPause = true;
       await sleep(60 * 1000);
@@ -165,6 +194,7 @@ async function main() {
     if (!clock.open) {
       // Despierta 1 min después de la apertura de hoy, o revisa cada 30 min si hoy ya no abre.
       const waitMin = clock.mins > 0 ? Math.min(clock.mins + 1, 30) : 30;
+      alive('esperando_apertura');
       log(`Mercado cerrado${clock.mins > 0 ? `; abre en ${clock.mins} min` : ''}. Duermo ${waitMin} min.`);
       await sleep(waitMin * 60 * 1000);
       continue;
@@ -176,6 +206,7 @@ async function main() {
     } catch (err) {
       log(`Aviso: ciclo con error: ${err?.stack || err}`);
     }
+    alive('esperando_ciclo');
     const waitMs = Math.max(30 * 1000, intervalMin * 60 * 1000 - (Date.now() - start));
     await sleep(waitMs);
   }

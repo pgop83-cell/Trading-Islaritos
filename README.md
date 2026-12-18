@@ -71,6 +71,8 @@ Los avisos van por WhatsApp con [CallMeBot](https://www.callmebot.com/blog/free-
 2. En `local/config.env` pon `WHATSAPP_PHONE=+34...` y `CALLMEBOT_APIKEY=...` (o `TG_BOT_TOKEN` y `TG_CHAT_ID`).
 3. `powershell -ExecutionPolicy Bypass -File scripts\windows\install-watchdog.ps1` (instala la tarea y manda un mensaje de prueba).
 
+**Chequeo en la nube** (`.github/workflows/bot-health.yml` + `worker/health-check.mjs`): cada 10 min con la bolsa abierta, GitHub mira en `main` si hay ciclos reales en los últimos 40 min y con datos; si no, avisa. No depende del PC, así que también avisa si el PC está apagado. Necesita los secrets `WHATSAPP_PHONE` y `CALLMEBOT_APIKEY` (o los de Telegram, que ya existen).
+
 Prueba de aviso: `node worker\notify.mjs "hola"`. Registro: `local\watchdog.log`. Quitarlo: `schtasks /Delete /TN Islaritos-vigilante /F`.
 Para que el PC vuelva solo tras un corte de luz: en la BIOS, "Restore on AC power loss"; y en Windows, inicio de sesión automático (`netplwiz`).
 

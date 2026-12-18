@@ -1,4 +1,4 @@
-# Estudio nocturno de reglas · 2026-12-18 08:44 (hora de España)
+# Estudio nocturno de reglas · 2026-12-18 09:26 (hora de España)
 
 Histórico simulado: velas de 1 hora de 25 valores entre 2024-01-23 y 2026-12-17 (728 sesiones), capital inicial 1000 €, deslizamiento 0,05% por lado. Las variantes se eligen con el tramo **hasta 2026-03-30** (entrenamiento) y se comprueban con el tramo **desde 2026-03-30** (validación, lo más reciente, que el buscador no ve). Se han probado **1932** combinaciones de reglas.
 

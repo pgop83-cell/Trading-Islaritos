@@ -1,4 +1,4 @@
-const CACHE_NAME = 'islaritos-finantials-v3.5.0';
+const CACHE_NAME = 'islaritos-finantials-v3.5.1';
 // const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
 // Fix v1.9.5: se añaden los iconos PNG del manifest
 const ASSETS = ['./', './index.html', './manifest.json', './sw.js', './icon-192.png', './icon-512.png'];

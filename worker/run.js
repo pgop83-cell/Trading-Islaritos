@@ -94,7 +94,7 @@ export const RISK_PROFILES = {
 const RISK_FIELDS = [
   'breakoutBars', 'minSignalScore', 'maxConcurrent', 'maxBarsHold', 'minNotional', 'maxPositionCashPct',
   'stopLossPct', 'takeProfitPct', 'riskPerTradePct', 'stopAtrMult', 'takeProfitR', 'trailAtrMult',
-  'maxDailyLossPct', 'cooldownHours'
+  'maxDailyLossPct', 'cooldownHours', 'minAtrPct'
 ];
 
 const BASE_PATHS = {
@@ -111,8 +111,19 @@ const BASE_PATHS = {
   ledgerPath: path.resolve('worker/data/user_ledger.json')
 };
 
+// Reglas elegidas a partir del estudio nocturno (worker/reglas-estudio.json). Tienen prioridad sobre lo guardado
+// en state.json y sobre el perfil; las variables de entorno siguen mandando sobre todo.
+function readStudyRules() {
+  try {
+    const r = JSON.parse(fs.readFileSync(path.resolve('worker/reglas-estudio.json'), 'utf8'));
+    return r && r.activo !== false && r.reglas ? r.reglas : {};
+  } catch {
+    return {};
+  }
+}
+
 function resolveRiskConfig(existingState = {}) {
-  const savedRisk = existingState.riskConfig || {};
+  const savedRisk = { ...(existingState.riskConfig || {}), ...readStudyRules() };
   const rawProfile = String(process.env.RISK_PROFILE || savedRisk.profile || 'moderado').toLowerCase();
   const profileKey = RISK_PROFILES[rawProfile] ? rawProfile : 'moderado';
   const preset = RISK_PROFILES[profileKey];
@@ -125,7 +136,7 @@ function resolveRiskConfig(existingState = {}) {
 
   // Variable de entorno en MAYÚSCULAS_CON_GUIONES (p. ej. RISK_PER_TRADE_PCT) > valor guardado > perfil.
   const envName = (k) => k.replace(/[A-Z]/g, (m) => '_' + m).toUpperCase();
-  const fields = Object.fromEntries(RISK_FIELDS.map((k) => [k, numOrDefault(process.env[envName(k)], savedRisk[k], preset[k])]));
+  const fields = Object.fromEntries(RISK_FIELDS.map((k) => [k, numOrDefault(process.env[envName(k)], savedRisk[k], preset[k] ?? 0)]));
   const trendEnv = process.env.TREND_FILTER;
   const trendFilter = trendEnv !== undefined && trendEnv !== '' ? trendEnv !== 'false' : (savedRisk.trendFilter ?? preset.trendFilter);
 
@@ -715,6 +726,12 @@ async function run() {
       if (inCooldown(e.symbol)) {
         appendLog('INFO', `[COOLDOWN] ${e.symbol}: stop reciente, se espera ${cfg.cooldownHours} h`);
         noteSkip(e, `PAUSA_TRAS_STOP: stop reciente, se esperan ${cfg.cooldownHours} h`);
+        return false;
+      }
+      // Movimiento mínimo: con un ATR muy pequeño frente al precio las rupturas suelen ser ruido.
+      if (cfg.minAtrPct > 0 && e.closedClose > 0 && (e.atr / e.closedClose) * 100 < cfg.minAtrPct) {
+        appendLog('INFO', `[ATR_FILTER] ${e.symbol}: ATR ${((e.atr / e.closedClose) * 100).toFixed(2)}% por debajo del mínimo ${cfg.minAtrPct}%`);
+        noteSkip(e, `ATR_BAJO: ${((e.atr / e.closedClose) * 100).toFixed(2)}% < ${cfg.minAtrPct}%`);
         return false;
       }
       if (cfg.trendFilter && (!e.enoughForTrend || e.closedClose <= e.ema21)) {

@@ -138,6 +138,7 @@ async function runCycle(cfg, intervalMin) {
     maxBuffer: 64 * 1024 * 1024
   });
   for (const line of r.out.split('\n').filter(Boolean).slice(-40)) log(`  ${line}`);
+  if (r.ok && !/\[(CYCLE_END|SKIP_OUT_OF_SESSION)\]/.test(r.out)) log('Aviso: worker/run.js terminó sin hacer el ciclo (no imprimió CYCLE_END).');
   if (!r.ok) log(`Aviso: el worker terminó con error (código ${r.status}${r.error ? `, ${r.error.message}` : ''})`);
   touchRunner('pc', { intervalMin });
   saveState();

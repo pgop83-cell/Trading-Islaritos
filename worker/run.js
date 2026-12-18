@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { evaluateMarketContext } from './context.js';
 import { buildEntryContext, buildCloseRecord, recordOpen, recordClose, recordSkip, recordExplanation, backfillFromLedger } from './trade-journal.js';
 import { explainTradeEvent, callGemini } from './trade-explainer.js';
@@ -826,7 +827,7 @@ async function run() {
   console.log(`[CYCLE_END] Perfil: ${cfg.profileLabel} · Posiciones: ${positions.length}/${cfg.maxConcurrent} · Caja: ${availableCash}€`);
 }
 
-const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isDirectRun) run().catch((err) => {
   console.error('[WORKER_FATAL]', err);
   process.exit(1);

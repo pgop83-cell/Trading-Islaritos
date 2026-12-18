@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { evaluateMarketContext } from './context.js';
 import { buildEntryContext, buildCloseRecord, recordOpen, recordClose, recordSkip, recordExplanation, backfillFromLedger } from './trade-journal.js';
 import { explainTradeEvent, callGemini } from './trade-explainer.js';
+import { writeBotStatus, summarizeData, detectRunner } from './bot-status.mjs';
+import os from 'node:os';
 
 export const DEFAULT_WATCHLIST = [
   'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL',
@@ -487,6 +489,7 @@ async function run() {
     );
     writeJsonSafe(BASE_PATHS.logsPath, logs);
     writeJsonSafe(BASE_PATHS.statePath, state);
+    writeBotStatus({ lastSeenResult: 'fuera_de_horario', lastSeenNote: `Mercado cerrado (${clock.label})` });
     console.log(`[SKIP_OUT_OF_SESSION] Mercado cerrado (${clock.label}) · Perfil: ${cfg.profileLabel}.`);
     return;
   }
@@ -509,6 +512,7 @@ async function run() {
   const symbolsToScan = [...new Set([...watchlist, ...positions.map((p) => p.symbol)])];
   const candlesBySymbol = {};
   const evaluations = [];
+  const dataHealth = [];
   for (let i = 0; i < symbolsToScan.length; i++) {
     const symbol = symbolsToScan[i];
     const ctx = await evaluateMarketContext(symbol, state.contextBySymbol[symbol], cfg.contextCacheTtlMs, { companyName: COMPANY_NAMES[symbol] });
@@ -519,6 +523,12 @@ async function run() {
 
     const { candles, source: dataSource } = await fetchCandles(symbol, cfg.timeframe, (msg) => appendLog('WARN', msg));
     candlesBySymbol[symbol] = candles;
+    dataHealth.push({
+      symbol,
+      source: candles.length ? dataSource : 'none',
+      lastBarTs: candles[candles.length - 1]?.ts || null,
+      contextFailed: ctx.sourcesFailed?.length || 0
+    });
     // Las señales de entrada solo se calculan con velas cerradas: una vela de 1h a medio formar
     // puede "romper" a los 20 minutos y deshacer la ruptura antes de cerrar.
     const closedCandles = candles.filter((c) => !c.ts || isBarClosed(c.ts, now));
@@ -841,6 +851,20 @@ async function run() {
   writeJsonSafe(BASE_PATHS.logsPath, logs);
   writeJsonSafe(BASE_PATHS.historyPath, history);
   writeJsonSafe(BASE_PATHS.ledgerPath, ledger);
+  const data = summarizeData(dataHealth);
+  writeBotStatus({
+    lastSeenResult: data.symbolsWithData > 0 ? 'ciclo_ok' : 'sin_datos',
+    lastSeenNote: `${data.symbolsWithData}/${data.symbolsTotal} empresas con datos`,
+    lastCycle: {
+      at: now.toISOString(),
+      endedAt: new Date().toISOString(),
+      runner: detectRunner(),
+      host: os.hostname(),
+      ...data,
+      narrativeSource: state.narrativeContext?.source || null,
+      actions: actionsTaken.length
+    }
+  });
   console.log(`[CYCLE_END] Perfil: ${cfg.profileLabel} · Posiciones: ${positions.length}/${cfg.maxConcurrent} · Caja: ${availableCash}€`);
 }
 

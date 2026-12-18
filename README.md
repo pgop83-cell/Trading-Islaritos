@@ -48,6 +48,34 @@ Además de GitHub Actions, el bot puede correr en tu PC con Windows, igual que C
 - Si al traer `main` cambia el propio bucle, se reinicia con el código nuevo.
 - Claves en `local/config.env` (fuera de git), con los mismos nombres que los secrets del workflow. Registro en `local/pc-loop.log`.
 
+- **Solo cuenta un ciclo que analiza de verdad:** la marca guarda `lastCycleAt` únicamente cuando `worker/run.js` termina el ciclo y trae datos de internet. Si el PC solo "marca turno" (como el 17-12-2026, cuando en Windows el ciclo no hacía nada) o se queda sin datos, `lastResult` pasa a `sin_ciclo`, `error` o `sin_datos` y GitHub Actions toma el relevo a los 25-35 min.
+
+## Estado del bot en la app
+
+Arriba del Panel en Vivo (y en la cabecera de todas las pestañas) hay un semáforo que se actualiza cada minuto:
+
+- 🟢 **Bot conectado y trabajando:** último ciclo hace poco y con datos reales (cuántas empresas, de qué fuente y la vela más reciente).
+- 🟡 **Retrasado / analizando / esperando el primer ciclo.**
+- 🔴 **Parado con la bolsa abierta**, **sin datos de internet** o **app sin conexión con el bot**, con el motivo (p. ej. el error del PC).
+- ⚪ **Bolsa cerrada:** el bot espera; se muestra el último ciclo.
+
+Lo alimentan `worker/data/bot_status.json` (lo escribe `worker/run.js` en cada ciclo, sea en el PC o en GitHub) y `worker/data/runner.json` (estado del PC).
+
+## Vigilante del PC y avisos por WhatsApp
+
+`worker/pc-watchdog.mjs` se ejecuta cada 5 minutos con el Programador de tareas de Windows: arranca el bot si no está en marcha (reinicio, corte de luz o de red), lo reinicia si se cuelga y, con la bolsa abierta, avisa si no hace ciclos o no trae datos de internet. Avisa también cuando vuelve internet y cuando se resuelve un problema, y una vez al día manda "bot trabajando con datos reales" con el primer ciclo bueno.
+
+Los avisos van por WhatsApp con [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) (gratis; no hace falta instalar WhatsApp en el PC: se envían a tu móvil) y/o por Telegram:
+
+1. Agrega el número de CallMeBot a tus contactos y mándale por WhatsApp `I allow callmebot to send me messages`. Te responde con tu apikey.
+2. En `local/config.env` pon `WHATSAPP_PHONE=+34...` y `CALLMEBOT_APIKEY=...` (o `TG_BOT_TOKEN` y `TG_CHAT_ID`).
+3. `powershell -ExecutionPolicy Bypass -File scripts\windows\install-watchdog.ps1` (instala la tarea y manda un mensaje de prueba).
+
+**Chequeo en la nube** (`.github/workflows/bot-health.yml` + `worker/health-check.mjs`): cada 10 min con la bolsa abierta, GitHub mira en `main` si hay ciclos reales en los últimos 40 min y con datos; si no, avisa. No depende del PC, así que también avisa si el PC está apagado. Necesita los secrets `WHATSAPP_PHONE` y `CALLMEBOT_APIKEY` (o los de Telegram, que ya existen).
+
+Prueba de aviso: `node worker\notify.mjs "hola"`. Registro: `local\watchdog.log`. Quitarlo: `schtasks /Delete /TN Islaritos-vigilante /F`.
+Para que el PC vuelva solo tras un corte de luz: en la BIOS, "Restore on AC power loss"; y en Windows, inicio de sesión automático (`netplwiz`).
+
 Instalación en Windows (sin administrador). Hace falta Node.js 20+ y Git (`winget install OpenJS.NodeJS.LTS` y `winget install Git.Git`):
 
 ```
@@ -57,6 +85,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install.ps1   # claves,
 wscript scripts\windows\start-hidden.vbs                                  # arrancar ahora sin ventana
 scripts\windows\pause-bot.cmd  /  scripts\windows\resume-bot.cmd           # pausar y reanudar
 powershell -ExecutionPolicy Bypass -File scripts\windows\stop-bot.ps1    # pararlo
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-watchdog.ps1  # vigilante + avisos por WhatsApp
 ```
 
 # IslaritosFinantials v1.9.5 — Corrección del worker (arranque y guarda de franja)

@@ -582,6 +582,14 @@
     .trade-exp-meta { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
     .trade-exp-text { line-height: 1.6; white-space: pre-line; }
 
+    .estudio-md { line-height: 1.6; overflow-x: auto; }
+    .estudio-md h1 { font-size: 1.15rem; margin: 0 0 8px; }
+    .estudio-md h2 { font-size: 1rem; margin: 18px 0 8px; color: var(--accent); }
+    .estudio-md h3 { font-size: 0.92rem; margin: 14px 0 6px; }
+    .estudio-md table { margin: 6px 0 10px; }
+    .estudio-md ul { padding-left: 20px; margin: 6px 0; }
+    .estudio-md blockquote { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--red); background: var(--card-inner); }
+
     .log-controls {
       display: flex;
       flex-wrap: wrap;
@@ -770,6 +778,7 @@
       <div class="nav-tabs">
         <button class="nav-btn active" data-view="online"><span class="nav-ico">📊</span><span class="lbl-long">Online · Panel en Vivo</span><span class="lbl-short">Panel</span></button>
         <button class="nav-btn" data-view="contexto"><span class="nav-ico">💬</span><span class="lbl-long">Contexto (Gemini)</span><span class="lbl-short">Contexto</span></button>
+        <button class="nav-btn" data-view="estudio"><span class="nav-ico">🔬</span><span class="lbl-long">Estudio nocturno</span><span class="lbl-short">Estudio</span></button>
         <button class="nav-btn" data-view="insiders"><span class="nav-ico">📰</span><span class="lbl-long">Insiders &amp; Prensa (25)</span><span class="lbl-short">Prensa</span></button>
         <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙️</span><span class="lbl-long">Settings, Riesgo &amp; Log</span><span class="lbl-short">Ajustes</span></button>
       </div>
@@ -1084,6 +1093,20 @@
           Cada compra y cada venta explicada en palabras sencillas: qué ha pasado, por qué se ha hecho y cuánto se ha ganado o perdido.
         </p>
         <div class="trade-exp-list" id="trade-exp-list">Todavía no hay compras ni ventas que explicar.</div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA: ESTUDIO NOCTURNO DE REGLAS -->
+    <section id="view-estudio" class="view">
+      <div class="box-panel">
+        <div class="box-title-row">
+          <div class="box-title">Estudio nocturno de reglas de compra y venta</div>
+          <div class="box-meta" id="estudio-meta"></div>
+        </div>
+        <p style="color:var(--muted); font-size:0.85rem; margin-top:0;">
+          Cada noche se simulan casi 3 años de velas con las reglas actuales del bot y cientos de variantes. Solo se propone lo que también mejora en los meses más recientes. No cambia nada del bot por sí solo.
+        </p>
+        <div class="estudio-md" id="estudio-body">Cargando el último estudio...</div>
       </div>
     </section>
 
@@ -1798,6 +1821,52 @@
         return null;
       }
     }
+
+    // Pinta estudio/ultimo.md (Markdown sencillo: títulos, listas, tablas, negrita y código).
+    function mdToHtml(md) {
+      const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+      const lines = md.split('\n');
+      const out = [];
+      let i = 0;
+      while (i < lines.length) {
+        const l = lines[i];
+        if (/^\|/.test(l)) {
+          const rows = [];
+          while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+          const cells = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+          const body = rows.slice(2).map((r) => `<tr>${cells(r).map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('');
+          out.push(`<div class="table-wrap"><table><thead><tr>${cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`);
+          continue;
+        }
+        if (/^\s*- /.test(l)) {
+          const items = [];
+          while (i < lines.length && /^\s*- /.test(lines[i])) items.push(lines[i++]);
+          out.push(`<ul>${items.map((it) => `<li${/^\s{2,}/.test(it) ? ' style="margin-left:18px"' : ''}>${inline(it.replace(/^\s*- /, ''))}</li>`).join('')}</ul>`);
+          continue;
+        }
+        const h = l.match(/^(#{1,3}) (.*)/);
+        if (h) out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`);
+        else if (/^> /.test(l)) out.push(`<blockquote>${inline(l.slice(2))}</blockquote>`);
+        else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+        i++;
+      }
+      return out.join('');
+    }
+
+    async function loadEstudio() {
+      const body = document.getElementById('estudio-body');
+      try {
+        const r = await fetch('./estudio/ultimo.md?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        body.innerHTML = mdToHtml(await r.text());
+        const meta = await fetchJsonSilent('./estudio/ultimo.json?t=' + Date.now());
+        if (meta?.generadoEn) document.getElementById('estudio-meta').textContent = `Generado: ${new Date(meta.generadoEn).toLocaleString('es-ES')}`;
+      } catch {
+        body.textContent = 'Todavía no hay ningún estudio. Se genera cada noche a las 03:23.';
+      }
+    }
+    loadEstudio();
 
     async function initDashboard() {
       const marketInfo = updateUsMarketBanner();

@@ -387,13 +387,19 @@ function fitness(m) {
   return m.net - 0.5 * (m.maxDD / 100) * INITIAL_CAPITAL;
 }
 
+const RULES_PATH = path.join(ROOT, 'worker', 'reglas-estudio.json');
+function readRulesFile() { try { return JSON.parse(fs.readFileSync(RULES_PATH, 'utf8')); } catch { return null; } }
+
+// Reglas con las que trabaja el bot: perfil < state.riskConfig < worker/reglas-estudio.json (igual que worker/run.js).
 function currentConfig() {
   let saved = {};
   try { saved = JSON.parse(fs.readFileSync(path.join(ROOT, 'state.json'), 'utf8')).riskConfig || {}; } catch {}
+  const file = readRulesFile();
+  if (file && file.activo !== false && file.reglas) saved = { ...saved, ...file.reglas };
   const profile = RISK_PROFILES[saved.profile] ? saved.profile : 'moderado';
-  const base = { ...RISK_PROFILES[profile] };
+  const base = { ...RISK_PROFILES[profile], minAtrPct: 0 };
   for (const k of Object.keys(base)) if (saved[k] !== undefined && saved[k] !== null && saved[k] !== '') base[k] = saved[k];
-  return { ...base, profile, skipFirstBar: false, skipLastBar: false, minAtrPct: 0, flatAtClose: false };
+  return { ...base, profile, skipFirstBar: false, skipLastBar: false, flatAtClose: false };
 }
 
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -578,6 +584,132 @@ function report({ raw, series, base, res, splitMs, check, real, synthetic: synth
 const strip = (r) => ({ todo: r.all, entrenamiento: r.train, validacion: r.test });
 
 // ---------- principal ----------
+// ---------- ajuste automático con los últimos 6 meses ----------
+// Solo reglas que el bot ya sabe aplicar, y con límites de riesgo que el ajuste no puede saltarse.
+const AUTO_KEYS = ['breakoutBars', 'minSignalScore', 'stopAtrMult', 'stopLossPct', 'takeProfitR', 'trailAtrMult', 'maxBarsHold',
+  'riskPerTradePct', 'maxConcurrent', 'maxPositionCashPct', 'maxDailyLossPct', 'cooldownHours', 'minAtrPct'];
+const AUTO_SPACE = {
+  ...Object.fromEntries(AUTO_KEYS.map((k) => [k, SPACE[k]])),
+  riskPerTradePct: [0.25, 0.5, 0.75, 1.0], // nunca más del 1% por operación
+  maxConcurrent: [2, 3, 4, 5],
+  maxDailyLossPct: [0.75, 1.0, 1.5, 2.0], // el freno diario nunca se quita
+  minAtrPct: [0, 0.2, 0.3, 0.4, 0.5, 0.6]
+};
+const AUTO = {
+  months: Number(process.env.AJUSTE_MESES || 6),
+  maxChanges: 3, // como mucho 3 reglas cambiadas por noche: el bot se mueve poco a poco
+  minGainEur: 5, // la mejora en el tramo de comprobación tiene que ser de al menos 5 €
+  minCheckTrades: 10,
+  rollbackLossPct: 3, // si en real se pierde más del 3% del capital desde el último cambio, se vuelve atrás
+  rollbackMinTrades: 4
+};
+
+function trimSeries(series, fromMs) {
+  const out = {};
+  for (const [s, S] of Object.entries(series)) {
+    let i0 = 0;
+    while (i0 < S.c.length && S.ms[i0] < fromMs) i0++;
+    i0 = Math.max(0, i0 - 45); // velas previas para que EMA21 y ATR estén calientes
+    const cut = (a) => (Array.isArray(a) ? a.slice(i0) : a.subarray(i0));
+    out[s] = {
+      c: S.c.slice(i0), ms: cut(S.ms), nyDay: S.nyDay.slice(i0), etMin: cut(S.etMin), firstOfDay: cut(S.firstOfDay), lastOfDay: cut(S.lastOfDay),
+      ema: cut(S.ema), atr: cut(S.atr), enough: cut(S.enough), brk: Object.fromEntries(Object.entries(S.brk).map(([k, v]) => [k, { dir: cut(v.dir), score: cut(v.score) }]))
+    };
+  }
+  return out;
+}
+
+function realSince(iso) {
+  const p = path.join(ROOT, 'worker', 'data', 'diario_operaciones.jsonl');
+  if (!iso || !fs.existsSync(p)) return { trades: 0, pnl: 0 };
+  const since = Date.parse(iso);
+  const v = fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } })
+    .filter((l) => l && l.tipo === 'VENTA' && Date.parse(l.openedAt || l.ts) >= since);
+  return { trades: v.length, pnl: round(v.reduce((a, t) => a + Number(t.pnl || 0), 0)) };
+}
+
+function autoTune(fullSeries, fullTimeline, base) {
+  const lastMs = Date.parse(fullTimeline.at(-1));
+  const fromMs = lastMs - AUTO.months * 30.44 * DAY_MS;
+  const series = trimSeries(fullSeries, fromMs);
+  const timeline = fullTimeline.filter((t) => Date.parse(t) >= fromMs - 10 * DAY_MS);
+  const splitMs = fromMs + (lastMs - fromMs) * (2 / 3); // 4 meses para elegir, los 2 últimos para comprobar
+  const cache = new Map();
+  const key = (P) => AUTO_KEYS.map((k) => P[k]).join('|');
+  const run = (P) => { const k = key(P); if (!cache.has(k)) { const r = simulate(series, P, timeline, splitMs); delete r.trades; cache.set(k, { P, ...r }); } return cache.get(k); };
+  const B = run(base);
+  const changes = (P) => AUTO_KEYS.filter((k) => P[k] !== base[k]);
+  const singles = [];
+  for (const k of AUTO_KEYS) for (const v of AUTO_SPACE[k]) if (v !== base[k]) singles.push([k, v]);
+  for (const [k, v] of singles) run({ ...base, [k]: v });
+  for (let a = 0; a < singles.length; a++) for (let b = a + 1; b < singles.length; b++) {
+    if (singles[a][0] === singles[b][0]) continue;
+    run({ ...base, [singles[a][0]]: singles[a][1], [singles[b][0]]: singles[b][1] });
+  }
+  const rand = rng(Math.floor(Date.now() / DAY_MS) * 7 + 3);
+  for (let t = 0; t < 1500; t++) {
+    const P = { ...base };
+    const picked = new Set();
+    while (picked.size < 3) picked.add(AUTO_KEYS[Math.floor(rand() * AUTO_KEYS.length)]);
+    for (const k of picked) P[k] = AUTO_SPACE[k][Math.floor(rand() * AUTO_SPACE[k].length)];
+    run(P);
+  }
+  const fitTrain = (m) => (m.trades < 15 ? -1e9 + m.trades : m.net - 0.5 * (m.maxDD / 100) * INITIAL_CAPITAL);
+  const ranked = [...cache.values()].filter((r) => changes(r.P).length > 0 && changes(r.P).length <= AUTO.maxChanges)
+    .sort((a, b) => fitTrain(b.train) - fitTrain(a.train));
+  const fullSplit = Date.parse(fullTimeline[Math.floor(fullTimeline.length * 0.75)]);
+  const baseLong = simulate(fullSeries, base, fullTimeline, fullSplit).all;
+  let chosen = null, longCheck = null;
+  const rejected = { comprobacion: 0, historico: 0 };
+  for (const r of ranked.slice(0, 40)) {
+    if (!(r.train.net > B.train.net)) break;
+    const okCheck = r.test.trades >= AUTO.minCheckTrades && r.test.net >= B.test.net + AUTO.minGainEur && r.test.pf >= 1
+      && r.test.maxDD <= B.test.maxDD * 1.1 + 0.5;
+    if (!okCheck) { rejected.comprobacion++; continue; }
+    const long = simulate(fullSeries, r.P, fullTimeline, fullSplit).all; // que no sea un desastre en los 3 años
+    if (long.net < baseLong.net - 30 || long.maxDD > baseLong.maxDD * 1.15 + 1) { rejected.historico++; continue; }
+    chosen = r; longCheck = long; break;
+  }
+  return {
+    desde: new Date(fromMs).toISOString().slice(0, 10), corte: new Date(splitMs).toISOString().slice(0, 10), hasta: new Date(lastMs).toISOString().slice(0, 10),
+    probadas: cache.size, base: B, baseLong, chosen, longCheck, cambios: chosen ? changes(chosen.P) : [], rejected
+  };
+}
+
+function autoReport(t, applied, rollback) {
+  const md = ['## Ajuste automático de hoy (últimos 6 meses)'];
+  md.push(`Se eligen reglas con lo ocurrido entre ${t.desde} y ${t.corte} y se comprueban con ${t.corte} a ${t.hasta}, que el buscador no ve. Se han probado ${t.probadas} combinaciones con como mucho ${AUTO.maxChanges} cambios cada una.`);
+  if (rollback) md.push(`\n**Marcha atrás:** ${rollback}`);
+  if (applied && t.chosen) {
+    md.push(`\n**Aplicado en el bot:** ${t.cambios.map((k) => `${LABELS[k]} ${fmtVal(k, t.base.P[k])} → **${fmtVal(k, t.chosen.P[k])}**`).join(' · ')}.`);
+  } else if (t.chosen) {
+    md.push(`\n**Cambio que se aplicaría:** ${t.cambios.map((k) => `${LABELS[k]} ${fmtVal(k, t.base.P[k])} → **${fmtVal(k, t.chosen.P[k])}**`).join(' · ')}. (No aplicado en esta ejecución.)`);
+  } else if (!rollback) {
+    md.push(`\n**Hoy no se cambia nada:** ninguna combinación mejora lo bastante en los 2 últimos meses sin empeorar en los 3 años (descartadas por la comprobación: ${t.rejected.comprobacion}, por el histórico largo: ${t.rejected.historico}).`);
+  }
+  md.push('\n' + HEAD);
+  md.push(line('Actual · 4 meses para elegir', t.base.train));
+  md.push(line('Actual · 2 últimos meses', t.base.test));
+  if (t.chosen) { md.push(line('Nueva · 4 meses para elegir', t.chosen.train)); md.push(line('Nueva · 2 últimos meses', t.chosen.test)); }
+  if (t.chosen) md.push(`\nEn los casi 3 años de histórico: actual ${eur(t.baseLong.net)} (caída máx. ${t.baseLong.maxDD}%), nueva ${eur(t.longCheck.net)} (caída máx. ${t.longCheck.maxDD}%).`);
+  md.push(`\nFrenos del ajuste: máximo ${AUTO.maxChanges} reglas por noche, mejora mínima de ${AUTO.minGainEur} € en los 2 últimos meses sin más caída, no puede empeorar más de 30 € en los 3 años, riesgo por operación como mucho 1%, freno diario siempre puesto y marcha atrás automática si en real se pierde más del ${AUTO.rollbackLossPct}% desde el último cambio.`);
+  return md.join('\n');
+}
+
+function applyRules(t, file, extraNote) {
+  const prev = file?.reglas || {};
+  const reglas = { ...prev };
+  for (const k of AUTO_KEYS) reglas[k] = t.chosen.P[k];
+  const entry = { fecha: new Date().toISOString(), cambios: Object.fromEntries(t.cambios.map((k) => [k, [t.base.P[k], t.chosen.P[k]]])), ultimos2Meses: [t.base.test.net, t.chosen.test.net] };
+  const out = {
+    activo: true, ajusteAutomatico: file?.ajusteAutomatico !== false, aplicadoEn: new Date().toISOString(),
+    origen: `ajuste automático del ${new Date().toISOString().slice(0, 10)} (últimos ${AUTO.months} meses)${extraNote ? ' · ' + extraNote : ''}`,
+    nota: 'Para volver a las reglas del perfil, poner "activo": false. Para que el estudio deje de cambiarlas solo, poner "ajusteAutomatico": false.',
+    reglas, anteriores: prev, historial: [entry, ...(file?.historial || [])].slice(0, 30)
+  };
+  fs.writeFileSync(RULES_PATH, JSON.stringify(out, null, 2) + '\n');
+}
+
 async function main() {
   const t0 = Date.now();
   const synth = args.includes('--synthetic');
@@ -597,7 +729,22 @@ async function main() {
   const base = currentConfig();
   const res = main_search(series, base, timeline, splitMs);
   const baselineTrades = simulate(series, base, timeline, splitMs).trades;
-  const { md, json } = report({ raw, series, base, res, splitMs, check, real: realTrades(), synthetic: synth, extra: { baselineTrades } });
+  const { md: mdFull, json } = report({ raw, series, base, res, splitMs, check, real: realTrades(), synthetic: synth, extra: { baselineTrades } });
+
+  // Ajuste automático: marcha atrás si el último cambio va mal en real; si no, buscar una mejora pequeña y segura.
+  const file = readRulesFile();
+  const autoOn = args.includes('--aplicar') && (!synth || process.env.ESTUDIO_TEST_APLICAR === '1') && (!file || file.ajusteAutomatico !== false);
+  let rollback = null, applied = false;
+  const real = realSince(file?.aplicadoEn);
+  if (autoOn && file?.anteriores && Object.keys(file.anteriores).length && real.trades >= AUTO.rollbackMinTrades
+    && real.pnl <= -INITIAL_CAPITAL * (AUTO.rollbackLossPct / 100)) {
+    rollback = `desde el último cambio (${file.aplicadoEn.slice(0, 10)}) el bot real lleva ${real.trades} operaciones con ${eur(real.pnl)}, así que se vuelve a las reglas anteriores.`;
+    fs.writeFileSync(RULES_PATH, JSON.stringify({ ...file, reglas: file.anteriores, anteriores: {}, aplicadoEn: new Date().toISOString(), origen: 'marcha atrás automática', historial: [{ fecha: new Date().toISOString(), marchaAtras: true, real }, ...(file.historial || [])].slice(0, 30) }, null, 2) + '\n');
+  }
+  const tune = autoTune(series, timeline, rollback ? currentConfig() : base);
+  if (autoOn && !rollback && tune.chosen) { applyRules(tune, file); applied = true; }
+  const md = mdFull.replace('\n## Resumen', '\n' + autoReport(tune, applied, rollback) + '\n\n## Estudio de casi 3 años (solo informativo)\n\n### Resumen');
+  json.ajusteAutomatico = { aplicado: applied, marchaAtras: rollback, desde: tune.desde, corte: tune.corte, cambios: tune.cambios.map((k) => ({ regla: k, de: tune.base.P[k], a: tune.chosen.P[k] })), actual: strip(tune.base), nueva: tune.chosen ? strip(tune.chosen) : null, realDesdeUltimoCambio: real };
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const day = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 10);

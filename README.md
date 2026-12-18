@@ -8,6 +8,8 @@ Cada noche (03:23 en España) el workflow **Estudio nocturno de reglas** ejecuta
 - Para no engañarse con el azar elige con los primeros 3/4 del histórico y solo propone lo que **también** mejora en el último 1/4 (y en sus dos mitades) sin aumentar la caída máxima.
 - Añade el resumen de las operaciones reales del diario de las últimas 36 h.
 
+**Ajuste automático (últimos 6 meses):** con `--aplicar` (el workflow lo usa) el estudio también cambia solo las reglas del bot en `worker/reglas-estudio.json`, que el worker lee en cada ciclo. Elige con los 4 primeros meses de los últimos 6 y comprueba con los 2 últimos. Frenos: como mucho 3 reglas cambiadas por noche, mejora mínima de 5 € en los 2 últimos meses sin más caída, no puede empeorar más de 30 € en los casi 3 años, riesgo por operación como mucho 1%, el freno diario nunca se quita y, si en real se pierde más del 3% del capital desde el último cambio (con 4 operaciones o más), vuelve a las reglas anteriores. Para que deje de cambiar reglas solo: `"ajusteAutomatico": false` en ese fichero; para volver a las del perfil: `"activo": false`.
+
 El informe queda en `estudio/ultimo.md` (y una copia por día, `estudio/AAAA-MM-DD.md`, más `estudio/ultimo.json`). **No cambia la configuración del bot**: los cambios se aplican a mano después de revisarlos. Para probarlo en local: `node tools/estudio-nocturno.mjs --download` (o `--synthetic` para una prueba sin internet, sin valor para decidir).
 
 # Diario de operaciones (por qué se compra y por qué se vende)

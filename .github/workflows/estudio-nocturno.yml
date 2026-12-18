@@ -2,7 +2,8 @@ name: Estudio nocturno de reglas
 
 # Cada noche, con el mercado de EE. UU. cerrado, simula ~2 años de velas de 1 h con las reglas actuales
 # del bot y cientos de variantes, y sube el informe a estudio/ultimo.md (y estudio/AAAA-MM-DD.md).
-# No cambia la configuración del bot: solo propone.
+# Además ajusta solo las reglas del bot con los últimos 6 meses (worker/reglas-estudio.json), con frenos:
+# máximo 3 cambios por noche, mejora comprobada en los 2 últimos meses y marcha atrás si en real va mal.
 on:
   workflow_dispatch:
   push:
@@ -31,21 +32,23 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: |
           git fetch -q origin main
-          git checkout origin/main -- state.json worker/data/diario_operaciones.jsonl || true
+          git checkout origin/main -- state.json worker/data/diario_operaciones.jsonl worker/reglas-estudio.json || true
       - name: Estudio (descarga velas de Yahoo y simula)
-        run: node tools/estudio-nocturno.mjs --download
+        run: node tools/estudio-nocturno.mjs --download --aplicar
       - uses: actions/upload-artifact@v4
         with:
           name: estudio-nocturno
-          path: estudio/
+          path: |
+            estudio/
+            worker/reglas-estudio.json
       - name: Subir el informe a main
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "IslaritosFinantials Bot"
           git config user.email "bot@islaritosfinantials.local"
-          git add estudio/
+          git add estudio/ worker/reglas-estudio.json
           git diff --cached --quiet && exit 0
-          git commit -q -m "chore(estudio): informe nocturno de reglas"
+          git commit -q -m "chore(estudio): informe nocturno y ajuste automático de reglas"
           for i in 1 2 3 4; do
             git pull -q --rebase --autostash origin main && git push -q origin main && exit 0
             git rebase --abort 2>/dev/null || true

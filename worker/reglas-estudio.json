@@ -1,9 +1,25 @@
 {
   "activo": true,
-  "aplicadoEn": "2026-12-18",
-  "origen": "estudio/2026-12-18.md (propuesta que mejora en entrenamiento, validación y sus dos mitades)",
-  "nota": "Para volver a las reglas del perfil, poner \"activo\": false o borrar este fichero.",
+  "ajusteAutomatico": true,
+  "aplicadoEn": "2026-12-19T07:44:14.099Z",
+  "origen": "ajuste automático del 2026-12-19 (últimos 6 meses)",
+  "nota": "Para volver a las reglas del perfil, poner \"activo\": false. Para que el estudio deje de cambiarlas solo, poner \"ajusteAutomatico\": false.",
   "reglas": {
+    "breakoutBars": 4,
+    "minSignalScore": 2,
+    "stopAtrMult": 3,
+    "takeProfitR": 4,
+    "trailAtrMult": 0,
+    "riskPerTradePct": 0.5,
+    "maxConcurrent": 3,
+    "maxPositionCashPct": 0.25,
+    "maxDailyLossPct": 1,
+    "cooldownHours": 0,
+    "minAtrPct": 0.6,
+    "stopLossPct": 3.5,
+    "maxBarsHold": 14
+  },
+  "anteriores": {
     "breakoutBars": 4,
     "minSignalScore": 2,
     "stopAtrMult": 3,
@@ -15,5 +31,28 @@
     "maxDailyLossPct": 1,
     "cooldownHours": 48,
     "minAtrPct": 0.5
-  }
+  },
+  "historial": [
+    {
+      "fecha": "2026-12-19T07:44:14.099Z",
+      "cambios": {
+        "maxBarsHold": [
+          7,
+          14
+        ],
+        "cooldownHours": [
+          48,
+          0
+        ],
+        "minAtrPct": [
+          0.5,
+          0.6
+        ]
+      },
+      "ultimos2Meses": [
+        2.47,
+        8.01
+      ]
+    }
+  ]
 }

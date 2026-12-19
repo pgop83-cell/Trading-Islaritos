@@ -1,7 +1,7 @@
 {
   "activo": true,
   "ajusteAutomatico": true,
-  "aplicadoEn": "2026-12-19T07:44:14.099Z",
+  "aplicadoEn": "2026-12-19T08:01:49.921Z",
   "origen": "ajuste automático del 2026-12-19 (últimos 6 meses)",
   "nota": "Para volver a las reglas del perfil, poner \"activo\": false. Para que el estudio deje de cambiarlas solo, poner \"ajusteAutomatico\": false.",
   "reglas": {
@@ -9,10 +9,10 @@
     "minSignalScore": 2,
     "stopAtrMult": 3,
     "takeProfitR": 4,
-    "trailAtrMult": 0,
+    "trailAtrMult": 2,
     "riskPerTradePct": 0.5,
     "maxConcurrent": 3,
-    "maxPositionCashPct": 0.25,
+    "maxPositionCashPct": 0.6,
     "maxDailyLossPct": 1,
     "cooldownHours": 0,
     "minAtrPct": 0.6,
@@ -29,10 +29,29 @@
     "maxConcurrent": 3,
     "maxPositionCashPct": 0.25,
     "maxDailyLossPct": 1,
-    "cooldownHours": 48,
-    "minAtrPct": 0.5
+    "cooldownHours": 0,
+    "minAtrPct": 0.6,
+    "stopLossPct": 3.5,
+    "maxBarsHold": 14
   },
   "historial": [
+    {
+      "fecha": "2026-12-19T08:01:49.921Z",
+      "cambios": {
+        "trailAtrMult": [
+          0,
+          2
+        ],
+        "maxPositionCashPct": [
+          0.25,
+          0.6
+        ]
+      },
+      "ultimos2Meses": [
+        8.01,
+        16
+      ]
+    },
     {
       "fecha": "2026-12-19T07:44:14.099Z",
       "cambios": {

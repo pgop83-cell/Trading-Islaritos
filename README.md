@@ -1,6 +1,6 @@
 # Estudio nocturno de reglas (informe cada mañana)
 
-Cada noche (03:23 en España) el workflow **Estudio nocturno de reglas** ejecuta `tools/estudio-nocturno.mjs`:
+Cada noche (00:17 en España, nada más cerrar la bolsa) el workflow **Estudio nocturno de reglas** ejecuta `tools/estudio-nocturno.mjs`:
 
 - Descarga ~2 años de velas de 1 h de Yahoo de las 25 empresas y SPY (y EUR/USD para pasar a euros).
 - Simula el motor real del bot: ruptura con velas cerradas, filtro de tendencia EMA21 y de SPY, stop por ATR con tope, tamaño por riesgo, break-even y seguimiento, objetivo en R, máximo de velas, señal bajista, freno diario y pausa tras stop. Usa `evaluateExit` del propio worker y comprueba que sus rupturas coinciden con `evaluateBreakout`.

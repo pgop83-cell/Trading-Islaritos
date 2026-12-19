@@ -10,7 +10,8 @@ on:
     branches: ['claude/**']
     paths: ['tools/estudio-nocturno.mjs', '.github/workflows/estudio-nocturno.yml']
   schedule:
-    - cron: '23 2 * * *'   # 03:23 en España (invierno) / 04:23 (verano)
+    # GitHub suele retrasar los cron varias horas: se lanza nada más cerrar la bolsa para que esté listo por la mañana.
+    - cron: '17 23 * * *'   # 00:17 en España (invierno) / 01:17 (verano)
 
 permissions:
   contents: write

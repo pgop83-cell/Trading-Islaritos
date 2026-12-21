@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T14:31:22.367Z",
+  "updatedAt": "2026-12-21T14:46:21.977Z",
   "symbols": {
     "AAPL": {
       "points": [
@@ -5385,6 +5385,16 @@
           "volume": 2211,
           "signal": "BUY",
           "score": 3.772
+        },
+        {
+          "ts": "2026-12-21T14:30:00.000Z",
+          "open": 460.44,
+          "high": 464.64,
+          "low": 460.04,
+          "close": 460.97,
+          "volume": 124522,
+          "signal": "HOLD",
+          "score": 0
         }
       ],
       "events": [],
@@ -13487,6 +13497,16 @@
           "low": 282.77,
           "close": 282.87,
           "volume": 2711,
+          "signal": "HOLD",
+          "score": 0
+        },
+        {
+          "ts": "2026-12-21T14:30:00.000Z",
+          "open": 294.34,
+          "high": 296.67,
+          "low": 293.13,
+          "close": 293.68,
+          "volume": 285374,
           "signal": "HOLD",
           "score": 0
         }
@@ -41054,12 +41074,20 @@
           "side": "BUY",
           "qty": 1,
           "entryPrice": 122.28
+        },
+        {
+          "type": "CLOSE",
+          "ts": "2026-12-21T14:46:21.977Z",
+          "qty": 1,
+          "exitPrice": 120.09,
+          "reason": "STOP_LOSS",
+          "pnl": -2.19
         }
       ],
       "stats": {
         "wins": 0,
-        "losses": 0,
-        "totalNetPnl": 0,
+        "losses": 1,
+        "totalNetPnl": -2.19,
         "avgMarginPct": 0,
         "dynamicScoreBoost": 0
       }

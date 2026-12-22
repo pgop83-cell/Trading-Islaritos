@@ -1,35 +1,35 @@
-# Estudio nocturno de reglas · 2026-12-21 03:20 (hora de España)
+# Estudio nocturno de reglas · 2026-12-22 04:59 (hora de España)
 
-Histórico simulado: velas de 1 hora de 25 valores entre 2024-01-24 y 2026-12-18 (730 sesiones), capital inicial 1000 €, deslizamiento 0,05% por lado. Las variantes se eligen con el tramo **hasta 2026-04-01** (entrenamiento) y se comprueban con el tramo **desde 2026-04-01** (validación, lo más reciente, que el buscador no ve). Se han probado **1915** combinaciones de reglas.
+Histórico simulado: velas de 1 hora de 25 valores entre 2024-01-25 y 2026-12-21 (730 sesiones), capital inicial 1000 €, deslizamiento 0,05% por lado. Las variantes se eligen con el tramo **hasta 2026-04-02** (entrenamiento) y se comprueban con el tramo **desde 2026-04-02** (validación, lo más reciente, que el buscador no ve). Se han probado **1877** combinaciones de reglas.
 
 ## Ajuste automático de hoy (últimos 6 meses)
-Se eligen reglas con lo ocurrido entre 2026-06-19 y 2026-10-18 y se comprueban con 2026-10-18 a 2026-12-18, que el buscador no ve. Se han probado 1604 combinaciones con como mucho 3 cambios cada una.
+Se eligen reglas con lo ocurrido entre 2026-06-22 y 2026-10-21 y se comprueban con 2026-10-21 a 2026-12-21, que el buscador no ve. Se han probado 1598 combinaciones con como mucho 3 cambios cada una.
 
-**Hoy no se cambia nada:** ninguna combinación mejora lo bastante en los 2 últimos meses sin empeorar en los 3 años (descartadas por la comprobación: 33, por el histórico largo: 0).
+**Hoy no se cambia nada:** ninguna combinación mejora lo bastante en los 2 últimos meses sin empeorar en los 3 años (descartadas por la comprobación: 0, por el histórico largo: 0).
 
 | | Operaciones | Resultado | Factor beneficio | Aciertos | Caída máx. | R medio |
 |---|---|---|---|---|---|---|
-| Actual · 4 meses para elegir | 65 | +76,62 € | 1,83 | 52,3% | 3% | 0,28 |
-| Actual · 2 últimos meses | 33 | +16,00 € | 1,27 | 45,5% | 3,1% | 0,14 |
+| Actual · 4 meses para elegir | 0 | +0,00 € | 0 | 0% | 0% | 0 |
+| Actual · 2 últimos meses | 0 | +0,00 € | 0 | 0% | 0% | 0 |
 
 Frenos del ajuste: máximo 3 reglas por noche, mejora mínima de 5 € en los 2 últimos meses sin que la caída máxima suba más de un 10%, no puede empeorar más de 30 € en los 3 años, riesgo por operación como mucho 1%, freno diario siempre puesto y marcha atrás automática si en real se pierde más del 3% desde el último cambio.
 
 ## Estudio de casi 3 años (solo informativo)
 
 ### Resumen
-- **Hay una combinación que mejora en los dos tramos.** En validación pasa de +190,54 € a +233,52 € y la caída máxima de 5% a 5%.
-- Cambios que propone: Stop máximo % 3,5 → **5**.
-- Por mitades de la validación: +190,90 € → +211,42 € y -0,35 € → +22,10 €.
-- Configuración actual (perfil moderado) en todo el histórico: +317,52 € en 763 operaciones, 48% de aciertos, caída máxima 11%.
-- Cambio suelto más claro: Riesgo por operación % 0,5 → **1** (validación +190,54 € → +228,40 €).
+- **Hay una combinación que mejora en los dos tramos.** En validación pasa de +164,45 € a +186,33 € y la caída máxima de 4.9% a 5.5%.
+- Cambios que propone: Freno diario % (0 = sin) 1 → **0**.
+- Por mitades de la validación: +176,89 € → +189,34 € y -12,44 € → -3,01 €.
+- Configuración actual (perfil moderado) en todo el histórico: +284,14 € en 752 operaciones, 47.7% de aciertos, caída máxima 11.6%.
+- Cambio suelto más claro: Riesgo por operación % 0,5 → **1** (validación +164,45 € → +242,75 €).
 
 ## Configuración actual frente a la mejor encontrada
 | | Operaciones | Resultado | Factor beneficio | Aciertos | Caída máx. | R medio |
 |---|---|---|---|---|---|---|
-| Actual · entrenamiento | 564 | +126,98 € | 1,14 | 46,5% | 11% | 0,05 |
-| Actual · validación | 199 | +190,54 € | 1,54 | 52,3% | 5% | 0,18 |
-| Propuesta · entrenamiento | 547 | +138,92 € | 1,16 | 45,7% | 10,3% | 0,06 |
-| Propuesta · validación | 194 | +233,52 € | 1,76 | 55,7% | 5% | 0,22 |
+| Actual · entrenamiento | 563 | +119,69 € | 1,13 | 46,2% | 11,6% | 0,05 |
+| Actual · validación | 189 | +164,45 € | 1,49 | 52,4% | 4,9% | 0,18 |
+| Propuesta · entrenamiento | 566 | +136,39 € | 1,15 | 46,3% | 10,2% | 0,05 |
+| Propuesta · validación | 198 | +186,33 € | 1,5 | 51,5% | 5,5% | 0,18 |
 
 Factor beneficio = lo ganado entre lo perdido (más de 1 es ganar). R = resultado medido en lo que se arriesgaba hasta el stop.
 
@@ -39,14 +39,14 @@ Factor beneficio = lo ganado entre lo perdido (más de 1 es ganar). R = resultad
 | Velas de ruptura | 4 | 4 |
 | Puntuación mínima | 2 | 2 |
 | Stop (× ATR) | 3 | 3 |
-| Stop máximo % | 3,5 | **5** |
+| Stop máximo % | 3,5 | 3,5 |
 | Objetivo (R) | 4 | 4 |
 | Seguimiento (× ATR, 0 = sin) | 2 | 2 |
 | Máx. velas en cartera | 14 | 14 |
 | Riesgo por operación % | 0,5 | 0,5 |
 | Posiciones a la vez | 3 | 3 |
 | Máx. caja por posición | 60% | 60% |
-| Freno diario % (0 = sin) | 1 | 1 |
+| Freno diario % (0 = sin) | 1 | **0** |
 | Pausa tras stop (h) | 0 | 0 |
 | Filtro de tendencia y SPY | sí | sí |
 | No comprar con la ruptura de la primera vela del día | no | no |
@@ -57,38 +57,43 @@ Factor beneficio = lo ganado entre lo perdido (más de 1 es ganar). R = resultad
 ## Cambios de una sola regla que mejoran en los dos tramos
 | Cambio | Validación: resultado | Validación: caída máx. | Entrenamiento: resultado |
 |---|---|---|---|
-| Riesgo por operación %: 0,5 → 1 | +190,54 € → +228,40 € | 5% → 10.2% | +126,98 € → +223,58 € |
-| Stop máximo %: 3,5 → 5 | +190,54 € → +233,52 € | 5% → 5% | +126,98 € → +138,92 € |
+| Riesgo por operación %: 0,5 → 1 | +164,45 € → +242,75 € | 4.9% → 10.2% | +119,69 € → +226,02 € |
+| Stop máximo %: 3,5 → 2 | +164,45 € → +201,67 € | 4.9% → 9.4% | +119,69 € → +160,20 € |
+| Freno diario % (0 = sin): 1 → 2 | +164,45 € → +193,80 € | 4.9% → 4.9% | +119,69 € → +136,39 € |
+| Pausa tras stop (h): 0 → 12 | +164,45 € → +203,01 € | 4.9% → 4.9% | +119,69 € → +126,06 € |
+| Máx. caja por posición: 60% → 40% | +164,45 € → +201,12 € | 4.9% → 5% | +119,69 € → +126,04 € |
 
-**Cambios que empeoran en los dos tramos (mejor no tocarlos así):** Stop (× ATR) → 1 (-650,74 €) · Vender todo al cierre (no dormir con acciones) → sí (-444,55 €) · Máx. velas en cartera → 4 (-332,17 €) · No comprar con la ruptura de la primera vela del día → sí (-227,27 €).
+**Cambios que empeoran en los dos tramos (mejor no tocarlos así):** Stop (× ATR) → 1 (-608,89 €) · Vender todo al cierre (no dormir con acciones) → sí (-409,62 €) · Máx. velas en cartera → 4 (-307,04 €) · Exigir un mínimo de movimiento (ATR % del precio) → 0 (-195,45 €).
 
 ## Reglas nuevas probadas (aún no están en el bot)
 | Regla | Validación | Entrenamiento | ¿Ayuda? |
 |---|---|---|---|
-| No comprar con la ruptura de la primera vela del día | -155,94 € | -71,34 € | no |
-| No comprar en la última media hora | -94,19 € | -6,23 € | no |
-| Exigir un mínimo de movimiento (ATR % del precio) ≥ 0% | -157,54 € | -64,37 € | no |
-| Exigir un mínimo de movimiento (ATR % del precio) ≥ 0,3% | -157,42 € | -64,37 € | no |
-| Exigir un mínimo de movimiento (ATR % del precio) ≥ 0,5% | -123,58 € | -2,86 € | no |
-| Vender todo al cierre (no dormir con acciones) | -171,58 € | -272,97 € | no |
+| No comprar con la ruptura de la primera vela del día | -124,03 € | -65,53 € | no |
+| No comprar en la última media hora | -63,28 € | +1,54 € | solo en lo antiguo |
+| Exigir un mínimo de movimiento (ATR % del precio) ≥ 0% | -108,43 € | -87,02 € | no |
+| Exigir un mínimo de movimiento (ATR % del precio) ≥ 0,3% | -108,30 € | -87,02 € | no |
+| Exigir un mínimo de movimiento (ATR % del precio) ≥ 0,5% | -92,49 € | +2,19 € | solo en lo antiguo |
+| Vender todo al cierre (no dormir con acciones) | -147,06 € | -262,56 € | no |
 
 ## Por dónde se pierde con la configuración actual (simulación, todo el histórico)
 | Motivo de venta | Operaciones | Resultado |
 |---|---|---|
-| STOP_LOSS | 140 | -754,09 € |
-| SEÑAL_BAJISTA | 198 | -302,93 € |
-| FIN_DATOS | 3 | +5,13 € |
-| TAKE_PROFIT | 9 | +181,82 € |
-| TRAILING_STOP | 121 | +428,21 € |
-| MAX_BARS_HOLD | 292 | +759,38 € |
+| STOP_LOSS | 139 | -748,23 € |
+| SEÑAL_BAJISTA | 194 | -283,76 € |
+| FIN_DATOS | 1 | +7,77 € |
+| TAKE_PROFIT | 7 | +135,17 € |
+| TRAILING_STOP | 117 | +408,36 € |
+| MAX_BARS_HOLD | 294 | +764,83 € |
 
-Ventas por hueco (la acción abrió por debajo del stop): 60, con -157,82 €.
+Ventas por hueco (la acción abrió por debajo del stop): 59, con -168,49 €.
 
-Empresas que más restan: AMZN -42,88 € (66) · HD -12,28 € (10) · V -7,75 € (8) · GOOGL +1,23 € (52). Las que más suman: ORCL +93,83 € (76) · XOM +44,95 € (55) · AAPL +41,57 € (41) · NVDA +40,30 € (104).
+Empresas que más restan: AMZN -42,88 € (66) · HD -15,21 € (9) · V -12,37 € (6) · UNH -8,50 € (6). Las que más suman: ORCL +76,57 € (74) · XOM +45,19 € (55) · BAC +41,99 € (42) · AAPL +39,02 € (40).
 
 ## Operaciones reales del bot
-- Últimas 36 h: 0 compra(s) y 0 venta(s), resultado +0,00 €.
-- Desde el inicio del diario: 4 venta(s), 3 ganadora(s), resultado +8,88 €.
+- Últimas 36 h: 0 compra(s) y 2 venta(s), resultado -1,48 €.
+  - WMT: -2,19 € · STOP_LOSS · 70.8 h · Nunca fue a favor: la ruptura falló desde el principio (¿entrada tardía o falsa ruptura?) · Se compró con contexto de noticias negativo (-0.05) · Se mantuvo 3 noche(s)
+  - NVDA: +0,71 € · TRAILING_STOP · 71.0 h · Salida por stop de seguimiento tras ir a favor · Se mantuvo 3 noche(s)
+- Desde el inicio del diario: 6 venta(s), 4 ganadora(s), resultado +7,40 €.
 
 ## Límites del estudio
 - No se puede reconstruir el sesgo de noticias, insiders ni el calendario de resultados del pasado: la simulación usa sesgo 0. El bot real puede comprar algo menos o algo más.

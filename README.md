@@ -16,7 +16,7 @@ El informe queda en `estudio/ultimo.md` (y una copia por día, `estudio/AAAA-MM-
 
 `worker/reinicio.json` guarda el capital base. Al cambiar su `id` (y `capital`), en el primer ciclo con la bolsa abierta el bot vende lo que tenga (motivo `REINICIO`), pone la caja en ese capital y sigue desde cero. El diario y las operaciones anteriores se conservan; la app cuenta el resultado desde el reinicio. El estudio nocturno simula con el mismo capital.
 
-Las reglas de la lista `fijas` de `worker/reglas-estudio.json` están puestas a mano y el ajuste automático no las cambia. Ahora son el riesgo por operación (3,5%: el tamaño lo limita la caja, no el riesgo), la caja por posición (60%) y el importe mínimo (25 €), para que el bot use casi todo el capital y reinvierta lo ganado.
+Las reglas de la lista `fijas` de `worker/reglas-estudio.json` están puestas a mano y el ajuste automático no las cambia. Ahora son el riesgo por operación (2%: con 300 € y el 0,5% anterior no se compraba nada), la caja por posición (60%) y el importe mínimo (25 €), para que el bot use casi todo el capital y reinvierta lo ganado.
 
 # Diario de operaciones (por qué se compra y por qué se vende)
 

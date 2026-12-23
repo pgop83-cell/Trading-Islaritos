@@ -15,7 +15,7 @@
     "stopAtrMult": 3,
     "takeProfitR": 4,
     "trailAtrMult": 2,
-    "riskPerTradePct": 3.5,
+    "riskPerTradePct": 2,
     "maxConcurrent": 3,
     "maxPositionCashPct": 0.6,
     "maxDailyLossPct": 1,
@@ -25,22 +25,7 @@
     "maxBarsHold": 14,
     "minNotional": 25
   },
-  "anteriores": {
-    "breakoutBars": 4,
-    "minSignalScore": 2,
-    "stopAtrMult": 3,
-    "takeProfitR": 4,
-    "trailAtrMult": 0,
-    "riskPerTradePct": 3.5,
-    "maxConcurrent": 3,
-    "maxPositionCashPct": 0.6,
-    "maxDailyLossPct": 1,
-    "cooldownHours": 0,
-    "minAtrPct": 0.6,
-    "stopLossPct": 3.5,
-    "maxBarsHold": 14,
-    "minNotional": 25
-  },
+  "anteriores": {},
   "historial": [
     {
       "fecha": "2026-12-23T08:30:00.000Z",
@@ -48,7 +33,7 @@
       "cambios": {
         "riskPerTradePct": [
           0.5,
-          3.5
+          2
         ],
         "minNotional": [
           100,

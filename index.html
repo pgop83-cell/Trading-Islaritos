@@ -821,7 +821,7 @@
         <div class="wallet-card">
           <div class="w-label">Estado actual cartera</div>
           <div class="w-val" id="w-equity">1000.00 €</div>
-          <div class="w-sub">Base 1000.00 € · Beneficios sumados al capital</div>
+          <div class="w-sub" id="w-base">Base 1000.00 € · Beneficios sumados al capital</div>
         </div>
         <div class="wallet-card">
           <div class="w-label">Resultado neto cerrado</div>
@@ -1893,12 +1893,14 @@
       const totalQty = positions.reduce((acc, p) => acc + Number(p.qty || 0), 0);
       const cash = Number(state.cash ?? 1000);
       const equity = cash + invested;
-      const netPnl = equity - 1000;
+      const baseCapital = Number(state.initialCapital || 1000);
+      const netPnl = equity - baseCapital;
+      document.getElementById('w-base').textContent = `Base ${baseCapital.toFixed(2)} € · Beneficios sumados al capital`;
 
       document.getElementById('w-equity').textContent = `${equity.toFixed(2)} €`;
       document.getElementById('w-net-pnl').textContent = `${netPnl >= 0 ? '+' : ''}${netPnl.toFixed(2)} €`;
-      document.getElementById('w-return').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${((netPnl / 1000) * 100).toFixed(2)} %`;
-      const closedTrades = trades.filter((t) => t.closedAt);
+      document.getElementById('w-return').textContent = `Retorno: ${netPnl >= 0 ? '+' : ''}${((netPnl / baseCapital) * 100).toFixed(2)} %`;
+      const closedTrades = trades.filter((t) => t.closedAt && !(t.closedAt <= state.reinicio?.hechoEn)); // solo desde el último reinicio
       document.getElementById('w-pos-count').textContent = `${positions.length} / ${closedTrades.length}`;
       document.getElementById('w-pos-sub').textContent = `En juego: ${invested.toFixed(2)} € (${totalQty} acc.)`;
       document.getElementById('w-last-read').textContent = state.updatedAt ? new Date(state.updatedAt).toISOString().slice(11, 19) + ' UTC' : '--:-- UTC';

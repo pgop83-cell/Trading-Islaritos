@@ -1,23 +1,29 @@
 {
   "activo": true,
   "ajusteAutomatico": true,
-  "aplicadoEn": "2026-12-19T08:01:49.921Z",
-  "origen": "ajuste automático del 2026-12-19 (últimos 6 meses)",
-  "nota": "Para volver a las reglas del perfil, poner \"activo\": false. Para que el estudio deje de cambiarlas solo, poner \"ajusteAutomatico\": false.",
+  "aplicadoEn": "2026-12-23T08:30:00.000Z",
+  "origen": "reinicio con 300 € pedido por Pablo: usar todo el capital",
+  "nota": "Para volver a las reglas del perfil, poner \"activo\": false. Para que el estudio deje de cambiarlas solo, poner \"ajusteAutomatico\": false. Las reglas de \"fijas\" no las cambia el estudio.",
+  "fijas": [
+    "riskPerTradePct",
+    "maxPositionCashPct",
+    "minNotional"
+  ],
   "reglas": {
     "breakoutBars": 4,
     "minSignalScore": 2,
     "stopAtrMult": 3,
     "takeProfitR": 4,
     "trailAtrMult": 2,
-    "riskPerTradePct": 0.5,
+    "riskPerTradePct": 3.5,
     "maxConcurrent": 3,
     "maxPositionCashPct": 0.6,
     "maxDailyLossPct": 1,
     "cooldownHours": 0,
     "minAtrPct": 0.6,
     "stopLossPct": 3.5,
-    "maxBarsHold": 14
+    "maxBarsHold": 14,
+    "minNotional": 25
   },
   "anteriores": {
     "breakoutBars": 4,
@@ -25,16 +31,31 @@
     "stopAtrMult": 3,
     "takeProfitR": 4,
     "trailAtrMult": 0,
-    "riskPerTradePct": 0.5,
+    "riskPerTradePct": 3.5,
     "maxConcurrent": 3,
-    "maxPositionCashPct": 0.25,
+    "maxPositionCashPct": 0.6,
     "maxDailyLossPct": 1,
     "cooldownHours": 0,
     "minAtrPct": 0.6,
     "stopLossPct": 3.5,
-    "maxBarsHold": 14
+    "maxBarsHold": 14,
+    "minNotional": 25
   },
   "historial": [
+    {
+      "fecha": "2026-12-23T08:30:00.000Z",
+      "manual": true,
+      "cambios": {
+        "riskPerTradePct": [
+          0.5,
+          3.5
+        ],
+        "minNotional": [
+          100,
+          25
+        ]
+      }
+    },
     {
       "fecha": "2026-12-19T08:01:49.921Z",
       "cambios": {

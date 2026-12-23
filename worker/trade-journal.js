@@ -108,6 +108,7 @@ export function diagnose(t) {
   }
   if (reason === 'BREAK_EVEN') notes.push('Subió 1R y volvió a la entrada: se protegió el capital');
   if (reason.startsWith('TRAILING_STOP')) notes.push('Salida por stop de seguimiento tras ir a favor');
+  if (reason === 'REINICIO') notes.push('Vendida para reiniciar la cartera, no por una señal');
   if (reason === 'TAKE_PROFIT') notes.push('Alcanzó el objetivo');
   if (reason.startsWith('MAX_BARS_HOLD')) notes.push(r !== null && r < 0 ? 'Se agotó el tiempo sin despegar y se cerró en pérdida' : 'Se agotó el tiempo máximo de permanencia');
   if (reason === 'SEÑAL_BAJISTA') notes.push(r !== null && r < 0 ? 'Ruptura bajista con la posición en pérdida: se vendió antes de tocar el stop' : 'Ruptura bajista: se vendió para no devolver lo ganado');

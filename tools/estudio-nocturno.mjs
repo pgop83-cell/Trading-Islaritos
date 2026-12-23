@@ -23,7 +23,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_PATH = path.join(ROOT, 'tools', 'data', 'estudio-velas.json');
 const OUT_DIR = path.join(ROOT, 'estudio');
 const SYMBOLS = [...new Set([...DEFAULT_WATCHLIST, 'SPY'])];
-const INITIAL_CAPITAL = 1000;
+const readJson = (...p) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8')); } catch { return null; } };
+// Capital con el que trabaja el bot (worker/reinicio.json). Los límites en euros se pensaron para 1000 € y se escalan.
+const INITIAL_CAPITAL = Number(readJson('worker', 'reinicio.json')?.capital || readJson('state.json')?.initialCapital || 1000);
+const scaleEur = (x) => Number((x * INITIAL_CAPITAL / 1000).toFixed(2));
 const SLIPPAGE_PCT = Number(process.env.ESTUDIO_SLIPPAGE_PCT || 0.05); // por lado (Alpaca no cobra comisión)
 const RANDOM_TRIALS = Number(process.env.ESTUDIO_TRIALS || 1500);
 const WINDOW = 39; // el worker pide 40 velas y descarta la que está en curso
@@ -598,7 +601,8 @@ const AUTO_SPACE = {
 const AUTO = {
   months: Number(process.env.AJUSTE_MESES || 6),
   maxChanges: 3, // como mucho 3 reglas cambiadas por noche: el bot se mueve poco a poco
-  minGainEur: 5, // la mejora en el tramo de comprobación tiene que ser de al menos 5 €
+  minGainEur: scaleEur(5), // mejora mínima en el tramo de comprobación: 5 € por cada 1000 € de capital
+  maxLongLossEur: scaleEur(30), // lo máximo que puede empeorar en los casi 3 años
   minCheckTrades: 10,
   rollbackLossPct: 3, // si en real se pierde más del 3% del capital desde el último cambio, se vuelve atrás
   rollbackMinTrades: 4
@@ -628,7 +632,8 @@ function realSince(iso) {
   return { trades: v.length, pnl: round(v.reduce((a, t) => a + Number(t.pnl || 0), 0)) };
 }
 
-function autoTune(fullSeries, fullTimeline, base) {
+function autoTune(fullSeries, fullTimeline, base, fijas = []) {
+  const tunable = AUTO_KEYS.filter((k) => !fijas.includes(k)); // las reglas fijadas a mano no se tocan
   const lastMs = Date.parse(fullTimeline.at(-1));
   const fromMs = lastMs - AUTO.months * 30.44 * DAY_MS;
   const series = trimSeries(fullSeries, fromMs);
@@ -640,7 +645,7 @@ function autoTune(fullSeries, fullTimeline, base) {
   const B = run(base);
   const changes = (P) => AUTO_KEYS.filter((k) => P[k] !== base[k]);
   const singles = [];
-  for (const k of AUTO_KEYS) for (const v of AUTO_SPACE[k]) if (v !== base[k]) singles.push([k, v]);
+  for (const k of tunable) for (const v of AUTO_SPACE[k]) if (v !== base[k]) singles.push([k, v]);
   for (const [k, v] of singles) run({ ...base, [k]: v });
   for (let a = 0; a < singles.length; a++) for (let b = a + 1; b < singles.length; b++) {
     if (singles[a][0] === singles[b][0]) continue;
@@ -650,7 +655,7 @@ function autoTune(fullSeries, fullTimeline, base) {
   for (let t = 0; t < 1500; t++) {
     const P = { ...base };
     const picked = new Set();
-    while (picked.size < 3) picked.add(AUTO_KEYS[Math.floor(rand() * AUTO_KEYS.length)]);
+    while (picked.size < 3) picked.add(tunable[Math.floor(rand() * tunable.length)]);
     for (const k of picked) P[k] = AUTO_SPACE[k][Math.floor(rand() * AUTO_SPACE[k].length)];
     run(P);
   }
@@ -667,7 +672,7 @@ function autoTune(fullSeries, fullTimeline, base) {
       && r.test.maxDD <= B.test.maxDD * 1.1 + 0.5;
     if (!okCheck) { rejected.comprobacion++; continue; }
     const long = simulate(fullSeries, r.P, fullTimeline, fullSplit).all; // que no sea un desastre en los 3 años
-    if (long.net < baseLong.net - 30 || long.maxDD > baseLong.maxDD * 1.15 + 1) { rejected.historico++; continue; }
+    if (long.net < baseLong.net - AUTO.maxLongLossEur || long.maxDD > baseLong.maxDD * 1.15 + 1) { rejected.historico++; continue; }
     chosen = r; longCheck = long; break;
   }
   return {
@@ -676,7 +681,7 @@ function autoTune(fullSeries, fullTimeline, base) {
   };
 }
 
-function autoReport(t, applied, rollback) {
+function autoReport(t, applied, rollback, fijas = []) {
   const md = ['## Ajuste automático de hoy (últimos 6 meses)'];
   md.push(`Se eligen reglas con lo ocurrido entre ${t.desde} y ${t.corte} y se comprueban con ${t.corte} a ${t.hasta}, que el buscador no ve. Se han probado ${t.probadas} combinaciones con como mucho ${AUTO.maxChanges} cambios cada una.`);
   if (rollback) md.push(`\n**Marcha atrás:** ${rollback}`);
@@ -692,7 +697,7 @@ function autoReport(t, applied, rollback) {
   md.push(line('Actual · 2 últimos meses', t.base.test));
   if (t.chosen) { md.push(line('Nueva · 4 meses para elegir', t.chosen.train)); md.push(line('Nueva · 2 últimos meses', t.chosen.test)); }
   if (t.chosen) md.push(`\nEn los casi 3 años de histórico: actual ${eur(t.baseLong.net)} (caída máx. ${t.baseLong.maxDD}%), nueva ${eur(t.longCheck.net)} (caída máx. ${t.longCheck.maxDD}%).`);
-  md.push(`\nFrenos del ajuste: máximo ${AUTO.maxChanges} reglas por noche, mejora mínima de ${AUTO.minGainEur} € en los 2 últimos meses sin que la caída máxima suba más de un 10%, no puede empeorar más de 30 € en los 3 años, riesgo por operación como mucho 1%, freno diario siempre puesto y marcha atrás automática si en real se pierde más del ${AUTO.rollbackLossPct}% desde el último cambio.`);
+  md.push(`\nFrenos del ajuste: máximo ${AUTO.maxChanges} reglas por noche, mejora mínima de ${AUTO.minGainEur} € en los 2 últimos meses sin que la caída máxima suba más de un 10%, no puede empeorar más de ${AUTO.maxLongLossEur} € en los 3 años, ${fijas.length ? `reglas fijadas a mano que no se tocan (${fijas.map((k) => LABELS[k] || k).join(', ')})` : 'riesgo por operación como mucho 1%'}, freno diario siempre puesto y marcha atrás automática si en real se pierde más del ${AUTO.rollbackLossPct}% desde el último cambio.`);
   return md.join('\n');
 }
 
@@ -705,7 +710,7 @@ function applyRules(t, file, extraNote) {
     activo: true, ajusteAutomatico: file?.ajusteAutomatico !== false, aplicadoEn: new Date().toISOString(),
     origen: `ajuste automático del ${new Date().toISOString().slice(0, 10)} (últimos ${AUTO.months} meses)${extraNote ? ' · ' + extraNote : ''}`,
     nota: 'Para volver a las reglas del perfil, poner "activo": false. Para que el estudio deje de cambiarlas solo, poner "ajusteAutomatico": false.',
-    reglas, anteriores: prev, historial: [entry, ...(file?.historial || [])].slice(0, 30)
+    ...(file?.fijas ? { fijas: file.fijas } : {}), reglas, anteriores: prev, historial: [entry, ...(file?.historial || [])].slice(0, 30)
   };
   fs.writeFileSync(RULES_PATH, JSON.stringify(out, null, 2) + '\n');
 }
@@ -733,17 +738,18 @@ async function main() {
 
   // Ajuste automático: marcha atrás si el último cambio va mal en real; si no, buscar una mejora pequeña y segura.
   const file = readRulesFile();
+  const fijas = Array.isArray(file?.fijas) ? file.fijas : [];
   const autoOn = args.includes('--aplicar') && (!synth || process.env.ESTUDIO_TEST_APLICAR === '1') && (!file || file.ajusteAutomatico !== false);
   let rollback = null, applied = false;
   const real = realSince(file?.aplicadoEn);
   if (autoOn && file?.anteriores && Object.keys(file.anteriores).length && real.trades >= AUTO.rollbackMinTrades
     && real.pnl <= -INITIAL_CAPITAL * (AUTO.rollbackLossPct / 100)) {
     rollback = `desde el último cambio (${file.aplicadoEn.slice(0, 10)}) el bot real lleva ${real.trades} operaciones con ${eur(real.pnl)}, así que se vuelve a las reglas anteriores.`;
-    fs.writeFileSync(RULES_PATH, JSON.stringify({ ...file, reglas: file.anteriores, anteriores: {}, aplicadoEn: new Date().toISOString(), origen: 'marcha atrás automática', historial: [{ fecha: new Date().toISOString(), marchaAtras: true, real }, ...(file.historial || [])].slice(0, 30) }, null, 2) + '\n');
+    fs.writeFileSync(RULES_PATH, JSON.stringify({ ...file, reglas: { ...file.anteriores, ...Object.fromEntries(fijas.map((k) => [k, file.reglas[k]])) }, anteriores: {}, aplicadoEn: new Date().toISOString(), origen: 'marcha atrás automática', historial: [{ fecha: new Date().toISOString(), marchaAtras: true, real }, ...(file.historial || [])].slice(0, 30) }, null, 2) + '\n');
   }
-  const tune = autoTune(series, timeline, rollback ? currentConfig() : base);
+  const tune = autoTune(series, timeline, rollback ? currentConfig() : base, fijas);
   if (autoOn && !rollback && tune.chosen) { applyRules(tune, file); applied = true; }
-  const md = mdFull.replace('\n## Resumen', '\n' + autoReport(tune, applied, rollback) + '\n\n## Estudio de casi 3 años (solo informativo)\n\n### Resumen');
+  const md = mdFull.replace('\n## Resumen', '\n' + autoReport(tune, applied, rollback, fijas) + '\n\n## Estudio de casi 3 años (solo informativo)\n\n### Resumen');
   json.ajusteAutomatico = { aplicado: applied, marchaAtras: rollback, desde: tune.desde, corte: tune.corte, cambios: tune.cambios.map((k) => ({ regla: k, de: tune.base.P[k], a: tune.chosen.P[k] })), actual: strip(tune.base), nueva: tune.chosen ? strip(tune.chosen) : null, realDesdeUltimoCambio: real };
 
   fs.mkdirSync(OUT_DIR, { recursive: true });

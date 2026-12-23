@@ -1,3 +1,13 @@
+# App de Android (APK)
+
+`android/` es una app mínima que abre la versión publicada en GitHub Pages. Lo que se fusiona en `main` aparece en la app sin reinstalarla; solo hace falta otro APK si cambia algo de `android/`. Requiere Android 10 o posterior.
+
+Para compilarla hacen falta el SDK de Android 35, Java 17+ y Gradle 8.9+. La clave de firma no está en este repositorio porque es público; hay que usar siempre la misma, o Android obligará a desinstalar antes de actualizar. Sube también `versionCode` en `android/app/build.gradle`.
+
+```
+ISLARITOS_KEYSTORE=/ruta/islaritos.jks ISLARITOS_KEYSTORE_PASSWORD=... gradle -p android assembleRelease
+```
+
 # Estudio nocturno de reglas (informe cada mañana)
 
 Cada noche (00:17 en España, nada más cerrar la bolsa) el workflow **Estudio nocturno de reglas** ejecuta `tools/estudio-nocturno.mjs`:

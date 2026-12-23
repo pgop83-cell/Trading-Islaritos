@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.islaritos.trading'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.islaritos.trading'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '3.5.1'
+    }
+    // La clave de firma no está en el repositorio (es público): se pasa por variables de entorno.
+    signingConfigs {
+        release {
+            if (System.getenv('ISLARITOS_KEYSTORE')) {
+                storeFile file(System.getenv('ISLARITOS_KEYSTORE'))
+                storePassword System.getenv('ISLARITOS_KEYSTORE_PASSWORD')
+                keyAlias 'islaritos'
+                keyPassword System.getenv('ISLARITOS_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -637,7 +637,10 @@ function autoTune(fullSeries, fullTimeline, base, fijas = []) {
   const lastMs = Date.parse(fullTimeline.at(-1));
   const fromMs = lastMs - AUTO.months * 30.44 * DAY_MS;
   const series = trimSeries(fullSeries, fromMs);
-  const timeline = fullTimeline.filter((t) => Date.parse(t) >= fromMs - 10 * DAY_MS);
+  // La línea de tiempo empieza en la primera vela recortada: si empezase después (p. ej. con un festivo en las
+  // 45 velas de calentamiento), el simulador no encontraría esa vela y no avanzaría nunca (0 operaciones).
+  const startMs = Math.min(...Object.values(series).filter((S) => S.ms.length).map((S) => S.ms[0]));
+  const timeline = fullTimeline.filter((t) => Date.parse(t) >= startMs);
   const splitMs = fromMs + (lastMs - fromMs) * (2 / 3); // 4 meses para elegir, los 2 últimos para comprobar
   const cache = new Map();
   const key = (P) => AUTO_KEYS.map((k) => P[k]).join('|');
@@ -664,6 +667,7 @@ function autoTune(fullSeries, fullTimeline, base, fijas = []) {
     .sort((a, b) => fitTrain(b.train) - fitTrain(a.train));
   const fullSplit = Date.parse(fullTimeline[Math.floor(fullTimeline.length * 0.75)]);
   const baseLong = simulate(fullSeries, base, fullTimeline, fullSplit).all;
+  if (B.all.trades === 0) throw new Error('El ajuste de 6 meses no ha simulado ninguna operación: revisar datos o recorte');
   let chosen = null, longCheck = null;
   const rejected = { comprobacion: 0, historico: 0 };
   for (const r of ranked.slice(0, 40)) {

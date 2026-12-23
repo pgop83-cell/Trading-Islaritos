@@ -22,6 +22,7 @@ export function plainExitReason(reason) {
   if (r.startsWith('TAKE_PROFIT')) return 'Alcanzó el precio objetivo de ganancia que se había marcado al comprar.';
   if (r.startsWith('MAX_BARS_HOLD')) return 'Pasó el tiempo máximo que mantenemos una acción esperando que suba, y como no despegaba se vendió para usar el dinero en otra oportunidad.';
   if (r.startsWith('SEÑAL_BAJISTA')) return 'El precio cayó por debajo de sus mínimos de las últimas horas, una señal de que la subida se había agotado, y se vendió antes de que bajara más.';
+  if (r.startsWith('REINICIO')) return 'Se vendió porque se ha reiniciado la cartera para empezar de cero con otro capital, no porque la acción fuera mal.';
   return `Se vendió por: ${r}.`;
 }
 

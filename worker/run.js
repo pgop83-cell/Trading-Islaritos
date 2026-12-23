@@ -120,6 +120,16 @@ function readStudyRules() {
   }
 }
 
+// Reinicio pedido en worker/reinicio.json: se hace una sola vez por "id" (state.reinicio guarda el último hecho).
+export function pendingReset(state, file = path.resolve('worker/reinicio.json')) {
+  try {
+    const r = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return r?.id && Number(r.capital) > 0 && state.reinicio?.id !== r.id ? r : null;
+  } catch {
+    return null;
+  }
+}
+
 function resolveRiskConfig(existingState = {}) {
   const savedRisk = { ...(existingState.riskConfig || {}), ...readStudyRules() };
   const rawProfile = String(process.env.RISK_PROFILE || savedRisk.profile || 'moderado').toLowerCase();
@@ -627,6 +637,8 @@ async function run() {
     }
   };
 
+  const reset = pendingReset(state);
+
   // --- Cierre de posiciones (antes no existía: las posiciones no se cerraban nunca) ---
   const evalBySymbol = Object.fromEntries(evaluations.map((e) => [e.symbol, e]));
   for (let i = positions.length - 1; i >= 0; i--) {
@@ -638,6 +650,7 @@ async function run() {
       if (pos.currentStopPrice !== undefined) appendLog('INFO', `[STOP_MOVE] ${pos.symbol}: stop ${pos.currentStopPrice} -> ${exit.stop} (máx ${Number(exit.highest).toFixed(2)})`);
       pos.currentStopPrice = exit.stop;
     }
+    if (reset && !exit.reason && ev.lastPrice > 0) Object.assign(exit, { reason: 'REINICIO', price: ev.lastPrice });
     if (!exit.reason) continue;
 
     const exitPrice = Number(exit.price);
@@ -672,13 +685,27 @@ async function run() {
     appendLog('INFO', `[TRADE_CLOSE] ${pos.symbol}: ${pos.qty} acc. @ ${exitPrice} · ${exit.reason} · PnL ${pnl >= 0 ? '+' : ''}${pnl} · caja ${availableCash}`, closed);
   }
 
+  // Reinicio: con todo vendido se empieza de cero con el capital nuevo. El diario y el historial se conservan.
+  // Si alguna posición no se pudo vender (sin precio), no se compra nada y se reintenta en el siguiente ciclo.
+  if (reset && positions.length === 0) {
+    state.reinicio = { id: reset.id, hechoEn: now.toISOString(), capital: Number(reset.capital), cajaAnterior: availableCash, capitalAnterior: Number(state.initialCapital || 1000) };
+    state.initialCapital = Number(reset.capital);
+    availableCash = Number(reset.capital);
+    state.lastEntryBarBySymbol = {};
+    state.journalSkipSeen = {};
+    actionsTaken.push(`Cartera reiniciada con ${availableCash} €`);
+    appendLog('INFO', `[REINICIO] Cartera reiniciada con ${availableCash} € (antes había ${state.reinicio.cajaAnterior} €)`, state.reinicio);
+  } else if (reset) {
+    appendLog('WARN', `[REINICIO] Pendiente: quedan ${positions.length} posición(es) sin vender; sin compras en este ciclo`);
+  }
+
   // --- Entradas: solo compras (cuenta de contado, sin cortos) y una posición por empresa ---
   const heldSymbols = new Set(positions.map((p) => p.symbol));
   const equity = Number((availableCash + positions.reduce((a, p) => a + p.qty * (evalBySymbol[p.symbol]?.lastPrice || p.entryPrice), 0)).toFixed(2));
 
   // Freno diario: si lo cerrado hoy (hora de NY) pierde más de maxDailyLossPct del capital, no se abre nada más hoy.
   const today = nyDate(now);
-  const todayPnl = ledger.trades.filter((t) => t.closedAt && nyDate(t.closedAt) === today).reduce((a, t) => a + Number(t.pnl || 0), 0);
+  const todayPnl = ledger.trades.filter((t) => t.closedAt && nyDate(t.closedAt) === today && !(t.closedAt <= state.reinicio?.hechoEn)).reduce((a, t) => a + Number(t.pnl || 0), 0);
   const dailyLimit = equity * (cfg.maxDailyLossPct / 100);
   const dailyStop = cfg.maxDailyLossPct > 0 && todayPnl <= -dailyLimit;
   if (dailyStop) appendLog('WARN', `[DAILY_LOSS_STOP] Pérdida cerrada hoy ${todayPnl.toFixed(2)} ≤ -${dailyLimit.toFixed(2)} (${cfg.maxDailyLossPct}% de ${equity}): sin nuevas entradas hasta mañana`);
@@ -711,7 +738,7 @@ async function run() {
   if (dailyStop) buySignals.forEach((e) => noteSkip(e, `FRENO_DIARIO: pérdida cerrada hoy ${todayPnl.toFixed(2)}`));
   if (marketDown && !dailyStop) buySignals.forEach((e) => noteSkip(e, `FILTRO_MERCADO: SPY ${spy.closedClose} bajo su EMA21 ${spy.ema21}`));
 
-  const actionable = (dailyStop || marketDown) ? [] : buySignals
+  const actionable = (dailyStop || marketDown || (reset && positions.length > 0)) ? [] : buySignals
     .filter((e) => {
       if (inCooldown(e.symbol)) {
         appendLog('INFO', `[COOLDOWN] ${e.symbol}: stop reciente, se espera ${cfg.cooldownHours} h`);

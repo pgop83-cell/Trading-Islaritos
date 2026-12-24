@@ -477,15 +477,15 @@
         }
       ],
       "changePct": 0.22,
-      "signal": "HOLD",
-      "score": 1.706,
-      "contextBias": -0.2,
-      "reason": "Ruptura alcista 4v (+0.17% vs máx 345.16 · incluye 1 vela(s) del día anterior) · Umbral 2.00 · Sesgo -0.20",
+      "signal": "BUY",
+      "score": 2.056,
+      "contextBias": 0.15,
+      "reason": "Ruptura alcista 4v (+0.17% vs máx 345.16 · incluye 1 vela(s) del día anterior) · Umbral 2.00 · Sesgo +0.15",
       "dataSource": "twelvedata",
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.1468,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "MSFT": {
       "symbol": "MSFT",
@@ -790,14 +790,14 @@
       ],
       "changePct": 0.62,
       "signal": "BUY",
-      "score": 2.622,
-      "contextBias": 0.22,
-      "reason": "Ruptura alcista 4v (+0.18% vs máx 465.98 · incluye 1 vela(s) del día anterior) · Umbral 2.00 · Sesgo +0.22",
+      "score": 2.552,
+      "contextBias": 0.15,
+      "reason": "Ruptura alcista 4v (+0.18% vs máx 465.98 · incluye 1 vela(s) del día anterior) · Umbral 2.00 · Sesgo +0.15",
       "dataSource": "twelvedata",
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 2.2623,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "NVDA": {
       "symbol": "NVDA",
@@ -1103,13 +1103,13 @@
       "changePct": -0.38,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": -0.13,
+      "contextBias": 0.02,
       "reason": "NO OPERAR · Dentro del rango 4v [139.30..143.57] · Perfil Moderado",
       "dataSource": "twelvedata",
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.6141,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "AMZN": {
       "symbol": "AMZN",
@@ -1421,7 +1421,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.1922,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "GOOGL": {
       "symbol": "GOOGL",
@@ -1727,13 +1727,13 @@
       "changePct": 0.13,
       "signal": "HOLD",
       "score": 0,
-      "contextBias": 0.22,
+      "contextBias": 0.29,
       "reason": "NO OPERAR · Dentro del rango 4v [288.58..293.32] · Perfil Moderado",
       "dataSource": "twelvedata",
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.4654,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "META": {
       "symbol": "META",
@@ -2045,7 +2045,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 4.9232,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "TSLA": {
       "symbol": "TSLA",
@@ -2357,7 +2357,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 2.9514,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "JPM": {
       "symbol": "JPM",
@@ -2669,7 +2669,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.0791,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "V": {
       "symbol": "V",
@@ -2981,7 +2981,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.7504,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "XOM": {
       "symbol": "XOM",
@@ -3293,7 +3293,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 0.6316,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "SPY": {
       "symbol": "SPY",
@@ -3605,7 +3605,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.91,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "QQQ": {
       "symbol": "QQQ",
@@ -3917,7 +3917,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 2.603,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "AMD": {
       "symbol": "AMD",
@@ -4229,7 +4229,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 5.9841,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "NFLX": {
       "symbol": "NFLX",
@@ -4541,7 +4541,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 0.4257,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "UNH": {
       "symbol": "UNH",
@@ -4853,7 +4853,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 2.2085,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "AVGO": {
       "symbol": "AVGO",
@@ -5165,7 +5165,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 3.1844,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "LLY": {
       "symbol": "LLY",
@@ -5477,7 +5477,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 6.1902,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "WMT": {
       "symbol": "WMT",
@@ -5789,7 +5789,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 0.5098,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "MA": {
       "symbol": "MA",
@@ -6101,7 +6101,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 2.6971,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "COST": {
       "symbol": "COST",
@@ -6413,7 +6413,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 3.2749,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "ORCL": {
       "symbol": "ORCL",
@@ -6725,7 +6725,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.0154,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "HD": {
       "symbol": "HD",
@@ -7037,7 +7037,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.3754,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "BAC": {
       "symbol": "BAC",
@@ -7349,7 +7349,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 0.1776,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "KO": {
       "symbol": "KO",
@@ -7661,7 +7661,7 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 0.3113,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     },
     "CRM": {
       "symbol": "CRM",
@@ -7973,22 +7973,22 @@
       "lastBarTs": "2026-12-24T17:30:00.000Z",
       "lastClosedBarTs": "2026-12-24T17:30:00.000Z",
       "atr": 1.0617,
-      "updatedAt": "2026-12-24T20:16:16.769Z"
+      "updatedAt": "2026-12-24T20:31:16.854Z"
     }
   },
   "contextBySymbol": {
     "AAPL": {
       "schema": 3,
       "symbol": "AAPL",
-      "bias": -0.2,
+      "bias": 0.15,
       "label": "NEUTRAL",
       "components": {
-        "news": -0.2,
+        "news": 0.15,
         "insiders": 0,
         "analysts": 0
       },
-      "summary": "Prensa -0.20 (0 alcistas / 1 de cautela de 21 titulares) · Insiders +0.00 (0 compran / 1 venden; 6 ventas programadas 10b5-1 no cuentan)",
-      "headlinesScanned": 21,
+      "summary": "Prensa +0.15 (1 alcistas / 0 de cautela de 22 titulares) · Insiders +0.00 (0 compran / 1 venden; 6 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 22,
       "sources": [
         "Yahoo Finance",
         "Google News",
@@ -7998,28 +7998,28 @@
       "evidence": [
         {
           "type": "NEWS",
-          "impact": -0.2,
-          "reason": "Titular de cautela (fuerte caída)",
-          "title": "Dow Jones Today: China Trade Truce Lifts Tech, but Chip Bill Could Sink Stocks",
-          "source": "24/7 Wall St.",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/dow-jones-today-china-trade-142538844.html",
-          "publishedAt": "2026-12-24T14:25:38.000Z"
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "MP Materials (MP): Buy, Hold, or Sell After the Recent Rally in Rare Earth Stocks?",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/mp-materials-mp-buy-hold-183200461.html",
+          "publishedAt": "2026-12-24T18:32:00.000Z"
         }
       ],
-      "updatedAt": "2026-12-24T17:31:15.080Z"
+      "updatedAt": "2026-12-24T20:31:16.912Z"
     },
     "MSFT": {
       "schema": 3,
       "symbol": "MSFT",
-      "bias": 0.22,
+      "bias": 0.15,
       "label": "NEUTRAL",
       "components": {
-        "news": 0.22,
+        "news": 0.15,
         "insiders": 0,
         "analysts": 0
       },
-      "summary": "Prensa +0.22 (2 alcistas / 0 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden)",
-      "headlinesScanned": 24,
+      "summary": "Prensa +0.15 (1 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 23,
       "sources": [
         "Yahoo Finance",
         "Google News",
@@ -8035,46 +8035,46 @@
           "source": "Trefis",
           "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQWl9WNlJEaXBsZTMwdjBvWUttRmlrSmV3TmZzWGtQa3ZGMHBBXzBqaWhuUzJqNm5rMHBqWGFTRC1nbzBrZ3MzaW1RWmJSNTBzelI4M1JHa0lVNUdKbXh2azl6VEhkRnhrQnl3MEZ2elBndTNnZzd6ZnAzYjA5SW9uQ2ZXZTRhYW9tU3Bjak53YzZmZ01oVjFsaWdpRHc0bUdxZGFsYlNER2NWTVlQcVVKLTV3Zw?oc=5",
           "publishedAt": "2026-12-24T08:53:59.000Z"
-        },
-        {
-          "type": "NEWS",
-          "impact": 0.07,
-          "reason": "Titular alcista (mejora de recomendación)",
-          "title": "Microsoft: A Strong Buy With A Particularly Attractive Risk-Reward Profile (Rating Upgrade)",
-          "source": "Seeking Alpha",
-          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQN3NyejRJMnZFWnBnWm1PdDd0dGRRN19TdTB6U1JlMHczVklmME1DcE93SUVaSm96MXJ3UUZhQm1SVDF5WjhRWVJsRmJ2eDRtMlJEMTFnZFdmTUZQeDUzRkQ5ckxEcnkyYWdsOW5IeTliTVRKRThzZFlQYndGU3h0QktvaVZJak1uVWFFSERlMUIzVEtGaHdmTGpJOVh3MDNWQlI1eDdIMHoweWFpWldkVmtFM0o?oc=5",
-          "publishedAt": "2026-12-18T15:26:08.000Z"
         }
       ],
-      "updatedAt": "2026-12-24T17:31:17.267Z"
+      "updatedAt": "2026-12-24T20:31:18.912Z"
     },
     "NVDA": {
       "schema": 3,
       "symbol": "NVDA",
-      "bias": -0.13,
+      "bias": 0.02,
       "label": "NEUTRAL",
       "components": {
-        "news": -0.13,
+        "news": 0.02,
         "insiders": 0,
         "analysts": 0
       },
-      "summary": "Prensa -0.13 (1 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 7 ventas programadas 10b5-1 no cuentan)",
+      "summary": "Prensa +0.02 (2 alcistas / 1 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 7 ventas programadas 10b5-1 no cuentan)",
       "headlinesScanned": 24,
       "sources": [
         "Yahoo Finance",
-        "SEC EDGAR",
-        "Google News"
+        "Google News",
+        "SEC EDGAR"
       ],
       "sourcesFailed": [],
       "evidence": [
         {
           "type": "NEWS",
           "impact": -0.2,
-          "reason": "Titular de cautela (investigación)",
-          "title": "Top Midday Stories: Singapore to Charge Firm in Nvidia Chip Probe; SpaceX Lifts Starlink Speed Cap in Ukraine",
-          "source": "MT Newswires",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/top-midday-stories-singapore-charge-165412742.html",
-          "publishedAt": "2026-12-24T16:54:12.000Z"
+          "reason": "Titular de cautela (fuerte caída)",
+          "title": "This Crypto Executive Just Warned That New AI Stock Listings Could Prolong the Crypto Market Slump. Here's What to Buy Now.",
+          "source": "Motley Fool",
+          "url": "https://finance.yahoo.com/markets/crypto/articles/crypto-executive-just-warned-ai-192003522.html",
+          "publishedAt": "2026-12-24T19:20:03.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.15,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "Forget NVIDIA? 3 Reasons Marvell Stock Could Soar in 2027",
+          "source": "Zacks",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/forget-nvidia-3-reasons-marvell-190000229.html",
+          "publishedAt": "2026-12-24T19:00:00.000Z"
         },
         {
           "type": "NEWS",
@@ -8086,7 +8086,7 @@
           "publishedAt": "2026-12-17T21:07:03.000Z"
         }
       ],
-      "updatedAt": "2026-12-24T17:31:19.692Z"
+      "updatedAt": "2026-12-24T20:31:21.359Z"
     },
     "AMZN": {
       "schema": 3,
@@ -8126,24 +8126,24 @@
           "publishedAt": "2026-12-18T03:00:00.000Z"
         }
       ],
-      "updatedAt": "2026-12-24T17:31:23.127Z"
+      "updatedAt": "2026-12-24T20:31:23.761Z"
     },
     "GOOGL": {
       "schema": 3,
       "symbol": "GOOGL",
-      "bias": 0.22,
+      "bias": 0.29,
       "label": "NEUTRAL",
       "components": {
-        "news": 0.22,
+        "news": 0.29,
         "insiders": 0,
         "analysts": 0
       },
-      "summary": "Prensa +0.22 (2 alcistas / 0 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden)",
-      "headlinesScanned": 25,
+      "summary": "Prensa +0.29 (3 alcistas / 0 de cautela de 23 titulares) · Insiders +0.00 (0 compran / 0 venden)",
+      "headlinesScanned": 23,
       "sources": [
         "Yahoo Finance",
-        "Google News",
-        "SEC EDGAR"
+        "SEC EDGAR",
+        "Google News"
       ],
       "sourcesFailed": [],
       "evidence": [
@@ -8151,10 +8151,10 @@
           "type": "NEWS",
           "impact": 0.15,
           "reason": "Titular alcista (fuerte subida)",
-          "title": "Dow jumps 400 points, Wall Street on track for winning week as investors bet on Santa rally",
-          "source": "NY Post",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/dow-jumps-400-points-wall-160424166.html",
-          "publishedAt": "2026-12-24T16:04:24.000Z"
+          "title": "Alphabet Stock Is Back Near GF Value After a 10.5% Four-Day Rally",
+          "source": "Yahoo Finance",
+          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQeGZTdXU2UWFlQkFKalN3ckp2X3pndkRUUWJTS3k4WXFadmlXTnFTZGc2QkFNeWZ2WEtZYjJGUHFYdVdabC1pZEVodzhva0RKRTFkT05Va1AzWlExeDFLdUpFc0Y5YXI0NXhSVFBnVFVMYnBCZF81QjNjQjg1M0NRbWJwemlMY2V3azdpcndLNlhuVkVIU1NZ?oc=5",
+          "publishedAt": "2026-12-23T17:58:02.000Z"
         },
         {
           "type": "NEWS",
@@ -8164,9 +8164,18 @@
           "source": "The Globe and Mail",
           "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPcmJGdHJLYnM0UmdwcjJrRFI1MFIySFZFSG85WmFyaGdWRGI2Q1p1ZGMtaC0yNlI3RHFjU2NFS29EYU10akpZTncxVDBLM3p4VUZyS2tpREZFUUN6MWttRXM0NTlsSkhZYnVpVEpBTEtvWGVXQWJkRDNEdk5wMGQ3WU1sQ2l2V2xzYi1hMTRxUGJ1ZDhoTWNoYW52N3llbjk0ZG1GdlNzbEVEY2tISkJrMWwtZkNmY1VfYmtuQkxOd1h0R01SUmlyMmpuRXhscHRPSEdhQnhiTFNsbU1nUThVeVFQVWJmbVFtOGJNVUl3?oc=5",
           "publishedAt": "2026-12-18T19:11:32.000Z"
+        },
+        {
+          "type": "NEWS",
+          "impact": 0.07,
+          "reason": "Titular alcista (fuerte subida)",
+          "title": "GOOGL Stock Jumps 3.8% as Gemini Helium Launch Boosts AI Optimism: Can GOOGL Reclaim $300?",
+          "source": "Coinpedia",
+          "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNYjNWV1pFNEw0VDI5LW4zY000eUpHVnZPaGIwT19EMC1RMDlyZDNmTWJ1S2xRYzlKX05mNm1HVk9WMTRUTDZvZ0FnZ2lPZEhCdndTTzdoTHRFUzJKYTNHTFZsNE5Sd0ctbjNCVFJ5UFpTSHBjNTM2aVpQNjI0LUtHLUExUTRYWklRS2lMNmFZemZSTzFlUFZBcVVVTXAwTVpBM0F5ZUpsaXFhejRRRFk0djZfZGhxRTVOd0pfb2JIOTlhdjNUQXfSAYICQVVfeXFMUFVyZ2VsNGhVUmpkUGJIdXBRbk9sNWlkcTJJdHRSVWt6eExRVTZsWTRBaVhJbzRrc2ZOdnVQeEZHUFNjcFV2bjU3LWo0UEZxVGpNNFE2aUhIV2pWYkxWMWNDM0w0N1Vkd0JZVDNRa1J4Rnk3R3o5T01Ub0h1elBRZXBqSFVfZUxBVFlfdXRjdzZURDUxSHRDR29lYUtObHBDNmFCNHkweC12RExFZlpTVjMtZTNwTDRrSzBPWTJxVzFXWFZydlVwSGZTTllKaEFZa2FXTUI5RmFWa015aC1wRlhXMzQ4VkdJQnRaQkptU0o5WHlQS2RiMmduS2l3cHhmUU1n?oc=5",
+          "publishedAt": "2026-12-19T07:47:00.000Z"
         }
       ],
-      "updatedAt": "2026-12-24T17:31:24.600Z"
+      "updatedAt": "2026-12-24T20:31:25.250Z"
     },
     "META": {
       "schema": 3,
@@ -8178,8 +8187,8 @@
         "insiders": 0,
         "analysts": 0
       },
-      "summary": "Prensa -0.18 (2 alcistas / 2 de cautela de 25 titulares) · Insiders +0.00 (0 compran / 0 venden; 25 ventas programadas 10b5-1 no cuentan)",
-      "headlinesScanned": 25,
+      "summary": "Prensa -0.18 (2 alcistas / 2 de cautela de 24 titulares) · Insiders +0.00 (0 compran / 0 venden; 25 ventas programadas 10b5-1 no cuentan)",
+      "headlinesScanned": 24,
       "sources": [
         "Yahoo Finance",
         "Google News",
@@ -8209,10 +8218,10 @@
           "type": "NEWS",
           "impact": 0.15,
           "reason": "Titular alcista (fuerte subida)",
-          "title": "Dow jumps 400 points, Wall Street on track for winning week as investors bet on Santa rally",
-          "source": "NY Post",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/dow-jumps-400-points-wall-160424166.html",
-          "publishedAt": "2026-12-24T16:04:24.000Z"
+          "title": "Meta Stock Continues to Climb Despite Dutch Smart Glasses Ruling",
+          "source": "Benzinga",
+          "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNZWJJTEUya3VCSnl1SE9XMVEtaHZIUGZqcHBNUkdjRjRPMVhKem5WdGo4RzdqNzRPU1FsbUdkQVA0SzJ4d29GM0g3dGFpT3hjeVhDZDV4NmZxLURKVzc0U09EZTdRa3Y4NUhFWk5GczBUeFFMd0ZCU3k1Z2U4RDhpTTZ4aHduOGtteXFPYmd5ZVhNNFllZVU4aVZSWmtNekFVdnBkeVF2dGQyUF9jZFZ5d0ZRM19PU3lSSGtMYjFNTC1PeGM?oc=5",
+          "publishedAt": "2026-12-24T17:19:20.000Z"
         },
         {
           "type": "NEWS",
@@ -8224,7 +8233,7 @@
           "publishedAt": "2026-12-21T10:54:00.000Z"
         }
       ],
-      "updatedAt": "2026-12-24T17:31:27.072Z"
+      "updatedAt": "2026-12-24T20:31:28.689Z"
     },
     "TSLA": {
       "schema": 3,
@@ -8951,11 +8960,11 @@
     }
   },
   "narrativeContext": {
-    "text": "¡Hola! Con tu perfil moderado, hoy estamos manteniendo una postura muy prudente mientras el mercado de EE. UU. sigue su curso. \n\nTenemos dos posiciones abiertas y una pequeña cantidad de dinero libre lista para cuando surja la oportunidad perfecta. Aunque gigantes como Microsoft y Mastercard muestran muy buenas señales de compra, la gran mayoría de las empresas aún no nos dan la confianza necesaria para actuar. \n\nNo te preocupes, seguimos vigilando de cerca cada movimiento para proteger tu dinero y entrar solo cuando sea el momento adecuado.",
+    "text": "¡Hola! El mercado de Estados Unidos acaba de abrir y todo marcha con calma en tu cartera moderada. \n\nTenemos dos posiciones abiertas protegiendo tu dinero y un pequeño saldo libre listo para cuando surjan oportunidades. Tres grandes empresas muestran señales muy positivas, pero preferimos esperar a que el momento sea perfecto antes de comprar. ¡Tu estrategia está funcionando con paciencia y control del riesgo!",
     "source": "gemini-2.5-flash",
-    "updatedAt": "2026-12-24T20:19:39.323Z"
+    "updatedAt": "2026-12-24T20:34:48.926Z"
   },
-  "updatedAt": "2026-12-24T20:16:16.769Z",
+  "updatedAt": "2026-12-24T20:31:16.854Z",
   "watchlistVersion": 2,
   "lastEntryBarBySymbol": {
     "NFLX": "2026-12-23T14:30:00.000Z",

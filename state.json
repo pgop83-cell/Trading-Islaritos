@@ -53,23 +53,15 @@
     "AAPL": {
       "symbol": "AAPL",
       "name": "Apple Inc.",
-      "price": 339.81,
-      "open": 339.26501,
-      "high": 340.59,
-      "low": 339.019989,
-      "volume": 4814793,
-      "tramoMin": 338.12,
-      "tramoMax": 344.18,
-      "ema21": 341.53,
+      "price": 337.4,
+      "open": 340.17,
+      "high": 340.19,
+      "low": 337.08,
+      "volume": 62515,
+      "tramoMin": 337.08,
+      "tramoMax": 344,
+      "ema21": 341.21,
       "recentCandles": [
-        {
-          "ts": "2026-12-22T17:30:00.000Z",
-          "open": 340.85999,
-          "high": 341.88,
-          "low": 340.72,
-          "close": 341.82001,
-          "volume": 4136833
-        },
         {
           "ts": "2026-12-22T18:30:00.000Z",
           "open": 341.81,
@@ -349,39 +341,39 @@
           "low": 339.019989,
           "close": 339.81,
           "volume": 4814793
+        },
+        {
+          "ts": "2026-12-31T14:30:00.000Z",
+          "open": 340.17,
+          "high": 340.19,
+          "low": 337.08,
+          "close": 337.4,
+          "volume": 62515
         }
       ],
-      "changePct": 0.16,
+      "changePct": -0.71,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.05,
       "reason": "NO OPERAR · Dentro del rango 4v [338.12..340.36] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-30T20:30:00.000Z",
+      "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.4189,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "MSFT": {
       "symbol": "MSFT",
       "name": "Microsoft Corp.",
-      "price": 461.76001,
-      "open": 459.98001,
-      "high": 463.97,
-      "low": 459.76999,
-      "volume": 2152812,
+      "price": 458.95,
+      "open": 461.4,
+      "high": 462.465,
+      "low": 458.49,
+      "volume": 15649,
       "tramoMin": 457.77,
       "tramoMax": 467.22,
-      "ema21": 461.62,
+      "ema21": 461.44,
       "recentCandles": [
-        {
-          "ts": "2026-12-22T17:30:00.000Z",
-          "open": 456.089996,
-          "high": 458.23401,
-          "low": 455.80011,
-          "close": 458.13,
-          "volume": 970590
-        },
         {
           "ts": "2026-12-22T18:30:00.000Z",
           "open": 458.14001,
@@ -661,39 +653,39 @@
           "low": 459.76999,
           "close": 461.76001,
           "volume": 2152812
+        },
+        {
+          "ts": "2026-12-31T14:30:00.000Z",
+          "open": 461.4,
+          "high": 462.465,
+          "low": 458.49,
+          "close": 458.95,
+          "volume": 15649
         }
       ],
-      "changePct": 0.38,
+      "changePct": -0.61,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.1,
       "reason": "NO OPERAR · Dentro del rango 4v [457.77..463.65] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-30T20:30:00.000Z",
+      "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 2.7942,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "NVDA": {
       "symbol": "NVDA",
       "name": "NVIDIA Corp.",
-      "price": 136.575,
-      "open": 136.27,
-      "high": 136.99001,
-      "low": 136.17,
-      "volume": 137992800,
-      "tramoMin": 135.24,
-      "tramoMax": 141.16,
-      "ema21": 138.49,
+      "price": 135.77,
+      "open": 135.45,
+      "high": 136.61,
+      "low": 135.22,
+      "volume": 207877,
+      "tramoMin": 135.22,
+      "tramoMax": 140.59,
+      "ema21": 138.12,
       "recentCandles": [
-        {
-          "ts": "2026-12-22T17:30:00.000Z",
-          "open": 134.12,
-          "high": 135.089493,
-          "low": 134.1,
-          "close": 135.059998,
-          "volume": 13227362
-        },
         {
           "ts": "2026-12-22T18:30:00.000Z",
           "open": 135.050003,
@@ -973,39 +965,39 @@
           "low": 136.17,
           "close": 136.575,
           "volume": 137992800
+        },
+        {
+          "ts": "2026-12-31T14:30:00.000Z",
+          "open": 135.45,
+          "high": 136.61,
+          "low": 135.22,
+          "close": 135.77,
+          "volume": 207877
         }
       ],
-      "changePct": 0.22,
+      "changePct": -0.59,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.2,
       "reason": "NO OPERAR · Dentro del rango 4v [135.24..137.34] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-30T20:30:00.000Z",
+      "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.2075,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "AMZN": {
       "symbol": "AMZN",
       "name": "Amazon.com Inc.",
-      "price": 271.70001,
-      "open": 271.41,
-      "high": 272.35001,
-      "low": 271.23499,
-      "volume": 3361313,
-      "tramoMin": 269.94,
+      "price": 268.93,
+      "open": 271.655,
+      "high": 271.795,
+      "low": 268.68,
+      "volume": 53380,
+      "tramoMin": 268.68,
       "tramoMax": 275.43,
-      "ema21": 272.61,
+      "ema21": 272.33,
       "recentCandles": [
-        {
-          "ts": "2026-12-22T17:30:00.000Z",
-          "open": 270.51001,
-          "high": 271.69,
-          "low": 270.20001,
-          "close": 271.64001,
-          "volume": 2026019
-        },
         {
           "ts": "2026-12-22T18:30:00.000Z",
           "open": 271.62,
@@ -1285,30 +1277,38 @@
           "low": 271.23499,
           "close": 271.70001,
           "volume": 3361313
+        },
+        {
+          "ts": "2026-12-31T14:30:00.000Z",
+          "open": 271.655,
+          "high": 271.795,
+          "low": 268.68,
+          "close": 268.93,
+          "volume": 53380
         }
       ],
-      "changePct": 0.11,
+      "changePct": -1.02,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.15,
       "reason": "NO OPERAR · Dentro del rango 4v [269.94..273.42] · Perfil Moderado",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-30T20:30:00.000Z",
+      "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.2571,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "GOOGL": {
       "symbol": "GOOGL",
       "name": "Alphabet Inc.",
-      "price": 281.23,
+      "price": 280.67,
       "open": 280.455,
-      "high": 281.825,
+      "high": 281.865,
       "low": 280.455,
-      "volume": 4523,
+      "volume": 26689,
       "tramoMin": 279.84,
       "tramoMax": 286.79,
-      "ema21": 284.57,
+      "ema21": 284.52,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -1593,13 +1593,13 @@
         {
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 280.455,
-          "high": 281.825,
+          "high": 281.865,
           "low": 280.455,
-          "close": 281.23,
-          "volume": 4523
+          "close": 280.67,
+          "volume": 26689
         }
       ],
-      "changePct": -0.21,
+      "changePct": -0.41,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.4,
@@ -1608,19 +1608,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.71,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "META": {
       "symbol": "META",
       "name": "Meta Platforms",
-      "price": 702.83,
+      "price": 698.41,
       "open": 703.26,
       "high": 704.84,
-      "low": 702.83,
-      "volume": 3514,
-      "tramoMin": 699.2,
+      "low": 696.17,
+      "volume": 39055,
+      "tramoMin": 696.17,
       "tramoMax": 725.19,
-      "ema21": 715.18,
+      "ema21": 714.78,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -1906,12 +1906,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 703.26,
           "high": 704.84,
-          "low": 702.83,
-          "close": 702.83,
-          "volume": 3514
+          "low": 696.17,
+          "close": 698.41,
+          "volume": 39055
         }
       ],
-      "changePct": -0.28,
+      "changePct": -0.91,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.03,
@@ -1920,28 +1920,20 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 4.1232,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "TSLA": {
       "symbol": "TSLA",
       "name": "Tesla Inc.",
-      "price": 387.41,
-      "open": 385.79001,
-      "high": 388.35001,
-      "low": 385.64001,
-      "volume": 2237479,
+      "price": 384.905,
+      "open": 387.26,
+      "high": 391.6,
+      "low": 384.57,
+      "volume": 28749,
       "tramoMin": 382.33,
-      "tramoMax": 390.5,
-      "ema21": 385.86,
+      "tramoMax": 391.6,
+      "ema21": 385.77,
       "recentCandles": [
-        {
-          "ts": "2026-12-22T17:30:00.000Z",
-          "open": 388.26999,
-          "high": 391.10001,
-          "low": 388.20999,
-          "close": 391.01001,
-          "volume": 1129479
-        },
         {
           "ts": "2026-12-22T18:30:00.000Z",
           "open": 390.97501,
@@ -2221,30 +2213,38 @@
           "low": 385.64001,
           "close": 387.41,
           "volume": 2237479
+        },
+        {
+          "ts": "2026-12-31T14:30:00.000Z",
+          "open": 387.26,
+          "high": 391.6,
+          "low": 384.57,
+          "close": 384.905,
+          "volume": 28749
         }
       ],
-      "changePct": 0.42,
+      "changePct": -0.65,
       "signal": "BUY",
       "score": 2.652,
       "contextBias": -0.2,
       "reason": "Ruptura alcista 4v (+0.24% vs máx 386.47) · Umbral 2.00 · Sesgo -0.20",
       "dataSource": "twelvedata",
-      "lastBarTs": "2026-12-30T20:30:00.000Z",
+      "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 2.7532,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "JPM": {
       "symbol": "JPM",
       "name": "JPMorgan Chase",
-      "price": 307.32,
+      "price": 306.42,
       "open": 307.36,
       "high": 307.515,
-      "low": 306.99,
-      "volume": 608,
-      "tramoMin": 306.99,
+      "low": 306.06,
+      "volume": 3021,
+      "tramoMin": 306.06,
       "tramoMax": 311.56,
-      "ema21": 309.45,
+      "ema21": 309.36,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -2530,12 +2530,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 307.36,
           "high": 307.515,
-          "low": 306.99,
-          "close": 307.32,
-          "volume": 608
+          "low": 306.06,
+          "close": 306.42,
+          "volume": 3021
         }
       ],
-      "changePct": -0.28,
+      "changePct": -0.57,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.05,
@@ -2544,19 +2544,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 0.8911,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "V": {
       "symbol": "V",
       "name": "Visa Inc.",
-      "price": 440.86,
+      "price": 439.81,
       "open": 441.86,
       "high": 441.86,
-      "low": 440.86,
-      "volume": 1331,
-      "tramoMin": 440.86,
+      "low": 439.12,
+      "volume": 6488,
+      "tramoMin": 439.12,
       "tramoMax": 448.63,
-      "ema21": 444.56,
+      "ema21": 444.47,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -2842,12 +2842,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 441.86,
           "high": 441.86,
-          "low": 440.86,
-          "close": 440.86,
-          "volume": 1331
+          "low": 439.12,
+          "close": 439.81,
+          "volume": 6488
         }
       ],
-      "changePct": -0.45,
+      "changePct": -0.68,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.15,
@@ -2856,19 +2856,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.1729,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "XOM": {
       "symbol": "XOM",
       "name": "Exxon Mobil",
-      "price": 162.61,
+      "price": 162.28,
       "open": 163.425,
       "high": 163.425,
-      "low": 162.6,
-      "volume": 3462,
+      "low": 162.09,
+      "volume": 30591,
       "tramoMin": 161.32,
       "tramoMax": 163.43,
-      "ema21": 161.8,
+      "ema21": 161.77,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -3154,12 +3154,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 163.425,
           "high": 163.425,
-          "low": 162.6,
-          "close": 162.61,
-          "volume": 3462
+          "low": 162.09,
+          "close": 162.28,
+          "volume": 30591
         }
       ],
-      "changePct": 0.52,
+      "changePct": 0.32,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.05,
@@ -3168,19 +3168,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 0.6043,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "SPY": {
       "symbol": "SPY",
       "name": "S&P 500 ETF",
-      "price": 727.745,
+      "price": 725.07,
       "open": 728.285,
       "high": 729.16,
-      "low": 727.7,
-      "volume": 12114,
-      "tramoMin": 726.93,
+      "low": 724.96,
+      "volume": 67672,
+      "tramoMin": 724.96,
       "tramoMax": 736.98,
-      "ema21": 732.62,
+      "ema21": 732.37,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -3466,12 +3466,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 728.285,
           "high": 729.16,
-          "low": 727.7,
-          "close": 727.745,
-          "volume": 12114
+          "low": 724.96,
+          "close": 725.07,
+          "volume": 67672
         }
       ],
-      "changePct": -0.26,
+      "changePct": -0.62,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.07,
@@ -3480,19 +3480,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.771,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "QQQ": {
       "symbol": "QQQ",
       "name": "Nasdaq 100 ETF",
-      "price": 668.02,
+      "price": 665.125,
       "open": 668.3,
       "high": 669.31,
-      "low": 668,
-      "volume": 6101,
-      "tramoMin": 665.42,
+      "low": 664.07,
+      "volume": 29110,
+      "tramoMin": 664.07,
       "tramoMax": 677.92,
-      "ema21": 672.35,
+      "ema21": 672.09,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -3778,12 +3778,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 668.3,
           "high": 669.31,
-          "low": 668,
-          "close": 668.02,
-          "volume": 6101
+          "low": 664.07,
+          "close": 665.125,
+          "volume": 29110
         }
       ],
-      "changePct": -0.23,
+      "changePct": -0.66,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.05,
@@ -3792,19 +3792,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 2.571,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "AMD": {
       "symbol": "AMD",
       "name": "AMD Inc.",
-      "price": 471.535,
+      "price": 467.18,
       "open": 469.39,
-      "high": 472.06,
-      "low": 468.4,
-      "volume": 8072,
-      "tramoMin": 468.4,
+      "high": 473.76,
+      "low": 465.22,
+      "volume": 24338,
+      "tramoMin": 465.22,
       "tramoMax": 487.99,
-      "ema21": 475.69,
+      "ema21": 475.29,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -4089,13 +4089,13 @@
         {
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 469.39,
-          "high": 472.06,
-          "low": 468.4,
-          "close": 471.535,
-          "volume": 8072
+          "high": 473.76,
+          "low": 465.22,
+          "close": 467.18,
+          "volume": 24338
         }
       ],
-      "changePct": -0.21,
+      "changePct": -1.13,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.2,
@@ -4104,19 +4104,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 5.0456,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "NFLX": {
       "symbol": "NFLX",
       "name": "Netflix Inc.",
-      "price": 62.1,
+      "price": 61.87,
       "open": 62.02,
-      "high": 62.17,
-      "low": 61.94,
-      "volume": 8687,
-      "tramoMin": 61.94,
+      "high": 62.19,
+      "low": 61.84,
+      "volume": 41902,
+      "tramoMin": 61.84,
       "tramoMax": 63.66,
-      "ema21": 63.15,
+      "ema21": 63.13,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -4401,13 +4401,13 @@
         {
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 62.02,
-          "high": 62.17,
-          "low": 61.94,
-          "close": 62.1,
-          "volume": 8687
+          "high": 62.19,
+          "low": 61.84,
+          "close": 61.87,
+          "volume": 41902
         }
       ],
-      "changePct": -0.19,
+      "changePct": -0.56,
       "signal": "HOLD",
       "score": 1.636,
       "contextBias": -0.5,
@@ -4416,19 +4416,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 0.3973,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "UNH": {
       "symbol": "UNH",
       "name": "UnitedHealth",
-      "price": 349.19,
+      "price": 349.95,
       "open": 348.54,
-      "high": 349.37,
+      "high": 350.84,
       "low": 348.38,
-      "volume": 3683,
+      "volume": 14799,
       "tramoMin": 348.38,
       "tramoMax": 355.22,
-      "ema21": 351.29,
+      "ema21": 351.36,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -4713,13 +4713,13 @@
         {
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 348.54,
-          "high": 349.37,
+          "high": 350.84,
           "low": 348.38,
-          "close": 349.19,
-          "volume": 3683
+          "close": 349.95,
+          "volume": 14799
         }
       ],
-      "changePct": -0.09,
+      "changePct": 0.13,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.15,
@@ -4728,19 +4728,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.3197,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "AVGO": {
       "symbol": "AVGO",
       "name": "Broadcom Inc.",
-      "price": 390.7,
+      "price": 389.47,
       "open": 391.025,
       "high": 391.21,
-      "low": 389.345,
-      "volume": 10573,
-      "tramoMin": 389.35,
+      "low": 388.35,
+      "volume": 31601,
+      "tramoMin": 388.35,
       "tramoMax": 402.04,
-      "ema21": 395.93,
+      "ema21": 395.82,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -5026,12 +5026,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 391.025,
           "high": 391.21,
-          "low": 389.345,
-          "close": 390.7,
-          "volume": 10573
+          "low": 388.35,
+          "close": 389.47,
+          "volume": 31601
         }
       ],
-      "changePct": -0.69,
+      "changePct": -1,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.25,
@@ -5040,19 +5040,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 2.9667,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "LLY": {
       "symbol": "LLY",
       "name": "Eli Lilly",
-      "price": 1339.515,
+      "price": 1340.21,
       "open": 1336.81,
-      "high": 1339.515,
+      "high": 1345.01,
       "low": 1336.08,
-      "volume": 601,
+      "volume": 2286,
       "tramoMin": 1336.08,
       "tramoMax": 1361.86,
-      "ema21": 1343.16,
+      "ema21": 1343.22,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -5337,13 +5337,13 @@
         {
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 1336.81,
-          "high": 1339.515,
+          "high": 1345.01,
           "low": 1336.08,
-          "close": 1339.515,
-          "volume": 601
+          "close": 1340.21,
+          "volume": 2286
         }
       ],
-      "changePct": -0.03,
+      "changePct": 0.02,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.15,
@@ -5352,16 +5352,16 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 5.9365,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "WMT": {
       "symbol": "WMT",
       "name": "Walmart Inc.",
-      "price": 123.28,
+      "price": 123.205,
       "open": 123.48,
       "high": 123.6,
-      "low": 123.16,
-      "volume": 5033,
+      "low": 123.03,
+      "volume": 32045,
       "tramoMin": 122.95,
       "tramoMax": 124.64,
       "ema21": 123.74,
@@ -5650,12 +5650,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 123.48,
           "high": 123.6,
-          "low": 123.16,
-          "close": 123.28,
-          "volume": 5033
+          "low": 123.03,
+          "close": 123.205,
+          "volume": 32045
         }
       ],
-      "changePct": 0.02,
+      "changePct": -0.04,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.2,
@@ -5664,19 +5664,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 0.4306,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "MA": {
       "symbol": "MA",
       "name": "Mastercard",
-      "price": 673.49,
+      "price": 672.11,
       "open": 676.415,
       "high": 676.415,
-      "low": 673.49,
-      "volume": 46,
-      "tramoMin": 673.49,
+      "low": 671.49,
+      "volume": 5918,
+      "tramoMin": 671.49,
       "tramoMax": 685.05,
-      "ema21": 679.22,
+      "ema21": 679.09,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -5962,12 +5962,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 676.415,
           "high": 676.415,
-          "low": 673.49,
-          "close": 673.49,
-          "volume": 46
+          "low": 671.49,
+          "close": 672.11,
+          "volume": 5918
         }
       ],
-      "changePct": -0.39,
+      "changePct": -0.59,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.15,
@@ -5976,19 +5976,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.8686,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "COST": {
       "symbol": "COST",
       "name": "Costco Wholesale",
-      "price": 1052.8,
+      "price": 1052.95,
       "open": 1055.21,
       "high": 1055.21,
-      "low": 1052.25,
-      "volume": 90,
+      "low": 1051.7,
+      "volume": 389,
       "tramoMin": 1049.2,
       "tramoMax": 1057.49,
-      "ema21": 1052.23,
+      "ema21": 1052.25,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -6274,12 +6274,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 1055.21,
           "high": 1055.21,
-          "low": 1052.25,
-          "close": 1052.8,
-          "volume": 90
+          "low": 1051.7,
+          "close": 1052.95,
+          "volume": 389
         }
       ],
-      "changePct": -0.06,
+      "changePct": -0.05,
       "signal": "HOLD",
       "score": 0.65,
       "contextBias": -0.45,
@@ -6288,19 +6288,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 2.8042,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "ORCL": {
       "symbol": "ORCL",
       "name": "Oracle Corp.",
-      "price": 113.2,
+      "price": 111.965,
       "open": 112.78,
       "high": 113.75,
-      "low": 112.78,
-      "volume": 15515,
-      "tramoMin": 111.98,
+      "low": 111.74,
+      "volume": 25462,
+      "tramoMin": 111.74,
       "tramoMax": 117.1,
-      "ema21": 114.99,
+      "ema21": 114.88,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -6586,12 +6586,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 112.78,
           "high": 113.75,
-          "low": 112.78,
-          "close": 113.2,
-          "volume": 15515
+          "low": 111.74,
+          "close": 111.965,
+          "volume": 25462
         }
       ],
-      "changePct": -0.17,
+      "changePct": -1.26,
       "signal": "HOLD",
       "score": 0,
       "contextBias": -0.6,
@@ -6600,19 +6600,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.1602,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "HD": {
       "symbol": "HD",
       "name": "Home Depot",
-      "price": 320.76,
+      "price": 318.36,
       "open": 321.96,
       "high": 322.18,
-      "low": 320.45,
-      "volume": 211,
-      "tramoMin": 320.45,
+      "low": 317.245,
+      "volume": 9224,
+      "tramoMin": 317.25,
       "tramoMax": 330.63,
-      "ema21": 327.48,
+      "ema21": 327.26,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -6898,12 +6898,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 321.96,
           "high": 322.18,
-          "low": 320.45,
-          "close": 320.76,
-          "volume": 211
+          "low": 317.245,
+          "close": 318.36,
+          "volume": 9224
         }
       ],
-      "changePct": -1.11,
+      "changePct": -1.85,
       "signal": "HOLD",
       "score": 1.499,
       "contextBias": -0.1,
@@ -6912,19 +6912,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.4045,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "BAC": {
       "symbol": "BAC",
       "name": "Bank of America",
-      "price": 46.61,
+      "price": 46.48,
       "open": 46.55,
       "high": 46.66,
-      "low": 46.51,
-      "volume": 17720,
-      "tramoMin": 46.51,
+      "low": 46.38,
+      "volume": 90543,
+      "tramoMin": 46.38,
       "tramoMax": 47.28,
-      "ema21": 46.91,
+      "ema21": 46.9,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -7210,12 +7210,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 46.55,
           "high": 46.66,
-          "low": 46.51,
-          "close": 46.61,
-          "volume": 17720
+          "low": 46.38,
+          "close": 46.48,
+          "volume": 90543
         }
       ],
-      "changePct": -0.06,
+      "changePct": -0.34,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.1,
@@ -7224,19 +7224,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 0.1431,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "KO": {
       "symbol": "KO",
       "name": "Coca-Cola Co.",
-      "price": 93.96,
+      "price": 93.765,
       "open": 94.07,
       "high": 94.07,
-      "low": 93.85,
-      "volume": 5922,
-      "tramoMin": 93.85,
+      "low": 93.72,
+      "volume": 32757,
+      "tramoMin": 93.72,
       "tramoMax": 94.88,
-      "ema21": 94.29,
+      "ema21": 94.27,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -7522,12 +7522,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 94.07,
           "high": 94.07,
-          "low": 93.85,
-          "close": 93.96,
-          "volume": 5922
+          "low": 93.72,
+          "close": 93.765,
+          "volume": 32757
         }
       ],
-      "changePct": -0.12,
+      "changePct": -0.32,
       "signal": "HOLD",
       "score": 1.09,
       "contextBias": 0,
@@ -7536,19 +7536,19 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 0.2987,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     },
     "CRM": {
       "symbol": "CRM",
       "name": "Salesforce Inc.",
-      "price": 152.52,
+      "price": 152.795,
       "open": 152.9,
       "high": 152.96,
-      "low": 152.46,
-      "volume": 1949,
-      "tramoMin": 152.46,
+      "low": 152.15,
+      "volume": 6501,
+      "tramoMin": 152.15,
       "tramoMax": 158.7,
-      "ema21": 154.56,
+      "ema21": 154.58,
       "recentCandles": [
         {
           "ts": "2026-12-22T18:30:00.000Z",
@@ -7834,12 +7834,12 @@
           "ts": "2026-12-31T14:30:00.000Z",
           "open": 152.9,
           "high": 152.96,
-          "low": 152.46,
-          "close": 152.52,
-          "volume": 1949
+          "low": 152.15,
+          "close": 152.795,
+          "volume": 6501
         }
       ],
-      "changePct": -0.27,
+      "changePct": -0.09,
       "signal": "HOLD",
       "score": 0,
       "contextBias": 0.1,
@@ -7848,7 +7848,7 @@
       "lastBarTs": "2026-12-31T14:30:00.000Z",
       "lastClosedBarTs": "2026-12-30T20:30:00.000Z",
       "atr": 1.219,
-      "updatedAt": "2026-12-31T14:31:17.383Z"
+      "updatedAt": "2026-12-31T14:46:17.153Z"
     }
   },
   "contextBySymbol": {
@@ -8884,11 +8884,11 @@
     }
   },
   "narrativeContext": {
-    "text": "¡Hola! Hoy el mercado estadounidense acaba de abrir y, por ahora, estamos manteniendo la calma sin ninguna operación abierta. \n\nDe las 25 empresas que vigilamos, casi todas siguen sin darnos una señal clara para entrar, aunque Tesla muestra un pequeño movimiento que estamos siguiendo de cerca. \n\nPor seguridad, seguimos protegiendo tu dinero y tenemos casi 300 euros libres listos y esperando la oportunidad perfecta para actuar.",
+    "text": "¡Hola! Te cuento cómo está la cartera moderada ahora que la bolsa de Estados Unidos acaba de abrir. Por ahora no hemos comprado nada y estamos esperando pacientemente a que el mercado nos dé una oportunidad clara. De las 25 empresas que vigilamos, casi todas están quietas, aunque Tesla nos llama un poco la atención pero sin prisa por entrar. Tenemos casi 300 euros libres listos para actuar en cuanto veamos el momento ideal.",
     "source": "gemini-2.5-flash",
-    "updatedAt": "2026-12-31T14:35:11.883Z"
+    "updatedAt": "2026-12-31T14:49:36.904Z"
   },
-  "updatedAt": "2026-12-31T14:31:17.383Z",
+  "updatedAt": "2026-12-31T14:46:17.153Z",
   "watchlistVersion": 2,
   "lastEntryBarBySymbol": {
     "NFLX": "2026-12-23T14:30:00.000Z",

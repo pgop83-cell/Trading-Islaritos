@@ -1,9 +1,9 @@
-# Estudio nocturno de reglas · 2027-01-01 04:52 (hora de España)
+# Estudio nocturno de reglas · 2027-01-02 04:33 (hora de España)
 
-Histórico simulado: velas de 1 hora de 25 valores entre 2024-02-05 y 2026-12-31 (730 sesiones), capital inicial 300 €, deslizamiento 0,05% por lado. Las variantes se eligen con el tramo **hasta 2026-04-13** (entrenamiento) y se comprueban con el tramo **desde 2026-04-13** (validación, lo más reciente, que el buscador no ve). Se han probado **1915** combinaciones de reglas.
+Histórico simulado: velas de 1 hora de 25 valores entre 2024-02-05 y 2026-12-31 (730 sesiones), capital inicial 300 €, deslizamiento 0,05% por lado. Las variantes se eligen con el tramo **hasta 2026-04-13** (entrenamiento) y se comprueban con el tramo **desde 2026-04-13** (validación, lo más reciente, que el buscador no ve). Se han probado **1911** combinaciones de reglas.
 
 ## Ajuste automático de hoy (últimos 6 meses)
-Se eligen reglas con lo ocurrido entre 2026-07-02 y 2026-10-31 y se comprueban con 2026-10-31 a 2026-12-31, que el buscador no ve. Se han probado 1432 combinaciones con como mucho 3 cambios cada una.
+Se eligen reglas con lo ocurrido entre 2026-07-02 y 2026-10-31 y se comprueban con 2026-10-31 a 2026-12-31, que el buscador no ve. Se han probado 1422 combinaciones con como mucho 3 cambios cada una.
 
 **Hoy no se cambia nada:** ninguna combinación mejora lo bastante en los 2 últimos meses sin empeorar en los 3 años (descartadas por la comprobación: 9, por el histórico largo: 0).
 
@@ -17,7 +17,9 @@ Frenos del ajuste: máximo 3 reglas por noche, mejora mínima de 1.5 € en los 
 ## Estudio de casi 3 años (solo informativo)
 
 ### Resumen
-- **Ninguna combinación mejora a la actual en los dos tramos a la vez**, así que hoy no se recomienda cambiar nada en bloque.
+- **Hay una combinación que mejora en los dos tramos.** En validación pasa de +99,73 € a +110,43 € y la caída máxima de 7.4% a 8.2%.
+- Cambios que propone: Stop máximo % 3,5 → **5** · Seguimiento (× ATR, 0 = sin) 2 → **0** · Máx. velas en cartera 14 → **21** · Máx. caja por posición 60% → **40%** · Freno diario % (0 = sin) 1 → **2**.
+- Por mitades de la validación: +78,71 € → +89,19 € y +21,02 € → +21,23 €.
 - Configuración actual (perfil moderado) en todo el histórico: +145,66 € en 622 operaciones, 46.5% de aciertos, caída máxima 32.3%.
 
 ## Configuración actual frente a la mejor encontrada
@@ -25,8 +27,31 @@ Frenos del ajuste: máximo 3 reglas por noche, mejora mínima de 1.5 € en los 
 |---|---|---|---|---|---|---|
 | Actual · entrenamiento | 480 | +45,93 € | 1,06 | 46% | 32% | 0,05 |
 | Actual · validación | 142 | +99,73 € | 1,45 | 47,9% | 7,4% | 0,13 |
+| Propuesta · entrenamiento | 433 | +110,89 € | 1,19 | 42,5% | 13% | 0,06 |
+| Propuesta · validación | 146 | +110,43 € | 1,45 | 44,5% | 8,2% | 0,16 |
 
 Factor beneficio = lo ganado entre lo perdido (más de 1 es ganar). R = resultado medido en lo que se arriesgaba hasta el stop.
+
+### Reglas de la propuesta
+| Regla | Actual | Propuesta |
+|---|---|---|
+| Velas de ruptura | 4 | 4 |
+| Puntuación mínima | 2 | 2 |
+| Stop (× ATR) | 3 | 3 |
+| Stop máximo % | 3,5 | **5** |
+| Objetivo (R) | 4 | 4 |
+| Seguimiento (× ATR, 0 = sin) | 2 | **0** |
+| Máx. velas en cartera | 14 | **21** |
+| Riesgo por operación % | 2 | 2 |
+| Posiciones a la vez | 3 | 3 |
+| Máx. caja por posición | 60% | **40%** |
+| Freno diario % (0 = sin) | 1 | **2** |
+| Pausa tras stop (h) | 0 | 0 |
+| Filtro de tendencia y SPY | sí | sí |
+| No comprar con la ruptura de la primera vela del día | no | no |
+| No comprar en la última media hora | no | no |
+| Exigir un mínimo de movimiento (ATR % del precio) | 0,6 | 0,6 |
+| Vender todo al cierre (no dormir con acciones) | no | no |
 
 ## Cambios de una sola regla que mejoran en los dos tramos
 Ninguno.

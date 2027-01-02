@@ -225,6 +225,22 @@
       margin-top: 8px;
     }
 
+    /* ESTADO DEL BOT (latido real: worker/data/bot_status.json + runner.json) */
+    .bot-health { border: 1px solid var(--border); border-left: 6px solid #64748b; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; background: rgba(15, 23, 42, 0.7); }
+    .bot-health-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .bot-health-title { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; }
+    .bot-health-dot, .bot-pill-dot { width: 12px; height: 12px; border-radius: 50%; background: #64748b; display: inline-block; flex: none; }
+    .bot-health-main { font-size: 0.86rem; margin-top: 6px; }
+    .bot-health-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 14px; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
+    .bot-health-rows b { color: #e2e8f0; font-weight: 600; }
+    .bot-health.ok { border-left-color: var(--green); } .bot-health.ok .bot-health-dot, .bot-pill.ok .bot-pill-dot { background: var(--green); box-shadow: 0 0 8px var(--green); animation: botPulse 2s infinite; }
+    .bot-health.warn { border-left-color: #f59e0b; } .bot-health.warn .bot-health-dot, .bot-pill.warn .bot-pill-dot { background: #f59e0b; }
+    .bot-health.bad { border-left-color: var(--red); background: rgba(127, 29, 29, 0.25); } .bot-health.bad .bot-health-dot, .bot-pill.bad .bot-pill-dot { background: var(--red); }
+    .bot-health.idle .bot-health-dot, .bot-pill.idle .bot-pill-dot { background: #64748b; }
+    .bot-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.74rem; font-weight: 700; cursor: pointer; background: rgba(15, 23, 42, 0.8); }
+    .bot-pill.bad { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; } .bot-pill.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; } .bot-pill.warn { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+    @keyframes botPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
     /* SECCIONES CON BORDE IZQUIERDO */
     .sec-header {
       border-left: 3px solid var(--accent);
@@ -783,6 +799,7 @@
         <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙️</span><span class="lbl-long">Settings, Riesgo &amp; Log</span><span class="lbl-short">Ajustes</span></button>
       </div>
       <div class="top-actions">
+        <span class="bot-pill idle" id="bot-pill" title="Estado del bot" onclick="document.querySelector('.nav-btn[data-view=online]')?.click(); document.getElementById('bot-health')?.scrollIntoView({behavior:'smooth'});"><span class="bot-pill-dot"></span><span id="bot-pill-text">Bot: comprobando…</span></span>
         <span class="profile-pill" id="header-profile-badge">Perfil: Moderado</span>
         <span class="ver-pill" id="header-ver-badge">v3.3.3</span>
         <button class="btn-cache" id="btn-clear-cache-top" onclick="clearAllCachesAndReload(event)" style="padding:6px 10px; font-size:0.76rem;">Limpiar Caché</button>
@@ -794,6 +811,22 @@
   <main>
     <!-- PESTAÑA 1: ONLINE -->
     <section id="view-online" class="view active">
+
+      <!-- 0. ESTADO DEL BOT: ¿está conectado y trabajando con datos de internet? -->
+      <div id="bot-health" class="bot-health idle" aria-live="polite">
+        <div class="bot-health-top">
+          <span class="bot-health-dot"></span>
+          <span class="bot-health-title" id="bot-health-title">ESTADO DEL BOT: COMPROBANDO…</span>
+        </div>
+        <div class="bot-health-main" id="bot-health-main">Consultando el latido del bot…</div>
+        <div class="bot-health-rows">
+          <div>Último ciclo completo: <b id="bh-cycle">--</b></div>
+          <div>Datos de internet: <b id="bh-data">--</b></div>
+          <div>Quién trabaja: <b id="bh-runner">--</b></div>
+          <div>Bot del PC: <b id="bh-pc">--</b></div>
+          <div>App ↔ datos del bot: <b id="bh-app">--</b></div>
+        </div>
+      </div>
 
       <!-- 1. BANNER BOLSA EE.UU. -->
       <div id="session-banner" class="session-banner">
@@ -1822,6 +1855,128 @@
       }
     }
 
+    // ---------- Estado del bot: ¿conectado y trabajando con datos de internet? ----------
+    // Fuentes (las sube el bot a main tras cada ciclo y GitHub Pages las sirve):
+    //   worker/data/bot_status.json -> último ciclo que analizó DE VERDAD, cuántas empresas trajeron datos y de qué fuente.
+    //   worker/data/runner.json     -> qué hace el PC de casa: ciclo en curso, último intento y si falló.
+    //   state.json (updatedAt)      -> respaldo si todavía no existe bot_status.json.
+    const BOT_INTERVAL_MIN = 15;
+    function esTime(iso) {
+      if (!iso) return '--';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '--';
+      const sameDay = d.toDateString() === new Date().toDateString();
+      return d.toLocaleString('es-ES', sameDay ? { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' } : { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+    }
+    function agoMin(iso) {
+      const t = Date.parse(iso || '');
+      return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : Infinity;
+    }
+    function agoTxt(mins) {
+      if (!Number.isFinite(mins)) return 'nunca';
+      if (mins < 1) return 'ahora mismo';
+      if (mins < 90) return `hace ${mins} min`;
+      if (mins < 48 * 60) return `hace ${Math.round(mins / 60)} h`;
+      return `hace ${Math.round(mins / 1440)} días`;
+    }
+    const runnerLabel = (r) => (r === 'github' ? 'GitHub Actions' : r === 'pc' ? 'PC de casa' : (r || '--'));
+
+    /** Clasifica el estado. Devuelve { level: ok|warn|bad|idle, title, main, pill }. */
+    function classifyBotHealth({ fetchOk, marketOpen, minsOpen, status, runner, stateUpdatedAt }) {
+      if (!fetchOk) {
+        return { level: 'bad', title: 'APP SIN CONEXIÓN CON EL BOT', pill: 'Sin conexión',
+          main: 'La app no puede leer los datos que sube el bot. Revisa la conexión del móvil o recarga.' };
+      }
+      const lc = status && status.lastCycle;
+      const cycleAt = lc ? lc.at : stateUpdatedAt;
+      const age = agoMin(cycleAt);
+      const total = lc ? Number(lc.symbolsTotal) || 0 : 0;
+      const withData = lc ? Number(lc.symbolsWithData) || 0 : 0;
+      const pcFailing = runner && runner.runner === 'pc' && ['error', 'sin_ciclo', 'sin_datos'].includes(runner.lastResult) && agoMin(runner.lastAttemptAt) < 60;
+      const pcBusy = runner && runner.runner === 'pc' && runner.lastResult === 'en_curso' && agoMin(runner.cycleStartedAt) < 25;
+      const maxOk = 2 * (Number(runner && runner.intervalMin) || BOT_INTERVAL_MIN) + 5;
+
+      if (!marketOpen) {
+        return { level: 'idle', title: 'BOLSA CERRADA · BOT EN ESPERA', pill: 'En espera',
+          main: `No hay sesión ahora, así que el bot no consulta datos. Último ciclo: ${esTime(cycleAt)}${lc ? ` con ${withData}/${total} empresas con datos.` : '.'}` };
+      }
+      if (age <= maxOk && lc && total && withData / total < 0.5) {
+        return { level: 'bad', title: 'BOT SIN DATOS DE INTERNET', pill: 'Sin datos',
+          main: `El último ciclo (${agoTxt(age)}) solo trajo datos de ${withData} de ${total} empresas: no puede operar bien.` };
+      }
+      if (age <= (Number(runner && runner.intervalMin) || BOT_INTERVAL_MIN) + 10) {
+        const pcNote = pcFailing ? ` Ojo: el PC falla (${runner.lastResult}) y está trabajando ${runnerLabel(lc && lc.runner)}.` : '';
+        return { level: pcFailing ? 'warn' : 'ok', title: 'BOT CONECTADO Y TRABAJANDO', pill: 'Trabajando',
+          main: `Último ciclo ${agoTxt(age)}${lc ? ` con datos reales de ${withData}/${total} empresas` : ''}.${pcNote}` };
+      }
+      if (pcBusy) {
+        return { level: 'warn', title: 'BOT ANALIZANDO (CICLO EN CURSO)', pill: 'Analizando',
+          main: `El PC empezó un ciclo ${agoTxt(agoMin(runner.cycleStartedAt))}. Último ciclo completo ${agoTxt(age)}.` };
+      }
+      if (minsOpen < 25 && age > maxOk) {
+        return { level: 'warn', title: 'ESPERANDO EL PRIMER CICLO DE HOY', pill: 'Arrancando',
+          main: `La bolsa abrió hace ${minsOpen} min; el primer ciclo debería llegar en breve.` };
+      }
+      if (age <= maxOk) {
+        return { level: 'warn', title: 'BOT RETRASADO', pill: 'Retrasado',
+          main: `El último ciclo fue ${agoTxt(age)} (lo normal es cada ${BOT_INTERVAL_MIN} min).` };
+      }
+      const why = pcFailing
+        ? `El PC marca turno pero su ciclo falla (${runner.lastResult}${runner.lastError ? `: ${String(runner.lastError).slice(0, 140)}` : ''}).`
+        : 'Ni el PC ni GitHub han completado ciclos.';
+      return { level: 'bad', title: 'BOT PARADO CON LA BOLSA ABIERTA', pill: 'PARADO',
+        main: `Sin ciclos desde ${esTime(cycleAt)} (${agoTxt(age)}). ${why}` };
+    }
+
+    async function refreshBotHealth() {
+      const [status, runner] = await Promise.all([
+        fetchJsonSilent('./worker/data/bot_status.json?t=' + Date.now()),
+        fetchJsonSilent('./worker/data/runner.json?t=' + Date.now())
+      ]);
+      const fetchOk = !!(status || runner);
+      const market = updateUsMarketBanner();
+      const etMins = (() => { const [h, m] = String(market.etLabel).split(' ')[0].split(':').map(Number); return h * 60 + m; })();
+      const minsOpen = market.isOpen ? etMins - (9 * 60 + 30) : 0;
+      const stateUpdatedAt = (globalState && globalState.updatedAt) || null; // respaldo si aún no hay bot_status.json
+      const h = classifyBotHealth({ fetchOk, marketOpen: market.isOpen, minsOpen, status, runner, stateUpdatedAt });
+
+      const box = document.getElementById('bot-health');
+      box.className = `bot-health ${h.level}`;
+      document.getElementById('bot-health-title').textContent = h.title;
+      document.getElementById('bot-health-main').textContent = h.main;
+      const pill = document.getElementById('bot-pill');
+      pill.className = `bot-pill ${h.level}`;
+      document.getElementById('bot-pill-text').textContent = `Bot: ${h.pill}`;
+
+      const lc = status && status.lastCycle;
+      const cycleAt = lc ? lc.at : stateUpdatedAt;
+      document.getElementById('bh-cycle').textContent = cycleAt ? `${esTime(cycleAt)} (${agoTxt(agoMin(cycleAt))})` : '--';
+      if (lc) {
+        const src = Object.entries(lc.sources || {}).filter(([k]) => k !== 'none').map(([k, v]) => `${k === 'twelvedata' ? 'Twelve Data' : k === 'yahoo' ? 'Yahoo' : k} ${v}`).join(' · ');
+        const miss = (lc.symbolsNoData || []).length ? ` · sin datos: ${lc.symbolsNoData.slice(0, 6).join(', ')}${lc.symbolsNoData.length > 6 ? '…' : ''}` : '';
+        document.getElementById('bh-data').textContent = `${lc.symbolsWithData}/${lc.symbolsTotal} empresas (${src || 'ninguna fuente'})${lc.newestBarTs ? ` · vela más reciente ${esTime(lc.newestBarTs)}` : ''}${miss}`;
+      } else {
+        document.getElementById('bh-data').textContent = 'sin detalle todavía (llega con el próximo ciclo del bot)';
+      }
+      document.getElementById('bh-runner').textContent = lc ? `${runnerLabel(lc.runner)}${lc.host ? ` (${lc.host})` : ''}` : '--';
+      if (runner && runner.runner === 'pc') {
+        const res = { ok: 'ciclo OK', en_curso: 'ciclo en curso', error: 'ERROR', sin_ciclo: 'no completó el ciclo', sin_datos: 'sin datos de internet' }[runner.lastResult] || 'marca de turno (versión antigua)';
+        const last = runner.lastAttemptAt || runner.lastCycleAt;
+        document.getElementById('bh-pc').textContent = `${runner.host || 'PC'} · ${res} · ${agoTxt(agoMin(last))}${runner.lastError && runner.lastResult !== 'ok' ? ` · ${String(runner.lastError).slice(0, 120)}` : ''}`;
+      } else {
+        document.getElementById('bh-pc').textContent = 'sin marca del PC (trabaja GitHub Actions)';
+      }
+      document.getElementById('bh-app').textContent = fetchOk ? `conectada · comprobado ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Madrid' })}` : 'SIN CONEXIÓN';
+    }
+
+    let botHealthTimer = null;
+    function startBotHealth() {
+      refreshBotHealth();
+      if (botHealthTimer) return;
+      botHealthTimer = setInterval(refreshBotHealth, 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBotHealth(); });
+    }
+
     // Pinta estudio/ultimo.md (Markdown sencillo: títulos, listas, tablas, negrita y código).
     function mdToHtml(md) {
       const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1879,6 +2034,7 @@
       const ledger = (await fetchJsonSilent('./worker/data/user_ledger.json?t=' + Date.now())) || { trades: [] };
 
       globalState = state;
+      startBotHealth();
       globalLogs = Array.isArray(logs) ? logs : [];
       globalLedger = ledger;
 

@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const RUNNER_PATH = path.resolve('worker/data/runner.json');
+export const RUNNER_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'runner.json');
 
 export function readRunner(file = RUNNER_PATH) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
@@ -22,17 +22,39 @@ export function staleMinutes(env = process.env) {
   return Number.isFinite(n) && n > 0 ? n : 25;
 }
 
-/** true si el PC ha hecho un ciclo hace menos de PC_STALE_MIN minutos. */
+const isRecent = (iso, now, maxMin) => {
+  const age = now - Date.parse(iso || '');
+  return Number.isFinite(age) && age >= 0 && age < maxMin * 60 * 1000;
+};
+
+/**
+ * true si el PC ha COMPLETADO un ciclo hace menos de PC_STALE_MIN minutos, o si tiene uno en curso
+ * que empezó hace poco. Un PC que solo "marca turno" sin terminar ciclos (como el 17-12-2026, cuando
+ * worker/run.js no hacía nada en Windows) deja de bloquear a GitHub Actions al pasar ese margen.
+ */
 export function pcIsActive(runner, now = Date.now(), staleMin = staleMinutes()) {
-  if (!runner || runner.runner !== 'pc' || !runner.lastCycleAt) return false;
+  if (!runner || runner.runner !== 'pc') return false;
   // Margen de dos intervalos del PC (más 5 min) por si su ciclo es largo; nunca menos de staleMin.
   const maxAgeMin = Math.max(staleMin, 2 * (Number(runner.intervalMin) || 0) + 5);
-  const age = now - Date.parse(runner.lastCycleAt);
-  return Number.isFinite(age) && age >= 0 && age < maxAgeMin * 60 * 1000;
+  if (isRecent(runner.lastCycleAt, now, maxAgeMin)) return true;
+  return runner.lastResult === 'en_curso' && isRecent(runner.cycleStartedAt, now, staleMin);
 }
 
 export function touchRunner(who, extra = {}, file = RUNNER_PATH) {
   const data = { runner: who, host: os.hostname(), lastCycleAt: new Date().toISOString(), ...extra };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  return data;
+}
+
+/**
+ * Actualiza la marca sin perder lo anterior. lastCycleAt solo se escribe cuando el ciclo termina
+ * de verdad (resultado 'ok'), para que la app y GitHub Actions no confundan "vivo" con "trabajando".
+ */
+export function markRunner(who, patch = {}, file = RUNNER_PATH) {
+  const prev = readRunner(file);
+  const keep = prev && prev.runner === who ? prev : {};
+  const data = { ...keep, ...patch, runner: who, host: os.hostname(), lastAttemptAt: new Date().toISOString() };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
   return data;
@@ -46,10 +68,15 @@ if (isMain) {
   } else {
     const runner = readRunner();
     if (pcIsActive(runner)) {
-      const mins = Math.round((Date.now() - Date.parse(runner.lastCycleAt)) / 60000);
-      console.log(`PC al mando (${runner.host || 'PC'}, último ciclo hace ${mins} min): GitHub Actions omite este ciclo.`);
+      const ref = runner.lastCycleAt || runner.cycleStartedAt;
+      const mins = Math.round((Date.now() - Date.parse(ref)) / 60000);
+      console.log(`PC al mando (${runner.host || 'PC'}, ${runner.lastCycleAt ? 'último ciclo completo' : 'ciclo en curso desde'} hace ${mins} min): GitHub Actions omite este ciclo.`);
       process.exit(1);
     }
-    console.log('El PC no ha operado en los últimos minutos: GitHub Actions opera.');
+    if (runner?.runner === 'pc' && runner.lastResult && runner.lastResult !== 'ok') {
+      console.log(`::warning::El PC marca turno pero su último ciclo no terminó (${runner.lastResult}${runner.lastError ? `: ${runner.lastError}` : ''}). GitHub Actions opera.`);
+    } else {
+      console.log('El PC no ha operado en los últimos minutos: GitHub Actions opera.');
+    }
   }
 }

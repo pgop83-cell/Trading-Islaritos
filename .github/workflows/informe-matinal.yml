@@ -1,0 +1,52 @@
+name: Informe matinal (sin IA)
+
+# Envía el resumen al terminar el estudio nocturno, o avisa si ha fallado.
+# Por la mañana comprueba que hay estudio de hoy y, si no, lo lanza otra vez.
+on:
+  workflow_run:
+    workflows: ['Estudio nocturno de reglas']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '23 6 * * *'   # 07:23 en España (invierno) / 08:23 (verano); GitHub puede retrasarlo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+concurrency:
+  group: islaritos-informe-matinal
+  cancel-in-progress: false
+
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+      ESTUDIO_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Enviar el resumen
+        if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+        run: node tools/informe-matinal.mjs --resumen
+      - name: Avisar del fallo
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+        run: node tools/informe-matinal.mjs --fallo
+      - name: Comprobar que hay estudio de hoy
+        if: github.event_name == 'schedule'
+        run: |
+          [ "$(node tools/informe-matinal.mjs --es-de-hoy)" = "si" ] && exit 0
+          en_marcha=$(gh run list --workflow estudio-nocturno.yml --branch main --limit 5 --json status --jq '[.[]|select(.status!="completed")]|length')
+          [ "$en_marcha" != "0" ] && exit 0
+          gh workflow run estudio-nocturno.yml --ref main
+          node tools/informe-matinal.mjs --relanzado
